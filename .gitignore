@@ -1,0 +1,50 @@
+# .NET / Visual Studio / VS Code
+bin/
+obj/
+out/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+TestResults/
+coverage*/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild[Ll]og.*
+*.nupkg
+*.snupkg
+
+# ASP.NET Core / User Uploads & Local Secrets
+wwwroot/uploads/
+**/wwwroot/uploads/
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+.env.*
+*.pfx
+*.key
+
+# Local Databases / Backups
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.sqlite
+*.db
+
+# OS / Editor Temp Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
