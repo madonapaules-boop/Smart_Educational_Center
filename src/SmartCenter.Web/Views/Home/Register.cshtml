@@ -1,0 +1,55 @@
+@using System.Globalization
+@model PublicRegisterRequestViewModel
+@{
+    Layout = "_PublicLayout";
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "طلب تسجيل جديد" : "Registration Request";
+}
+
+<section class="container py-5" style="max-width: 620px;">
+    <div class="sc-card p-4">
+        <h1 class="h4 fw-bold mb-3">@ViewData["Title"]</h1>
+        <form asp-action="Register" method="post" data-sc-loading-form>
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name")</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">@(isRtl ? "البريد الإلكتروني" : "Email")</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "رقم الهاتف" : "Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RequestedRole" class="form-label">@(isRtl ? "نوع الحساب" : "Account Type")</label>
+                <select asp-for="RequestedRole" class="form-select">
+                    <option value="@RoleName.Student">@(isRtl ? "طالب" : "Student")</option>
+                    <option value="@RoleName.Parent">@(isRtl ? "ولي أمر" : "Parent")</option>
+                    <option value="@RoleName.Teacher">@(isRtl ? "مدرس" : "Teacher")</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Notes" class="form-label">@(isRtl ? "ملاحظات" : "Notes")</label>
+                <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">@(isRtl ? "إرسال الطلب" : "Submit Request")</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

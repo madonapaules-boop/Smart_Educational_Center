@@ -1,0 +1,80 @@
+@using System.Globalization
+@model CenterSettingsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إعدادات السنتر" : "Center Settings";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "تخصيص الاسم والشعار والألوان والعملة الافتراضية" : "Customize center name, logo, brand colors, and currency";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 760px;">
+    <form asp-action="Index" method="post" enctype="multipart/form-data" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="LogoPath" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label">@(isRtl ? "اسم السنتر" : "Center Name")</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="CurrencyLabel" class="form-label">@(isRtl ? "العملة" : "Currency Label")</label>
+                <input asp-for="CurrencyLabel" class="form-control" />
+                <span asp-validation-for="CurrencyLabel" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="PrimaryColor" class="form-label">@(isRtl ? "اللون الأساسي" : "Primary Color")</label>
+                <input asp-for="PrimaryColor" type="color" class="form-control form-control-color w-100" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SecondaryColor" class="form-label">@(isRtl ? "اللون الثانوي" : "Secondary Color")</label>
+                <input asp-for="SecondaryColor" type="color" class="form-control form-control-color w-100" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ContactPhone" class="form-label">@(isRtl ? "هاتف التواصل" : "Contact Phone")</label>
+                <input asp-for="ContactPhone" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ContactEmail" class="form-label">@(isRtl ? "البريد الإلكتروني" : "Contact Email")</label>
+                <input asp-for="ContactEmail" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Address" class="form-label">@(isRtl ? "العنوان" : "Address")</label>
+                <input asp-for="Address" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="LogoFile" class="form-label">@(isRtl ? "شعار السنتر" : "Center Logo")</label>
+                @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                {
+                    <div class="mb-2">
+                        <img src="@Model.LogoPath" alt="@Model.Name" style="max-height: 64px;" class="rounded border p-1" />
+                    </div>
+                }
+                <div class="sc-dropzone" data-sc-dropzone>
+                    <input asp-for="LogoFile" type="file" accept="image/*" class="form-control" />
+                    <div class="small text-muted mt-1" data-sc-file-label>@(isRtl ? "PNG, JPG, WEBP" : "PNG, JPG, WEBP")</div>
+                </div>
+                <span asp-validation-for="LogoFile" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ الإعدادات" : "Save Settings")</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

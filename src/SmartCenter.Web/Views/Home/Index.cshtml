@@ -1,0 +1,21 @@
+@using System.Globalization
+@{
+    Layout = "_PublicLayout";
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الرئيسية" : "Home";
+}
+
+<section class="container py-5">
+    <div class="sc-card p-5 text-center">
+        <h1 class="display-6 fw-bold mb-3">@(ViewData["CenterName"] ?? (isRtl ? "السنتر التعليمي الذكي" : "Smart Educational Center"))</h1>
+        <p class="lead text-muted mx-auto mb-4" style="max-width: 680px;">
+            @(isRtl
+                ? "منصة متكاملة لإدارة السنتر التعليمي: المجموعات، الحضور بالباركود، الواجبات والاختبارات الإلكترونية، الاشتراكات، وبوابة ولي الأمر."
+                : "Complete educational center operating system: groups, QR attendance, assignments, online quizzes, billing, and parent follow-up.")
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="/Home/Register" class="btn btn-primary btn-lg">@(isRtl ? "تقديم طلب تسجيل" : "Submit Registration Request")</a>
+            <a href="/Account/Login" class="btn btn-outline-primary btn-lg">@(isRtl ? "تسجيل الدخول" : "Sign In")</a>
+        </div>
+    </div>
+</section>
