@@ -1,0 +1,64 @@
+flowchart TB
+    subgraph WEB["Presentation Layer (<Project>.Web)"]
+        direction LR
+        VIEWS["Razor Views + T1.5 RTL UI Kit<br/>(Bootstrap 5 AR/EN + Vanilla JS)"]
+        CTRLS["MVC Controllers & JSON Endpoints<br/>(Thin, [Authorize], AntiForgery)"]
+        RES["Resources (.ar.resx / .en.resx)<br/>+ Helpers + ViewModels"]
+        VIEWS --> CTRLS
+        VIEWS --> RES
+    end
+
+    subgraph BLL["Business Logic Layer (<Project>.BLL)"]
+        direction TB
+        subgraph IFACES["Shared Cross-Task Interfaces (Part 5.4)"]
+            direction LR
+            ICUR["ICurrentUserService"]
+            IOWN["IOwnershipService"]
+            IAUD["IAuditService"]
+            INOT["INotificationService"]
+            ICON["IConflictChecker"]
+            IPDF["IPdfService"]
+            IPAY["IPaymentGateway"]
+            IAI["IAiService"]
+            IEML["IEmailSender"]
+        end
+
+        subgraph SVCS["Domain Services & Adapters"]
+            direction LR
+            DOM["Academic, People, Attendance,<br/>Assessment & Finance Services"]
+            PDF_IMP["QuestPDF Community"]
+            XLS_IMP["ClosedXML (Excel)"]
+            QR_IMP["QRCoder (QR ID)"]
+            MAIL_IMP["MailKit (SMTP)"]
+            PAY_IMP["Paymob Sandbox / Mock"]
+            AI_IMP["Local AI Engine /<br/>Optional Gemini Provider"]
+        end
+
+        IFACES --- SVCS
+    end
+
+    subgraph DAL["Data Access Layer (<Project>.DAL)"]
+        direction LR
+        DB["ApplicationDbContext<br/>(CenterId = 1 Save Override)"]
+        ENT["Entities (Part 7.1 Baseline +<br/>Part 7.2 Appendix C)"]
+        ENM["DAL Enums Folder<br/>(22 Part 7.3 Enums)"]
+        MIG["Code-First Migrations + DbSeeder"]
+        DB --> ENT
+        ENT --> ENM
+        DB --- MIG
+    end
+
+    CTRLS -->|"Interfaces & DTOs Only (Part 13.1)"| IFACES
+    CTRLS -->|"Domain Service Interfaces"| DOM
+    SVCS -->|"EF Core + Entities + Enums"| DB
+    DB -->|"SQL Server"| SQL[("SQL Server Database")]
+    DOM -->|"Validated Random Files (BR-15)"| UPL[("wwwroot/uploads/")]
+
+    classDef web fill:#EFF6FF,stroke:#1D4ED8,stroke-width:1.5px,color:#0F172A;
+    classDef bll fill:#ECFDF5,stroke:#047857,stroke-width:1.5px,color:#0F172A;
+    classDef dal fill:#FEF3C7,stroke:#B45309,stroke-width:1.5px,color:#0F172A;
+    classDef store fill:#F1F5F9,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    class VIEWS,CTRLS,RES web;
+    class ICUR,IOWN,IAUD,INOT,ICON,IPDF,IPAY,IAI,IEML,DOM,PDF_IMP,XLS_IMP,QR_IMP,MAIL_IMP,PAY_IMP,AI_IMP bll;
+    class DB,ENT,ENM,MIG dal;
+    class SQL,UPL store;

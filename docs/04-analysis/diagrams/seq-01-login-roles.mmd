@@ -1,0 +1,52 @@
+sequenceDiagram
+    autonumber
+    actor User as Registered User (5 Roles)
+    participant Web as AccountController / Protected Controller
+    participant Identity as ASP.NET Identity (SignInManager)
+    participant AuthZ as Role / Assistant Permission / IOwnershipService
+    participant DB as SQL Server (ApplicationUser, Profiles)
+
+    User->>Web: POST /Account/Login (Email, Password, AntiForgeryToken)
+    Web->>Identity: FindByEmailAsync(email)
+    Identity->>DB: Query ApplicationUser (IsDeleted = false)
+    DB-->>Identity: User record + Roles + IsActive + LockoutEnd
+
+    alt User not found or IsDeleted = true
+        Identity-->>Web: Failed (generic invalid login)
+        Web-->>User: 200 Login View (Generic error, no field leak)
+    else IsActive = false (BR-13)
+        Identity-->>Web: Denied (Deactivated account)
+        Web-->>User: 200 Login View (Account deactivated notice)
+    else Account Locked Out (NFR2)
+        Identity-->>Web: LockedOut
+        Web-->>User: 200 Login View (Temporary lockout notice)
+    else Active Account
+        Identity->>Identity: CheckPasswordSignInAsync(password, lockoutOnFailure: true)
+        alt Invalid Password
+            Identity->>DB: Increment AccessFailedCount / Lockout if threshold hit
+            Identity-->>Web: Failed
+            Web-->>User: 200 Login View (Generic invalid credentials)
+        else Valid Password
+            Identity->>DB: Load RoleName & linked ProfileId (StudentId / ParentId / TeacherId)
+            Identity-->>Web: Issue Encrypted Auth Cookie (UserId, RoleName, Profile Claims)
+            Web-->>User: 302 Redirect to Role Dashboard (Admin / Teacher / Assistant / Student / Parent)
+        end
+    end
+
+    Note over User,DB: Subsequent Protected Request (e.g., GET /Students/Details/{id})
+    User->>Web: GET Protected Resource (Auth Cookie)
+    Web->>AuthZ: Check [Authorize(Roles = ...)] + Assistant Flags (BR-14)
+    alt Role / Assistant Permission Missing
+        AuthZ-->>Web: Denied
+        Web-->>User: 403 Forbidden
+    else Role Authorized
+        Web->>AuthZ: IOwnershipService.CanAccessAsync(currentUser, resourceId) (BR-07)
+        AuthZ->>DB: Verify Group.TeacherId / ParentStudent / StudentId (BR-04)
+        alt Ownership Mismatch
+            AuthZ-->>Web: Unauthorized Record
+            Web-->>User: 403 Forbidden (Zero Data Leak)
+        else Ownership Verified
+            AuthZ-->>Web: Allowed
+            Web-->>User: 200 Resource View
+        end
+    end

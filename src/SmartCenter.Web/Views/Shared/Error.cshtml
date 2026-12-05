@@ -1,0 +1,20 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Generic ASP.NET Core Error fallback routing 403/404/500 cleanly.
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var statusCode = ViewData["StatusCode"] as int? ?? Context.Response.StatusCode;
+    if (statusCode == 403)
+    {
+        <partial name="Error403" />
+    }
+    else if (statusCode == 404)
+    {
+        <partial name="Error404" />
+    }
+    else
+    {
+        <partial name="Error500" />
+    }
+}

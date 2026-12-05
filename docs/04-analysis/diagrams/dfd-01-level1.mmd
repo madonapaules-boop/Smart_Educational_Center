@@ -1,0 +1,90 @@
+flowchart LR
+    %% External Entities (Left Column)
+    subgraph EXT_IN["Human & External Entities"]
+        direction TB
+        VIS["Visitor"]
+        ADM["Admin"]
+        TCH["Teacher"]
+        AST["Assistant"]
+        STD["Student"]
+        PAR["Parent"]
+        EML["Email Service (MailKit)"]
+        PAY["Payment Gateway (Paymob / Mock)"]
+        AI["AI Provider (Local / Advanced)"]
+    end
+
+    %% Processes (Center Column)
+    subgraph PROCS["Core System Processes (CenterId = 1)"]
+        direction TB
+        P1(("1.0<br/>Access, Identity<br/>& Governance"))
+        P2(("2.0<br/>People, Groups<br/>& Scheduling"))
+        P3(("3.0<br/>Attendance, Lectures<br/>& Assignments"))
+        P4(("4.0<br/>Assessment &<br/>Gradebook"))
+        P5(("5.0<br/>Finance &<br/>Billing"))
+        P6(("6.0<br/>Notifications &<br/>Announcements"))
+        P7(("7.0<br/>Portals, Reports<br/>& Backup"))
+        P8(("8.0<br/>AI Insights &<br/>Study Support"))
+    end
+
+    %% Data Stores (Right Column)
+    subgraph STORES["Appendix C Data Stores"]
+        direction TB
+        D1[("D1: Users, Roles, Permissions, Center, RegistrationRequest")]
+        D2[("D2: Student, ParentStudent, Term, Course, Group, Room, Session, Enrollment, Waitlist")]
+        D3[("D3: Attendance, Lecture, Assignment, AssignmentSubmission")]
+        D4[("D4: Topic, Question, Quiz, QuizAttempt, AttemptAnswer, Grade")]
+        D5[("D5: SubscriptionPlan, Subscription, Installment, Payment, Expense, TeacherPayRule")]
+        D6[("D6: Notification, Announcement, StudentFeedback")]
+        D7[("D7: AuditLog")]
+        D8[("D8: StudentRiskSnapshot, AiRequestLog")]
+    end
+
+    %% External <-> Processes
+    VIS -->|"RegistrationRequest / Public query"| P1
+    VIS -->|"Public catalog"| P7
+    ADM & TCH & AST & STD & PAR <-->|"Login / Reset / Auth Cookie"| P1
+    ADM <-->|"People, Terms, Groups, Enroll, Reschedule"| P2
+    TCH & AST -->|"Manual / QR Attendance"| P3
+    TCH & STD <-->|"Lectures, Assignments, Submissions"| P3
+    TCH & STD <-->|"Bank, Quizzes, Attempts, Grades"| P4
+    ADM & AST & STD & PAR <-->|"Plans, Payments, Receipts, Overdue"| P5
+    PAY -->|"HMAC Webhook"| P5
+    P5 -->|"Payment Intent"| PAY
+    ADM & TCH -->|"Announcements"| P6
+    P6 -->|"In-app Alerts & wa.me"| ADM & TCH & AST & STD & PAR
+    P6 -->|"SMTP Emails"| EML
+    ADM & TCH & AST & STD & PAR <-->|"Dashboards, PDF/Excel Reports, Backup"| P7
+    ADM & TCH & STD <-->|"Risk Score, Summaries, Draft MCQs, Study Plan"| P8
+    P8 <-->|"Zero-PII Payload / Result"| AI
+
+    %% Processes <-> Data Stores
+    P1 <--> D1
+    P1 -->|"User/Role audit"| D7
+    P2 <--> D2
+    P2 --> D1
+    P3 <--> D3
+    P3 --> D2
+    P3 -->|"Grade audit"| D7
+    P4 <--> D4
+    P4 --> D2 & D3
+    P4 -->|"Grade audit"| D7
+    P5 <--> D5
+    P5 --> D2
+    P5 -->|"Payment/Refund audit"| D7
+    P6 <--> D6
+    P6 --> D1
+    P7 -->|"Read-only projections"| D1 & D2 & D3 & D4 & D5 & D6 & D7 & D8
+    P8 <--> D8
+    P8 -->|"Anonymized metrics"| D2 & D3 & D4 & D5
+
+    %% Part 4.9 Notification Triggers
+    P1 & P2 & P3 & P4 & P5 & P8 -->|"Part 4.9 triggers"| P6
+
+    classDef proc fill:#ECFDF5,stroke:#047857,stroke-width:2px,color:#064E3B;
+    classDef store fill:#F1F5F9,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    classDef ext fill:#EFF6FF,stroke:#1D4ED8,stroke-width:1.5px,color:#0F172A;
+    classDef sys fill:#FEF3C7,stroke:#B45309,stroke-width:1.5px,color:#0F172A;
+    class P1,P2,P3,P4,P5,P6,P7,P8 proc;
+    class D1,D2,D3,D4,D5,D6,D7,D8 store;
+    class VIS,ADM,TCH,AST,STD,PAR ext;
+    class EML,PAY,AI sys;

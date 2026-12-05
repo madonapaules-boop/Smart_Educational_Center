@@ -1,0 +1,45 @@
+@using System.Globalization
+@model AssistantPermissionsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "صلاحيات المساعد" : "Assistant Permissions";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المستخدمون" : "Users";
+    ViewData["BreadcrumbParentUrl"] = "/Users";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 540px;">
+    <form asp-action="AssistantPermissions" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+
+        <div class="form-check form-switch mb-3">
+            <input asp-for="CanTakeAttendance" class="form-check-input" />
+            <label asp-for="CanTakeAttendance" class="form-check-label">@(isRtl ? "تسجيل الحضور والغياب" : "Can Take Attendance")</label>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+            <input asp-for="CanRecordPayments" class="form-check-input" />
+            <label asp-for="CanRecordPayments" class="form-check-label">@(isRtl ? "تسجيل المدفوعات" : "Can Record Payments")</label>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+            <input asp-for="CanViewStudents" class="form-check-input" />
+            <label asp-for="CanViewStudents" class="form-check-label">@(isRtl ? "عرض والبحث عن الطلاب" : "Can View Students")</label>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+            <input asp-for="CanManageSchedule" class="form-check-input" />
+            <label asp-for="CanManageSchedule" class="form-check-label">@(isRtl ? "إدارة الجداول والحصص" : "Can Manage Schedule")</label>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+            <input asp-for="CanViewReports" class="form-check-input" />
+            <label asp-for="CanViewReports" class="form-check-label">@(isRtl ? "عرض التقارير" : "Can View Reports")</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ الصلاحيات" : "Save Permissions")</button>
+    </form>
+</div>

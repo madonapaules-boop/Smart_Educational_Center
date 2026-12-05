@@ -1,0 +1,36 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Reusable _ModalShell partial for custom create/edit/preview modals.
+   Usage:       ViewData["ModalId"], ViewData["ModalTitle"], ViewData["ModalSize"] (modal-lg|modal-sm)
+                and body HTML or ViewData["ModalBodyHtml"] / section injection.
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var modalId = ViewData["ModalId"] as string ?? "scGenericModal";
+    var title = ViewData["ModalTitle"] as string ?? (isRtl ? "نافذة" : "Dialog");
+    var size = ViewData["ModalSize"] as string ?? "";
+    var bodyText = ViewData["ModalBodyText"] as string;
+}
+
+<div class="modal fade" id="@modalId" tabindex="-1" aria-labelledby="@($"{modalId}_title")" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered @size">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5 fw-bold" id="@($"{modalId}_title")">@title</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@(isRtl ? "إغلاق" : "Close")"></button>
+            </div>
+            <div class="modal-body" data-sc-modal-body>
+                @if (!string.IsNullOrWhiteSpace(bodyText))
+                {
+                    <p class="mb-0">@bodyText</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    @(isRtl ? "إغلاق" : "Close")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

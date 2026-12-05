@@ -1,0 +1,45 @@
+@using System.Globalization
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تسجيل الدخول" : "Sign In";
+}
+
+<h1 class="h4 fw-bold mb-1">@ViewData["Title"]</h1>
+<p class="text-muted small mb-4">@(isRtl ? "أدخل بريدك الإلكتروني وكلمة المرور للمتابعة." : "Enter your email and password to continue.")</p>
+
+<form asp-action="Login" method="post" data-sc-loading-form>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">@(isRtl ? "البريد الإلكتروني" : "Email Address")</label>
+        <input asp-for="Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">@(isRtl ? "كلمة المرور" : "Password")</label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label small">@(isRtl ? "تذكرني" : "Remember me")</label>
+        </div>
+        <a asp-action="ForgotPassword" class="small text-decoration-none">@(isRtl ? "نسيت كلمة المرور؟" : "Forgot password?")</a>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+        @ViewData["Title"]
+    </button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

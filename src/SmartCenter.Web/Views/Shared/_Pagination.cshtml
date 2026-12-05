@@ -1,0 +1,74 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _Pagination partial aligned with PagedResult<T>
+                (default 10, max 50 per NFR1). Preserves active search/filter query.
+   Usage:       ViewData["PageNumber"], ViewData["PageSize"],
+                ViewData["TotalCount"], ViewData["TotalPages"]
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var pageNumber = int.TryParse(ViewData["PageNumber"]?.ToString(), out var pn) ? Math.Max(1, pn) : 1;
+    var pageSize = int.TryParse(ViewData["PageSize"]?.ToString(), out var ps) ? Math.Clamp(ps, 1, 50) : 10;
+    var totalCount = int.TryParse(ViewData["TotalCount"]?.ToString(), out var tc) ? Math.Max(0, tc) : 0;
+    var totalPages = int.TryParse(ViewData["TotalPages"]?.ToString(), out var tp)
+        ? Math.Max(1, tp)
+        : Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+
+    var search = ViewData["SearchQuery"] as string ?? Context.Request.Query["search"].ToString();
+    var basePath = Context.Request.Path.ToString();
+
+    string PageUrl(int p)
+    {
+        var qs = $"?page={p}&pageSize={pageSize}";
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            qs += "&search=" + Uri.EscapeDataString(search);
+        }
+        return basePath + qs;
+    }
+
+    var startItem = totalCount == 0 ? 0 : ((pageNumber - 1) * pageSize) + 1;
+    var endItem = Math.Min(totalCount, pageNumber * pageSize);
+    var windowStart = Math.Max(1, pageNumber - 2);
+    var windowEnd = Math.Min(totalPages, pageNumber + 2);
+}
+
+@if (totalCount > 0 || totalPages > 1)
+{
+    <div class="sc-pagination-bar">
+        <div class="sc-tabular">
+            @if (isRtl)
+            {
+                <span>عرض <strong>@startItem</strong>–<strong>@endItem</strong> من أصل <strong>@totalCount</strong> سجل</span>
+            }
+            else
+            {
+                <span>Showing <strong>@startItem</strong>–<strong>@endItem</strong> of <strong>@totalCount</strong> records</span>
+            }
+        </div>
+
+        <nav aria-label="@(isRtl ? "ترقيم الصفحات" : "Pagination")">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(pageNumber <= 1 ? "disabled" : "")">
+                    <a class="page-link" href="@(pageNumber <= 1 ? "#" : PageUrl(pageNumber - 1))" aria-label="@(isRtl ? "السابق" : "Previous")">
+                        <i class="bi bi-chevron-left sc-flip-rtl" aria-hidden="true"></i>
+                    </a>
+                </li>
+
+                @for (var i = windowStart; i <= windowEnd; i++)
+                {
+                    <li class="page-item @(i == pageNumber ? "active" : "")">
+                        <a class="page-link sc-tabular" href="@PageUrl(i)" @(i == pageNumber ? "aria-current=\"page\"" : "")>@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(pageNumber >= totalPages ? "disabled" : "")">
+                    <a class="page-link" href="@(pageNumber >= totalPages ? "#" : PageUrl(pageNumber + 1))" aria-label="@(isRtl ? "التالي" : "Next")">
+                        <i class="bi bi-chevron-right sc-flip-rtl" aria-hidden="true"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}

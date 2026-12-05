@@ -1,0 +1,31 @@
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _Alerts partial rendering TempData flash notifications
+                (Success, Error, Warning, Info) with WCAG aria-live="polite".
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var alerts = new (string Key, string BsType, string Icon, bool AutoDismiss)[]
+    {
+        ("Success", "success", "bi-check-circle-fill", true),
+        ("Info", "info", "bi-info-circle-fill", true),
+        ("Warning", "warning", "bi-exclamation-triangle-fill", false),
+        ("Error", "danger", "bi-exclamation-octagon-fill", false)
+    };
+}
+
+<div aria-live="polite" aria-atomic="true">
+    @foreach (var item in alerts)
+    {
+        var message = TempData[item.Key] as string;
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="alert alert-@item.BsType alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm mb-3"
+                 role="alert"
+                 @(item.AutoDismiss ? "data-sc-auto-dismiss=6000" : null)>
+                <i class="bi @item.Icon flex-shrink-0" aria-hidden="true"></i>
+                <div class="flex-grow-1">@message</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+    }
+</div>

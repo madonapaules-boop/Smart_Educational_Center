@@ -1,0 +1,77 @@
+flowchart LR
+    %% External Entities (Left)
+    subgraph EXT["External Entities"]
+        direction TB
+        TCH["Teacher (Own Groups)"]
+        STD["Student (Enrolled)"]
+        PAR["Parent (Linked Child)"]
+        AI["AI Provider (Local / Advanced)"]
+        EML["Email Service (MailKit)"]
+    end
+
+    %% Level 2 Assessment Processes (Center)
+    subgraph ASSESS["Process 4.0 — Assessment & Gradebook (Level 2)"]
+        direction TB
+        P41(("4.1<br/>Topics &<br/>Question Bank"))
+        P42(("4.2<br/>Build, Lock &<br/>Publish Quiz"))
+        P43(("4.3<br/>Timed Attempt &<br/>AJAX Autosave"))
+        P44(("4.4<br/>Auto-Submit &<br/>Objective Grade"))
+        P45(("4.5<br/>Manual Grade<br/>Written Answers"))
+        P46(("4.6<br/>Exam Analytics<br/>& Gradebook"))
+    end
+
+    %% Data Stores (Right)
+    subgraph STORES["Assessment & Shared Data Stores"]
+        direction TB
+        DS_ACAD[("D2: Group, Enrollment, ParentStudent")]
+        DS_ASSIGN[("D3: AssignmentSubmission")]
+        DS_QBANK[("D4a: Topic, Question, QuestionOption")]
+        DS_QUIZ[("D4b: Quiz & QuizQuestion")]
+        DS_ATT[("D4c: QuizAttempt & AttemptAnswer")]
+        DS_GRD[("D4d: Grade")]
+        DS_NOTIF[("D6: Notification")]
+        DS_AUDIT[("D7: AuditLog")]
+    end
+
+    %% Flows
+    TCH -->|"Topics, Questions (MCQ/TF/Written)"| P41
+    P41 <-->|"Zero-PII draft MCQs"| AI
+    P41 <--> DS_QBANK
+
+    TCH -->|"Quiz settings & publish"| P42
+    P42 --> DS_ACAD & DS_QBANK
+    P42 <-->|"Draft -> Published -> Closed (BR-18)"| DS_QUIZ
+    P42 --> DS_NOTIF
+
+    STD -->|"Start / Save / Reload"| P43
+    P43 --> DS_ACAD & DS_QUIZ
+    P43 <-->|"InProgress, Deadline check, Autosave"| DS_ATT
+    P43 -->|"Questions & remaining timer"| STD
+
+    STD -->|"Submit Quiz"| P44
+    P43 -->|"Timeout trigger"| P44
+    P44 --> DS_QBANK
+    P44 <-->|"RowVersion; Submitted/AutoSubmitted; Auto-grade -> Graded?"| DS_ATT
+    P44 -->|"Objective result"| STD
+
+    TCH -->|"AwardedPoints & Feedback (RowVersion)"| P45
+    P45 <-->|"Score PendingManualGrade -> Graded"| DS_ATT
+    P45 --> DS_AUDIT & DS_NOTIF
+    P45 -->|"Result email"| EML
+
+    TCH -->|"Manual Grade / Analytics query"| P46
+    STD & PAR -->|"Review Graded / Gradebook query"| P46
+    P46 --> DS_ACAD & DS_ASSIGN & DS_QUIZ & DS_ATT
+    P46 <--> DS_GRD
+    P46 --> DS_AUDIT
+    P46 -->|"Analytics & Gradebook"| TCH
+    P46 -->|"Answer review & Gradebook"| STD & PAR
+
+    classDef proc fill:#ECFDF5,stroke:#047857,stroke-width:2px,color:#064E3B;
+    classDef store fill:#F1F5F9,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    classDef ext fill:#EFF6FF,stroke:#1D4ED8,stroke-width:1.5px,color:#0F172A;
+    classDef sys fill:#FEF3C7,stroke:#B45309,stroke-width:1.5px,color:#0F172A;
+    class P41,P42,P43,P44,P45,P46 proc;
+    class DS_ACAD,DS_ASSIGN,DS_QBANK,DS_QUIZ,DS_ATT,DS_GRD,DS_NOTIF,DS_AUDIT store;
+    class TCH,STD,PAR ext;
+    class AI,EML sys;

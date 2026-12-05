@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Scheduled : Auto-Generated from GroupSchedule or Makeup (IsMakeup = true)
+
+    Scheduled --> Held : Session Conducted (Manual or QR Attendance)
+    Scheduled --> Rescheduled : Admin Reschedules [IConflictChecker Free] / Notify (Part 4.9)
+    Scheduled --> Cancelled : Admin Cancels / Notify + Optional Makeup Session
+
+    Rescheduled --> Held : Rescheduled Session Conducted
+    Rescheduled --> Cancelled : Admin Cancels Rescheduled Session
+
+    Held --> [*]
+    Cancelled --> [*]

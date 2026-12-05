@@ -1,0 +1,82 @@
+flowchart LR
+    %% External Entities (Left)
+    subgraph EXT["External Entities"]
+        direction TB
+        ADM["Admin"]
+        AST["Assistant (CanRecordPayments)"]
+        STD["Student"]
+        PAR["Parent (Linked Children)"]
+        PAY["Payment Gateway (Paymob / Mock)"]
+        EML["Email Service (MailKit)"]
+    end
+
+    %% Level 2 Finance Processes (Center)
+    subgraph FIN["Process 5.0 — Finance & Billing (Level 2)"]
+        direction TB
+        P51(("5.1<br/>Plans, Discounts<br/>& Subscriptions"))
+        P52(("5.2<br/>Generate & Update<br/>Installments"))
+        P53(("5.3<br/>Offline Payment &<br/>Overpayment Guard"))
+        P54(("5.4<br/>Online Payment &<br/>HMAC Webhook"))
+        P55(("5.5<br/>On-Request Overdue<br/>& Reminders"))
+        P56(("5.6<br/>PDF Receipts, P&L<br/>& Teacher Payouts"))
+    end
+
+    %% Data Stores (Right)
+    subgraph STORES["Finance & Shared Data Stores"]
+        direction TB
+        DS_ACAD[("D2: Student, ParentStudent, Group, Teacher, Session")]
+        DS_PLAN[("D5a: SubscriptionPlan")]
+        DS_SUB[("D5b: Subscription & Installment")]
+        DS_PAY[("D5c: Payment")]
+        DS_EXP[("D5d: Expense & TeacherPayRule")]
+        DS_NOTIF[("D6: Notification")]
+        DS_AUDIT[("D7: AuditLog")]
+    end
+
+    %% Flows
+    ADM -->|"Plans, Discounts/Scholarships"| P51
+    P51 <--> DS_PLAN
+    P51 --> DS_ACAD
+    P51 -->|"Active Subscription (NetAmount >= 0)"| DS_SUB
+    P51 -->|"Split schedule"| P52
+    P52 <--> DS_SUB
+
+    ADM & AST -->|"Amount, Method, RowVersion"| P53
+    P53 -->|"Check Remaining & Concurrency"| DS_SUB
+    P53 -->|"Insert Payment (Completed/Refunded)"| DS_PAY
+    P53 -->|"Update Installment & Subscription"| DS_SUB
+    P53 --> DS_AUDIT
+    P53 --> DS_NOTIF
+    P53 -->|"Receipt trigger"| P56
+
+    STD & PAR -->|"Pay Online (Amount <= Remaining)"| P54
+    P54 -->|"Verify ownership"| DS_ACAD
+    P54 -->|"Payment (Pending)"| DS_PAY
+    P54 -->|"CreatePaymentIntent"| PAY
+    PAY -->|"Webhook (ProviderTxId, HMAC)"| P54
+    P54 -->|"Verify HMAC & Idempotency -> Completed/Failed"| DS_PAY
+    P54 --> DS_SUB
+    P54 --> DS_AUDIT
+    P54 --> DS_NOTIF
+    P54 -->|"Receipt email"| EML
+
+    ADM & AST -->|"Open Finance / Send Reminders"| P55
+    P55 <-->|"DueDate < CairoToday -> Overdue"| DS_SUB
+    P55 -->|"Overdue list / wa.me link"| ADM & AST
+    P55 --> DS_NOTIF
+    P55 -->|"Overdue email"| EML
+
+    ADM -->|"Expense & TeacherPayRule"| P56
+    P56 <--> DS_EXP
+    P56 --> DS_PAY & DS_ACAD
+    P56 -->|"PDF Receipt (QuestPDF)"| ADM & AST & STD & PAR
+    P56 -->|"P&L & Teacher Payout Report"| ADM
+
+    classDef proc fill:#ECFDF5,stroke:#047857,stroke-width:2px,color:#064E3B;
+    classDef store fill:#F1F5F9,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    classDef ext fill:#EFF6FF,stroke:#1D4ED8,stroke-width:1.5px,color:#0F172A;
+    classDef sys fill:#FEF3C7,stroke:#B45309,stroke-width:1.5px,color:#0F172A;
+    class P51,P52,P53,P54,P55,P56 proc;
+    class DS_ACAD,DS_PLAN,DS_SUB,DS_PAY,DS_EXP,DS_NOTIF,DS_AUDIT store;
+    class ADM,AST,STD,PAR ext;
+    class PAY,EML sys;

@@ -1,0 +1,75 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _CalendarGrid partial for weekly role-scoped session
+                schedule (FR15, US-23, US-36, US-40). Desktop 7-column grid,
+                tablet/mobile stacked day cards.
+   Usage:       Accepts ViewData["CalendarDays"] as IEnumerable<dynamic> or renders
+                structured 7-day shell (Sat-Fri, Egyptian center week).
+   What is left:// TODO(T2.2): bind CalendarSessionItemDto list from CalendarController
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var days = isRtl
+        ? new[] { "السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة" }
+        : new[] { "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" };
+
+    var sessionsByDay = ViewData["CalendarSessionsByDay"] as IDictionary<int, IEnumerable<(string Title, string TimeRange, string Room, string Status, string Url)>>;
+}
+
+<div class="sc-card overflow-hidden">
+    <div class="sc-card-header">
+        <h2 class="sc-card-title">
+            <i class="bi bi-calendar3-week me-1 text-primary" aria-hidden="true"></i>
+            @(isRtl ? "الجدول الأسبوعي للحصص" : "Weekly Sessions Calendar")
+        </h2>
+        <div class="d-flex flex-wrap gap-2 small">
+            <span class="sc-badge sc-badge-primary"><i class="bi bi-calendar-event" aria-hidden="true"></i>@(isRtl ? "مجدولة" : "Scheduled")</span>
+            <span class="sc-badge sc-badge-success"><i class="bi bi-check2-all" aria-hidden="true"></i>@(isRtl ? "منعقدة" : "Held")</span>
+            <span class="sc-badge sc-badge-warning"><i class="bi bi-calendar2-week" aria-hidden="true"></i>@(isRtl ? "مؤجلة" : "Rescheduled")</span>
+            <span class="sc-badge sc-badge-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i>@(isRtl ? "ملغاة" : "Cancelled")</span>
+        </div>
+    </div>
+
+    <div class="sc-calendar-grid" role="region" aria-label="@(isRtl ? "تقويم الأسبوع" : "Weekly schedule grid")">
+        @for (var i = 0; i < days.Length; i++)
+        {
+            var hasItems = sessionsByDay != null && sessionsByDay.TryGetValue(i, out var daySessions) && daySessions.Any();
+            <div class="sc-calendar-day">
+                <div class="sc-calendar-day-header">
+                    <span>@days[i]</span>
+                    <span class="badge bg-light text-dark border sc-tabular">@(hasItems ? daySessions!.Count() : 0)</span>
+                </div>
+                <div class="sc-calendar-day-body">
+                    @if (hasItems)
+                    {
+                        foreach (var item in daySessions!)
+                        {
+                            var statusClass = item.Status switch
+                            {
+                                "Held" => "sc-session-held",
+                                "Cancelled" => "sc-session-cancelled",
+                                "Rescheduled" => "sc-session-rescheduled",
+                                _ => ""
+                            };
+                            <a href="@item.Url" class="sc-session-pill @statusClass">
+                                <div class="fw-bold text-truncate">@item.Title</div>
+                                <div class="text-muted sc-tabular">@item.TimeRange</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Room))
+                                {
+                                    <div class="text-muted"><i class="bi bi-door-open me-1" aria-hidden="true"></i>@item.Room</div>
+                                }
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-muted small text-center my-auto py-3">
+                            @(isRtl ? "لا توجد حصص" : "No sessions")
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

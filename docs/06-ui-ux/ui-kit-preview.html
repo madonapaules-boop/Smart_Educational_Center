@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Educational Center — UI Kit Showcase (RTL / LTR)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link id="scBootstrapCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../../src/SmartCenter.Web/wwwroot/css/tokens.css" />
+  <link rel="stylesheet" href="../../src/SmartCenter.Web/wwwroot/css/site.css" />
+</head>
+<body>
+  <a class="sc-skip-link" href="#main-content">تخطي إلى المحتوى الرئيسي</a>
+
+  <div class="sc-app-shell">
+    <div class="sc-sidebar-backdrop" data-sc-sidebar-backdrop></div>
+
+    <aside class="sc-sidebar" aria-label="Sidebar Navigation">
+      <a class="sc-sidebar-brand" href="#main-content">
+        <span class="sc-brand-mark"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+        <span class="sc-brand-text">
+          <span class="sc-brand-title" data-ar="السنتر التعليمي الذكي" data-en="Smart Educational Center">السنتر التعليمي الذكي</span>
+          <span class="sc-brand-subtitle" data-ar="طقم الواجهات T1.5" data-en="UI Kit Showcase T1.5">طقم الواجهات T1.5</span>
+        </span>
+      </a>
+
+      <nav class="sc-sidebar-nav">
+        <div class="sc-nav-section-label" data-ar="الرئيسية" data-en="Overview">الرئيسية</div>
+        <ul class="sc-nav-list">
+          <li><a class="sc-nav-link active" href="#kpis"><i class="bi bi-speedometer2"></i><span class="sc-nav-label" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</span></a></li>
+          <li><a class="sc-nav-link" href="#calendar"><i class="bi bi-calendar3-week"></i><span class="sc-nav-label" data-ar="الجدول الأسبوعي" data-en="Weekly Calendar">الجدول الأسبوعي</span></a></li>
+          <li><a class="sc-nav-link" href="#students"><i class="bi bi-people"></i><span class="sc-nav-label" data-ar="الطلاب والمجموعات" data-en="Students &amp; Groups">الطلاب والمجموعات</span><span class="sc-nav-badge">420</span></a></li>
+          <li><a class="sc-nav-link" href="#quizzes"><i class="bi bi-ui-checks-grid"></i><span class="sc-nav-label" data-ar="الاختبارات" data-en="Quizzes &amp; Exams">الاختبارات</span></a></li>
+          <li><a class="sc-nav-link" href="#forms"><i class="bi bi-file-earmark-text"></i><span class="sc-nav-label" data-ar="النماذج والحالات" data-en="Forms &amp; States">النماذج والحالات</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="sc-sidebar-footer">
+        <span class="sc-sidebar-footer-text" data-ar="إصدار المركز الواحد" data-en="Single-Center v1">إصدار المركز الواحد</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" data-sc-sidebar-close aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sc-main-wrapper">
+      <header class="sc-topbar">
+        <div class="sc-topbar-start">
+          <button type="button" class="sc-icon-btn" data-sc-sidebar-toggle aria-expanded="true" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <span class="fw-semibold d-none d-sm-inline" data-ar="معرض مكونات الواجهة (بدون CSS إضافي)" data-en="UI Kit Component Showcase (Zero Custom CSS)">معرض مكونات الواجهة (بدون CSS إضافي)</span>
+        </div>
+
+        <div class="sc-topbar-end">
+          <span class="sc-ai-pill sc-hide-xs"><i class="bi bi-cpu"></i> AI: Local</span>
+
+          <button type="button" id="scPreviewLangBtn" class="sc-lang-btn">
+            <i class="bi bi-translate"></i>
+            <span id="scPreviewLangText">EN</span>
+          </button>
+
+          <button type="button" class="sc-icon-btn" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="sc-bell-dot">3</span>
+          </button>
+
+          <button type="button" class="sc-user-trigger">
+            <span class="sc-avatar">A</span>
+            <span class="d-none d-md-inline small fw-semibold" data-ar="مدير السنتر" data-en="Center Admin">مدير السنتر</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="sc-main-content" tabindex="-1">
+        <!-- Flash Alert (_Alerts) -->
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm mb-3" role="alert">
+          <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+          <div class="flex-grow-1" data-ar="تم تفعيل طقم الواجهات بنجاح — يدعم العربية RTL والإنجليزية LTR." data-en="UI Kit active — supports Arabic RTL and English LTR seamlessly.">تم تفعيل طقم الواجهات بنجاح — يدعم العربية RTL والإنجليزية LTR.</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Page Header (_PageHeader) -->
+        <div class="sc-page-header">
+          <div>
+            <nav class="sc-breadcrumb" aria-label="Breadcrumb">
+              <a href="#main-content"><i class="bi bi-house-door"></i> <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+              <i class="bi bi-chevron-right sc-flip-rtl"></i>
+              <span data-ar="مكونات النظام" data-en="UI Kit">مكونات النظام</span>
+            </nav>
+            <h1 class="sc-page-title" data-ar="لوحة متابعة السنتر والطلاب" data-en="Center &amp; Students Overview">لوحة متابعة السنتر والطلاب</h1>
+            <p class="sc-page-subtitle" data-ar="مثال حي يجمع كل الـ Partials القابلة لإعادة الاستخدام في T1.5." data-en="Live showcase combining all reusable T1.5 UI Kit partials.">مثال حي يجمع كل الـ Partials القابلة لإعادة الاستخدام في T1.5.</p>
+          </div>
+          <div class="sc-page-actions">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i>
+              <span data-ar="طباعة" data-en="Print">طباعة</span>
+            </button>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#scGenericModal">
+              <i class="bi bi-plus-lg me-1"></i>
+              <span data-ar="فتح نافذة نموذجية" data-en="Open Modal Shell">فتح نافذة نموذجية</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stat Cards (_StatCard) -->
+        <section id="kpis" class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sc-stat-card sc-stat-primary">
+              <div>
+                <div class="sc-stat-label" data-ar="إجمالي الطلاب" data-en="Total Students">إجمالي الطلاب</div>
+                <div class="sc-stat-value sc-tabular">420</div>
+                <div class="sc-stat-meta" data-ar="+18 طالب هذا الشهر" data-en="+18 this month">+18 طالب هذا الشهر</div>
+              </div>
+              <div class="sc-stat-icon"><i class="bi bi-people"></i></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sc-stat-card sc-stat-success">
+              <div>
+                <div class="sc-stat-label" data-ar="نسبة الحضور اليوم" data-en="Today Attendance">نسبة الحضور اليوم</div>
+                <div class="sc-stat-value sc-tabular">89%</div>
+                <div class="sc-stat-meta" data-ar="14 حصة مجدولة" data-en="14 scheduled sessions">14 حصة مجدولة</div>
+              </div>
+              <div class="sc-stat-icon"><i class="bi bi-check2-circle"></i></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sc-stat-card sc-stat-info">
+              <div>
+                <div class="sc-stat-label" data-ar="إيرادات الشهر" data-en="Monthly Revenue">إيرادات الشهر</div>
+                <div class="sc-stat-value sc-tabular">84,500 EGP</div>
+                <div class="sc-stat-meta" data-ar="198 إيصال صادر" data-en="198 receipts issued">198 إيصال صادر</div>
+              </div>
+              <div class="sc-stat-icon"><i class="bi bi-cash-coin"></i></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sc-stat-card sc-stat-danger">
+              <div>
+                <div class="sc-stat-label" data-ar="طلاب معرضون للخطر" data-en="High-Risk Students">طلاب معرضون للخطر</div>
+                <div class="sc-stat-value sc-tabular">12</div>
+                <div class="sc-stat-meta" data-ar="مؤشر AI المحلي" data-en="Local AI Risk Score">مؤشر AI المحلي</div>
+              </div>
+              <div class="sc-stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data Table + Toolbar + Pagination + StatusBadges -->
+        <section id="students" class="sc-table-card mb-4">
+          <div class="sc-filter-bar">
+            <div class="sc-filter-group">
+              <div class="sc-search-input-wrap">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control form-control-sm" data-sc-table-filter="#scDemoTable" placeholder="ابحث في الجدول مباشرة... / Quick search..." />
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="small text-muted" data-ar="عرض: 10" data-en="Show: 10">عرض: 10</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table id="scDemoTable" class="table sc-table">
+              <thead>
+                <tr>
+                  <th data-ar="الكود" data-en="Code">الكود</th>
+                  <th data-ar="الطالب" data-en="Student">الطالب</th>
+                  <th data-ar="الحضور" data-en="Attendance">الحضور</th>
+                  <th data-ar="المستحقات" data-en="Dues">المستحقات</th>
+                  <th data-ar="مؤشر الخطر" data-en="Risk">مؤشر الخطر</th>
+                  <th class="text-end" data-ar="إجراء" data-en="Action">إجراء</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="sc-mono">#STD-104</span></td>
+                  <td class="fw-semibold">يوسف محمد / Youssef Mohamed</td>
+                  <td><span class="sc-badge sc-badge-success"><i class="bi bi-check-circle-fill"></i><span>حاضر / Present</span></span></td>
+                  <td class="sc-money">1,200.00 EGP</td>
+                  <td><span class="sc-badge sc-badge-success"><i class="bi bi-shield-check"></i><span>Low</span></span></td>
+                  <td class="text-end">
+                    <div class="sc-table-actions">
+                      <button type="button" class="btn btn-sm btn-outline-danger" data-sc-confirm="هل أنت متأكد من حذف هذا السجل؟" data-sc-confirm-title="تأكيد الحذف">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="sc-mono">#STD-109</span></td>
+                  <td class="fw-semibold">سلمى خالد / Salma Khaled</td>
+                  <td><span class="sc-badge sc-badge-danger"><i class="bi bi-x-circle-fill"></i><span>غائب / Absent</span></span></td>
+                  <td><span class="sc-badge sc-badge-danger"><i class="bi bi-exclamation-triangle-fill"></i><span>Overdue (600 EGP)</span></span></td>
+                  <td><span class="sc-badge sc-badge-danger"><i class="bi bi-exclamation-triangle-fill"></i><span>High (78)</span></span></td>
+                  <td class="text-end">
+                    <div class="sc-table-actions">
+                      <button type="button" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sc-pagination-bar">
+            <span class="sc-tabular" data-ar="عرض 1–10 من أصل 42 سجل" data-en="Showing 1–10 of 42 records">عرض 1–10 من أصل 42 سجل</span>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item disabled"><a class="page-link" href="#"><i class="bi bi-chevron-left sc-flip-rtl"></i></a></li>
+              <li class="page-item active"><a class="page-link" href="#">1</a></li>
+              <li class="page-item"><a class="page-link" href="#">2</a></li>
+              <li class="page-item"><a class="page-link" href="#"><i class="bi bi-chevron-right sc-flip-rtl"></i></a></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Weekly Calendar Grid (_CalendarGrid) -->
+        <section id="calendar" class="sc-card overflow-hidden mb-4">
+          <div class="sc-card-header">
+            <h2 class="sc-card-title"><i class="bi bi-calendar3-week me-1 text-primary"></i> <span data-ar="الجدول الأسبوعي للحصص" data-en="Weekly Sessions Calendar">الجدول الأسبوعي للحصص</span></h2>
+          </div>
+          <div class="sc-calendar-grid">
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>السبت / Sat</span><span class="badge bg-light text-dark border">1</span></div>
+              <div class="sc-calendar-day-body">
+                <a href="#" class="sc-session-pill"><div class="fw-bold">جبر 1</div><div class="text-muted sc-tabular">16:00 - 18:00</div></a>
+              </div>
+            </div>
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>الأحد / Sun</span><span class="badge bg-light text-dark border">1</span></div>
+              <div class="sc-calendar-day-body">
+                <a href="#" class="sc-session-pill sc-session-held"><div class="fw-bold">فيزياء</div><div class="text-muted sc-tabular">18:00 - 20:00</div></a>
+              </div>
+            </div>
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>الإثنين / Mon</span><span class="badge bg-light text-dark border">1</span></div>
+              <div class="sc-calendar-day-body">
+                <a href="#" class="sc-session-pill sc-session-rescheduled"><div class="fw-bold">إنجليزي</div><div class="text-muted sc-tabular">17:00 - 19:00</div></a>
+              </div>
+            </div>
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>الثلاثاء / Tue</span><span class="badge bg-light text-dark border">1</span></div>
+              <div class="sc-calendar-day-body">
+                <a href="#" class="sc-session-pill sc-session-cancelled"><div class="fw-bold">كيمياء</div><div class="text-muted sc-tabular">15:00 - 17:00</div></a>
+              </div>
+            </div>
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>الأربعاء / Wed</span><span class="badge bg-light text-dark border">0</span></div>
+              <div class="sc-calendar-day-body"><div class="text-muted small text-center my-auto py-3">لا توجد حصص</div></div>
+            </div>
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>الخميس / Thu</span><span class="badge bg-light text-dark border">0</span></div>
+              <div class="sc-calendar-day-body"><div class="text-muted small text-center my-auto py-3">لا توجد حصص</div></div>
+            </div>
+            <div class="sc-calendar-day">
+              <div class="sc-calendar-day-header"><span>الجمعة / Fri</span><span class="badge bg-light text-dark border">0</span></div>
+              <div class="sc-calendar-day-body"><div class="text-muted small text-center my-auto py-3">إجازة</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Forms, Dropzone, Empty & Loading States -->
+        <section id="forms" class="row g-3">
+          <div class="col-12 col-lg-6">
+            <div class="sc-form-card h-100">
+              <h2 class="sc-form-section-title" data-ar="نموذج ورفع ملفات (Dropzone)" data-en="Form &amp; File Upload (Dropzone)">نموذج ورفع ملفات (Dropzone)</h2>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="demoName"><span data-ar="الاسم الكامل" data-en="Full Name">الاسم الكامل</span> <span class="sc-required-star">*</span></label>
+                <input id="demoName" type="text" class="form-control" value="أحمد محمود" />
+              </div>
+              <div class="sc-dropzone" data-sc-dropzone>
+                <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
+                <div class="small fw-semibold" data-sc-file-label data-ar="اسحب الملف هنا أو اضغط للاختيار (PDF / DOCX)" data-en="Drag file here or click to browse (PDF / DOCX)">اسحب الملف هنا أو اضغط للاختيار (PDF / DOCX)</div>
+                <input type="file" class="form-control form-control-sm mt-2" />
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="sc-empty-state h-100 d-flex flex-column justify-content-center">
+              <div class="sc-empty-icon"><i class="bi bi-inbox"></i></div>
+              <h2 class="h5 fw-bold mb-2" data-ar="مثال لحالة القائمة الفارغة" data-en="Empty State Example">مثال لحالة القائمة الفارغة</h2>
+              <p class="text-muted mb-3" data-ar="عند عدم وجود نتائج بحث أو واجبات جديدة، تظهر هذه الرسالة الموحدة." data-en="When no search results or assignments exist, this consistent empty state appears.">عند عدم وجود نتائج بحث أو واجبات جديدة، تظهر هذه الرسالة الموحدة.</p>
+              <div><span class="sc-skeleton mx-auto" style="width: 180px; height: 14px;" aria-label="Loading skeleton preview"></span></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="sc-app-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>&copy; 2026 Smart Educational Center</span>
+        <span>Cairo (EET)</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Shared _ConfirmModal & _ModalShell -->
+  <div class="modal fade" id="scConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5 fw-bold" data-sc-confirm-title>تأكيد الإجراء</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body"><p class="mb-0 text-secondary" data-sc-confirm-message>هل أنت متأكد؟</p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="button" class="btn btn-danger" data-sc-confirm-accept>تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="scGenericModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5 fw-bold">_ModalShell Preview</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">نافذة قياسية قابلة لإعادة الاستخدام في نماذج الإنشاء والتعديل السريع.</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="../../src/SmartCenter.Web/wwwroot/js/site.js"></script>
+  <script>
+    // Preview-only live RTL <-> LTR switcher
+    (function () {
+      const btn = document.getElementById("scPreviewLangBtn");
+      const text = document.getElementById("scPreviewLangText");
+      const bsLink = document.getElementById("scBootstrapCss");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        const currentlyRtl = document.documentElement.dir === "rtl";
+        const nextRtl = !currentlyRtl;
+        document.documentElement.dir = nextRtl ? "rtl" : "ltr";
+        document.documentElement.lang = nextRtl ? "ar" : "en";
+        text.textContent = nextRtl ? "EN" : "عربي";
+        bsLink.href = nextRtl
+          ? "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css"
+          : "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
+        document.querySelectorAll("[data-ar][data-en]").forEach(function (el) {
+          el.textContent = el.getAttribute(nextRtl ? "data-ar" : "data-en");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

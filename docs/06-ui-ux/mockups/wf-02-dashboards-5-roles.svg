@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <rect width="1200" height="760" fill="#F8FAFC"/>
+  <text x="1160" y="42" text-anchor="end" font-family="Cairo, Segoe UI, Arial" font-size="22" font-weight="700" fill="#0F172A">WF-02: لوحات التحكم حسب الدور (5 Role-Specific Dashboards)</text>
+  <text x="1160" y="68" text-anchor="end" font-family="Cairo, Segoe UI, Arial" font-size="13" fill="#64748B">Part 8 &amp; FR41: Admin | Teacher | Assistant | Student | Parent — built from _Layout, _PageHeader, _StatCard, _CalendarGrid, _StatusBadge</text>
+
+  <!-- 1. Admin Dashboard -->
+  <rect x="40" y="95" width="360" height="295" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="40" y="95" width="360" height="38" rx="10" fill="#1E40AF"/>
+  <text x="380" y="119" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#FFFFFF">1. لوحة تحكم الأدمن (Admin)</text>
+  <rect x="220" y="148" width="162" height="60" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="301" y="172" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#1E40AF">الطلاب / الحضور</text>
+  <text x="301" y="195" text-anchor="middle" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#0F172A">420 | 89%</text>
+  <rect x="58" y="148" width="150" height="60" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="133" y="172" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#DC2626">متأخرات + Risk High</text>
+  <text x="133" y="195" text-anchor="middle" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#0F172A">12 طالب</text>
+  <rect x="58" y="220" width="324" height="72" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="366" y="244" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">إيرادات الشهر مقابل المصروفات (EGP)</text>
+  <text x="366" y="268" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">طلبات تسجيل معلقة • تنبيهات AI • حصص اليوم</text>
+  <rect x="58" y="304" width="324" height="68" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="366" y="328" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">آخر إجراءات AuditLog + روابط سريعة</text>
+  <text x="366" y="352" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">تصدير التقارير | الإعدادات | النسخ الاحتياطي</text>
+
+  <!-- 2. Teacher Dashboard -->
+  <rect x="420" y="95" width="360" height="295" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="420" y="95" width="360" height="38" rx="10" fill="#0D9488"/>
+  <text x="760" y="119" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#FFFFFF">2. لوحة تحكم المدرس (Teacher)</text>
+  <rect x="600" y="148" width="162" height="60" rx="6" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="681" y="172" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#0F766E">مجموعاتي / حصص اليوم</text>
+  <text x="681" y="195" text-anchor="middle" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#0F172A">6 مجموعات</text>
+  <rect x="438" y="148" width="150" height="60" rx="6" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="513" y="172" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#B45309">بانتظار التصحيح</text>
+  <text x="513" y="195" text-anchor="middle" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#0F172A">14 واجب/مقالي</text>
+  <rect x="438" y="220" width="324" height="72" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="746" y="244" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">الطلاب المعرضون للخطر في مجموعاتي (AI)</text>
+  <text x="746" y="268" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">عرض الأسباب + اختصار إرسال إعلان</text>
+  <rect x="438" y="304" width="324" height="68" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="746" y="328" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">إجراءات سريعة للمدرس</text>
+  <text x="746" y="352" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">تسجيل حضور | رفع محاضرة | إنشاء اختبار</text>
+
+  <!-- 3. Assistant Dashboard -->
+  <rect x="800" y="95" width="360" height="295" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="800" y="95" width="360" height="38" rx="10" fill="#334155"/>
+  <text x="1140" y="119" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#FFFFFF">3. لوحة تحكم المساعد (Assistant)</text>
+  <rect x="818" y="148" width="324" height="70" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="1126" y="174" text-anchor="end" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#1E40AF">بحث سريع عن طالب + فتح ماسح QR فوراً</text>
+  <text x="1126" y="198" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#475569">إظهار/إخفاء الوحدات حسب صلاحيات BR-14</text>
+  <rect x="818" y="232" width="324" height="68" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="1126" y="256" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">جدول حصص اليوم + حالة الحضور</text>
+  <text x="1126" y="280" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">تحصيل نقدي سريع + زر واتساب للمتأخرات</text>
+  <rect x="818" y="312" width="324" height="60" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="1126" y="346" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">قائمة المتأخرات المستحقة اليوم</text>
+
+  <!-- 4. Student Dashboard -->
+  <rect x="40" y="420" width="550" height="305" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="40" y="420" width="550" height="38" rx="10" fill="#0284C7"/>
+  <text x="570" y="444" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#FFFFFF">4. لوحة تحكم الطالب (Student)</text>
+  <rect x="380" y="472" width="192" height="64" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="476" y="497" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#059669">نسبة الحضور</text>
+  <text x="476" y="521" text-anchor="middle" font-family="Cairo, Arial" font-size="16" font-weight="700" fill="#0F172A">94%</text>
+  <rect x="170" y="472" width="196" height="64" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="268" y="497" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#1E40AF">اختبارات / واجبات قادمة</text>
+  <text x="268" y="521" text-anchor="middle" font-family="Cairo, Arial" font-size="16" font-weight="700" fill="#0F172A">2 اختبار • 1 واجب</text>
+  <rect x="58" y="472" width="98" height="64" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="107" y="508" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">بطاقة QR</text>
+  <rect x="58" y="550" width="514" height="72" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="556" y="576" text-anchor="end" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F172A">الجدول الشخصي + أحدث المحاضرات المرفوعة</text>
+  <text x="556" y="600" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">مقصور على المجموعات المسجل بها الطالب فقط (BR-04)</text>
+  <rect x="58" y="634" width="514" height="72" rx="6" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="556" y="660" text-anchor="end" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F766E">خطة المذاكرة الذكية (AI Study Plan) + المصروفات المستحقة</text>
+  <text x="556" y="684" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#475569">ترتيب الموضوعات من الأضعف للأقوى + زر دفع أونلاين</text>
+
+  <!-- 5. Parent Dashboard -->
+  <rect x="610" y="420" width="550" height="305" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="610" y="420" width="550" height="38" rx="10" fill="#7C3AED"/>
+  <text x="1140" y="444" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#FFFFFF">5. بوابة ولي الأمر (Parent — Read-Only + Pay)</text>
+  <rect x="628" y="472" width="514" height="44" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="1126" y="499" text-anchor="end" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F172A">اختيار الابن المرتبط (ParentStudent): [يوسف محمد] [مريم محمد]</text>
+  <rect x="890" y="528" width="252" height="76" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="1126" y="554" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#059669">ملخص الحضور والدرجات (للقراءة فقط)</text>
+  <text x="1126" y="580" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">الحضور 92% | متوسط الدرجات 86%</text>
+  <rect x="628" y="528" width="248" height="76" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="860" y="554" text-anchor="end" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#DC2626">الأقساط والمستحقات</text>
+  <text x="860" y="580" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">متبقي 600 EGP [دفع أونلاين]</text>
+  <rect x="628" y="618" width="514" height="88" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="1126" y="646" text-anchor="end" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F172A">تحميل تقرير التقدم PDF + تنبيهات الغياب والأقساط + الإيصالات</text>
+  <text x="1126" y="674" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">كل السجلات معزولة بـ IOwnershipService لأبناء ولي الأمر فقط</text>
+</svg>

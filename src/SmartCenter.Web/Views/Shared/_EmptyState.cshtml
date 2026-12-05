@@ -1,0 +1,30 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _EmptyState partial for empty tables, schedules, or lists.
+   Usage:       ViewData["EmptyIcon"], ViewData["EmptyTitle"],
+                ViewData["EmptyMessage"], ViewData["EmptyActionText"], ViewData["EmptyActionUrl"]
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var icon = ViewData["EmptyIcon"] as string ?? "bi-inbox";
+    var title = ViewData["EmptyTitle"] as string ?? (isRtl ? "لا توجد بيانات للعرض" : "No records found");
+    var message = ViewData["EmptyMessage"] as string ?? (isRtl ? "جرّب تعديل كلمات البحث أو إضافة سجل جديد." : "Try adjusting your search filters or create a new record.");
+    var actionText = ViewData["EmptyActionText"] as string;
+    var actionUrl = ViewData["EmptyActionUrl"] as string;
+}
+
+<div class="sc-empty-state">
+    <div class="sc-empty-icon" aria-hidden="true">
+        <i class="bi @icon"></i>
+    </div>
+    <h2 class="h5 fw-bold mb-2">@title</h2>
+    <p class="text-muted mb-3 mx-auto" style="max-width: 420px;">@message</p>
+    @if (!string.IsNullOrWhiteSpace(actionText) && !string.IsNullOrWhiteSpace(actionUrl))
+    {
+        <a href="@actionUrl" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            @actionText
+        </a>
+    }
+</div>

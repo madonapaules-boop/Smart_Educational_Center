@@ -1,0 +1,50 @@
+sequenceDiagram
+    autonumber
+    actor Payer as Admin / Assistant (CanRecordPayments)
+    participant Web as PaymentsController
+    participant Svc as PaymentService
+    participant Audit as IAuditService
+    participant Notif as INotificationService
+    participant Email as Email Service (MailKit)
+    participant Pdf as IPdfService (QuestPDF)
+    participant DB as SQL Server (Subscription, Installment, Payment, AuditLog, Notification)
+
+    Payer->>Web: POST /Payments/Record (SubscriptionId, Amount, PaymentMethod, RowVersion)
+    Web->>Web: Validate [Authorize] + CanRecordPayments (BR-14) + AntiForgeryToken
+    Web->>Svc: RecordOfflinePaymentAsync(dto, currentUserId, ipAddress)
+
+    Svc->>DB: Begin Explicit Transaction (NFR4)
+    Svc->>DB: Load Subscription (NetAmount, CompletedPayments, Installments, RowVersion)
+    Svc->>Svc: Compute Remaining = NetAmount - Sum(Completed)
+
+    alt Amount <= 0 OR Amount > Remaining (Overpayment Guard - BR-08)
+        Svc-->>Web: ValidationError ("Amount exceeds remaining balance")
+        Web-->>Payer: 200 Form with Overpayment Error
+    else Valid decimal(18,2) Amount
+        Svc->>DB: Insert Payment (Method: Cash/Transfer/Wallet, Status = Completed, ReceiptNumber, PaidAt = UtcNow)
+        Svc->>Svc: Allocate Amount across Installments (Pending -> PartiallyPaid / Paid)
+        alt New Remaining == 0
+            Svc->>Svc: Update Subscription.Status -> Paid
+        end
+        Svc->>Audit: LogAsync("PaymentRecorded", "Payment", paymentId, oldVal, newVal, ip) (BR-16)
+        Audit->>DB: DbContext.AuditLogs.Add(...) (No SaveChanges inside AuditService)
+        Svc->>Notif: NotifyPaymentReceiptAsync(studentId, linkedParentIds, receiptNumber, amount) (Part 4.9)
+        Notif->>DB: DbContext.Notifications.Add(...) (No SaveChanges inside NotificationService)
+
+        Svc->>DB: SaveChangesAsync() (Checks Subscription RowVersion - BR-10)
+        alt DbUpdateConcurrencyException (Concurrent Payment - BR-10)
+            Svc-->>DB: Rollback Transaction
+            Svc-->>Web: ConcurrencyConflict ("Record modified, please reload")
+            Web-->>Payer: 409 / Conflict Flash Warning
+        else Save Succeeded
+            Svc->>DB: Commit Transaction
+            opt Linked Parent/Student Email Configured
+                Notif->>Email: Send Receipt Email via IEmailSender (Non-blocking on failure)
+            end
+            Svc-->>Web: PaymentResult (PaymentId, ReceiptNumber)
+            Web->>Pdf: GenerateReceiptPdfAsync(paymentId)
+            Pdf->>DB: Read Payment, Subscription, Student, Center (NoTracking)
+            Pdf-->>Web: PDF Byte Stream (QuestPDF)
+            Web-->>Payer: 200 Download / View PDF Receipt
+        end
+    end
