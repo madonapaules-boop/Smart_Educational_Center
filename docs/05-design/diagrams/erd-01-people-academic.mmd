@@ -1,0 +1,78 @@
+erDiagram
+    CENTER ||--o{ STUDENT : "CenterId=1"
+    CENTER ||--o{ TEACHER : "CenterId=1"
+    CENTER ||--o{ ASSISTANT : "CenterId=1"
+    CENTER ||--o{ PARENT : "CenterId=1"
+    CENTER ||--o{ COURSE : "CenterId=1"
+    CENTER ||--o{ ROOM : "CenterId=1"
+    CENTER ||--o{ ACADEMIC_TERM : "CenterId=1"
+
+    APPLICATION_USER ||--o| STUDENT : "UserId"
+    APPLICATION_USER ||--o| TEACHER : "UserId"
+    APPLICATION_USER ||--o| ASSISTANT : "UserId"
+    APPLICATION_USER ||--o| PARENT : "UserId"
+    APPLICATION_USER ||--o{ REGISTRATION_REQUEST : "ReviewedBy"
+
+    PARENT ||--o{ PARENT_STUDENT : "ParentId"
+    STUDENT ||--o{ PARENT_STUDENT : "StudentId"
+
+    COURSE ||--o{ GROUP : "CourseId"
+    TEACHER ||--o{ GROUP : "TeacherId"
+
+    GROUP ||--o{ GROUP_SCHEDULE : "GroupId"
+    ROOM ||--o{ GROUP_SCHEDULE : "RoomId"
+    ACADEMIC_TERM ||--o{ GROUP_SCHEDULE : "TermId"
+
+    GROUP ||--o{ SESSION : "GroupId"
+    GROUP_SCHEDULE |o--o{ SESSION : "GroupScheduleId"
+    ROOM |o--o{ SESSION : "RoomId"
+    SESSION |o--o{ SESSION : "OriginalSessionId"
+
+    STUDENT ||--o{ ENROLLMENT : "StudentId"
+    GROUP ||--o{ ENROLLMENT : "GroupId"
+
+    STUDENT ||--o{ WAITLIST_ENTRY : "StudentId"
+    GROUP ||--o{ WAITLIST_ENTRY : "GroupId"
+
+    SESSION ||--o{ ATTENDANCE : "SessionId"
+    STUDENT ||--o{ ATTENDANCE : "StudentId"
+
+    CENTER {
+        int CenterId PK
+        string Name
+        string CurrencyLabel
+    }
+    APPLICATION_USER {
+        string Id PK
+        string Email UK
+        bool IsActive
+        bool IsDeleted
+    }
+    PARENT_STUDENT {
+        int Id PK
+        int ParentId FK
+        int StudentId FK
+        string Relationship
+    }
+    GROUP_SCHEDULE {
+        int Id PK
+        int GroupId FK
+        int RoomId FK
+        int TermId FK
+        int DayOfWeek
+        time StartTime
+        time EndTime
+    }
+    SESSION {
+        int Id PK
+        int GroupId FK
+        int Status
+        bool IsMakeup
+        int OriginalSessionId FK
+    }
+    ATTENDANCE {
+        int Id PK
+        int SessionId FK
+        int StudentId FK
+        int Status
+    }
