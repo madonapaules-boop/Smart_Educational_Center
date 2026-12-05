@@ -1,0 +1,34 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared 403 Forbidden error page (Arabic RTL & English LTR).
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "403 - غير مصرح بالوصول" : "403 - Access Denied";
+    Layout = User?.Identity?.IsAuthenticated == true ? "_Layout" : "_PublicLayout";
+}
+
+<section class="sc-error-shell">
+    <div class="sc-error-card">
+        <div class="sc-error-code sc-tabular">403</div>
+        <div class="mb-3 text-danger fs-1"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></div>
+        <h1 class="h4 fw-bold mb-2">
+            @(isRtl ? "ليس لديك صلاحية للوصول إلى هذه الصفحة" : "You do not have permission to access this page")
+        </h1>
+        <p class="text-muted mb-4">
+            @(isRtl
+                ? "تم تقييد الوصول وفقاً لصلاحيات دورك أو ملكية السجل المطلوب. إذا كنت تعتقد أن هذا خطأ، تواصل مع إدارة السنتر."
+                : "Access is restricted based on your assigned role or record ownership. Contact the center administrator if you believe this is an error.")
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="@(User?.Identity?.IsAuthenticated == true ? "/Dashboard" : "/")" class="btn btn-primary">
+                <i class="bi bi-house-door me-1" aria-hidden="true"></i>
+                @(isRtl ? "العودة للرئيسية" : "Back to Home")
+            </a>
+            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                @(isRtl ? "الصفحة السابقة" : "Go Back")
+            </button>
+        </div>
+    </div>
+</section>

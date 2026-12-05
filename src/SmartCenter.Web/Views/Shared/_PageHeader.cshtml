@@ -1,0 +1,78 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _PageHeader partial (breadcrumb, title, subtitle,
+                optional PrimaryActionUrl / PrimaryActionText / SecondaryAction).
+   Usage:       ViewData["PageTitle"], ViewData["PageSubtitle"],
+                ViewData["BreadcrumbParent"], ViewData["BreadcrumbParentUrl"],
+                ViewData["PrimaryActionText"], ViewData["PrimaryActionUrl"],
+                ViewData["PrimaryActionIcon"]
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var title = ViewData["PageTitle"] as string ?? ViewData["Title"] as string ?? "";
+    var subtitle = ViewData["PageSubtitle"] as string;
+    var parentText = ViewData["BreadcrumbParent"] as string;
+    var parentUrl = ViewData["BreadcrumbParentUrl"] as string;
+    var actionText = ViewData["PrimaryActionText"] as string;
+    var actionUrl = ViewData["PrimaryActionUrl"] as string;
+    var actionIcon = ViewData["PrimaryActionIcon"] as string ?? "bi-plus-lg";
+    var secondaryText = ViewData["SecondaryActionText"] as string;
+    var secondaryUrl = ViewData["SecondaryActionUrl"] as string;
+    var secondaryIcon = ViewData["SecondaryActionIcon"] as string ?? "bi-download";
+}
+
+<div class="sc-page-header">
+    <div>
+        <nav class="sc-breadcrumb" aria-label="@(isRtl ? "مسار التنقل" : "Breadcrumb")">
+            <a href="/Dashboard">
+                <i class="bi bi-house-door" aria-hidden="true"></i>
+                @(isRtl ? "الرئيسية" : "Home")
+            </a>
+            @if (!string.IsNullOrWhiteSpace(parentText))
+            {
+                <i class="bi bi-chevron-right sc-flip-rtl" aria-hidden="true"></i>
+                @if (!string.IsNullOrWhiteSpace(parentUrl))
+                {
+                    <a href="@parentUrl">@parentText</a>
+                }
+                else
+                {
+                    <span>@parentText</span>
+                }
+            }
+            @if (!string.IsNullOrWhiteSpace(title))
+            {
+                <i class="bi bi-chevron-right sc-flip-rtl" aria-hidden="true"></i>
+                <span aria-current="page">@title</span>
+            }
+        </nav>
+
+        <h1 class="sc-page-title">@title</h1>
+
+        @if (!string.IsNullOrWhiteSpace(subtitle))
+        {
+            <p class="sc-page-subtitle">@subtitle</p>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(actionText) || !string.IsNullOrWhiteSpace(secondaryText))
+    {
+        <div class="sc-page-actions">
+            @if (!string.IsNullOrWhiteSpace(secondaryText) && !string.IsNullOrWhiteSpace(secondaryUrl))
+            {
+                <a href="@secondaryUrl" class="btn btn-outline-secondary">
+                    <i class="bi @secondaryIcon me-1" aria-hidden="true"></i>
+                    @secondaryText
+                </a>
+            }
+            @if (!string.IsNullOrWhiteSpace(actionText) && !string.IsNullOrWhiteSpace(actionUrl))
+            {
+                <a href="@actionUrl" class="btn btn-primary">
+                    <i class="bi @actionIcon me-1" aria-hidden="true"></i>
+                    @actionText
+                </a>
+            }
+        </div>
+    }
+</div>

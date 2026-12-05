@@ -1,0 +1,75 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Accessible _StatusBadge partial mapping all Part 7.3 DAL enum
+                values to semantic color + icon + Arabic/English label.
+                Never relies on color alone (WCAG 1.4.1).
+   Usage:       <partial name="_StatusBadge" model="@item.Status.ToString()" />
+                (or pass localized text via ViewData["BadgeText"])
+   What is left:// TODO(T2.1): resolve display text via IStringLocalizer<SharedResource>
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@model string
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var key = (Model ?? "").Trim();
+    var customText = ViewData["BadgeText"] as string;
+
+    var (variant, icon, arText, enText) = key switch
+    {
+        // AttendanceStatus
+        "Present" => ("success", "bi-check-circle-fill", "حاضر", "Present"),
+        "Absent" => ("danger", "bi-x-circle-fill", "غائب", "Absent"),
+        "Late" => ("warning", "bi-clock-fill", "متأخر", "Late"),
+        "Excused" => ("info", "bi-info-circle-fill", "بعذر", "Excused"),
+
+        // SessionStatus
+        "Scheduled" => ("primary", "bi-calendar-event", "مجدولة", "Scheduled"),
+        "Held" => ("success", "bi-check2-all", "منعقدة", "Held"),
+        "Cancelled" => ("danger", "bi-slash-circle", "ملغاة", "Cancelled"),
+        "Rescheduled" => ("warning", "bi-calendar2-week", "مؤجلة", "Rescheduled"),
+
+        // EnrollmentStatus / WaitlistStatus / RegistrationStatus
+        "Active" => ("success", "bi-check-circle", "نشط", "Active"),
+        "Transferred" => ("info", "bi-arrow-left-right", "منقول", "Transferred"),
+        "Dropped" => ("neutral", "bi-dash-circle", "منسحب", "Dropped"),
+        "Waiting" => ("warning", "bi-hourglass-split", "قائمة انتظار", "Waiting"),
+        "Promoted" => ("success", "bi-arrow-up-circle", "تمت الترقية", "Promoted"),
+        "Pending" => ("warning", "bi-hourglass", "قيد المراجعة", "Pending"),
+        "Approved" => ("success", "bi-check-lg", "مقبول", "Approved"),
+        "Rejected" => ("danger", "bi-x-lg", "مرفوض", "Rejected"),
+
+        // SubmissionStatus / QuizStatus / AttemptStatus
+        "NotSubmitted" => ("neutral", "bi-dash-circle", "لم يُسلَّم", "Not Submitted"),
+        "Submitted" => ("info", "bi-send-check", "تم التسليم", "Submitted"),
+        "AutoSubmitted" => ("warning", "bi-alarm", "تسليم تلقائي", "Auto-Submitted"),
+        "Graded" => ("success", "bi-award", "مُصحَّح", "Graded"),
+        "Draft" => ("neutral", "bi-file-earmark", "مسودة", "Draft"),
+        "Published" => ("success", "bi-broadcast", "منشور", "Published"),
+        "Closed" => ("neutral", "bi-lock", "مغلق", "Closed"),
+        "InProgress" => ("info", "bi-play-circle", "قيد التنفيذ", "In Progress"),
+
+        // PaymentStatus / InstallmentStatus / SubscriptionStatus
+        "Completed" => ("success", "bi-check-circle-fill", "مكتمل", "Completed"),
+        "Paid" => ("success", "bi-check-circle-fill", "مدفوع", "Paid"),
+        "PartiallyPaid" => ("info", "bi-pie-chart", "مدفوع جزئياً", "Partially Paid"),
+        "Overdue" => ("danger", "bi-exclamation-triangle-fill", "متأخر السداد", "Overdue"),
+        "Failed" => ("danger", "bi-exclamation-octagon", "فشل", "Failed"),
+        "Refunded" => ("neutral", "bi-arrow-counterclockwise", "مُسترد", "Refunded"),
+
+        // RiskLevel & AiMode
+        "Low" => ("success", "bi-shield-check", "منخفض", "Low"),
+        "Medium" => ("warning", "bi-exclamation-circle", "متوسط", "Medium"),
+        "High" => ("danger", "bi-exclamation-triangle-fill", "مرتفع", "High"),
+        "Local" => ("info", "bi-cpu", "محلي (Local)", "Local"),
+        "Advanced" => ("primary", "bi-stars", "متقدم (Advanced)", "Advanced"),
+
+        _ => ("neutral", "bi-tag", string.IsNullOrEmpty(key) ? "غير محدد" : key, string.IsNullOrEmpty(key) ? "Unknown" : key)
+    };
+
+    var label = !string.IsNullOrWhiteSpace(customText) ? customText : (isRtl ? arText : enText);
+}
+
+<span class="sc-badge sc-badge-@variant">
+    <i class="bi @icon" aria-hidden="true"></i>
+    <span>@label</span>
+</span>

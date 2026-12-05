@@ -1,0 +1,35 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Declarative _ConfirmModal wired automatically to any button/link
+                having [data-sc-confirm="Message"]. Zero custom JS required.
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+}
+
+<div class="modal fade" id="scConfirmModal" tabindex="-1" aria-labelledby="scConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5 fw-bold" id="scConfirmModalLabel" data-sc-confirm-title>
+                    @(isRtl ? "تأكيد الإجراء" : "Confirm Action")
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@(isRtl ? "إغلاق" : "Close")"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0 text-secondary" data-sc-confirm-message>
+                    @(isRtl ? "هل أنت متأكد من المتابعة؟" : "Are you sure you want to proceed?")
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    @(isRtl ? "إلغاء" : "Cancel")
+                </button>
+                <button type="button" class="btn btn-danger" data-sc-confirm-accept>
+                    @(isRtl ? "تأكيد" : "Confirm")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

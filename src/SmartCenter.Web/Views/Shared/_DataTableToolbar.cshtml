@@ -1,0 +1,55 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Reusable _DataTableToolbar with search input, page-size selector
+                (10 / 25 / 50 per NFR1), reset button, and optional export links.
+   Usage:       ViewData["SearchQuery"], ViewData["SearchPlaceholder"],
+                ViewData["PageSize"] (int), ViewData["ResetUrl"],
+                ViewData["TableFilterSelector"] (optional client quick filter)
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var query = ViewData["SearchQuery"] as string ?? Context.Request.Query["search"].ToString();
+    var placeholder = ViewData["SearchPlaceholder"] as string ?? (isRtl ? "ابحث بالاسم أو الكود..." : "Search by name or code...");
+    var pageSize = int.TryParse(ViewData["PageSize"]?.ToString(), out var ps) ? ps : 10;
+    var resetUrl = ViewData["ResetUrl"] as string ?? Context.Request.Path.ToString();
+    var tableFilter = ViewData["TableFilterSelector"] as string;
+    var formAction = ViewData["FilterFormAction"] as string ?? Context.Request.Path.ToString();
+}
+
+<form method="get" action="@formAction" class="sc-filter-bar">
+    <div class="sc-filter-group">
+        <div class="sc-search-input-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search"
+                   name="search"
+                   value="@query"
+                   class="form-control form-control-sm"
+                   placeholder="@placeholder"
+                   aria-label="@placeholder"
+                   @if (!string.IsNullOrWhiteSpace(tableFilter)) { <text>data-sc-table-filter="@tableFilter"</text> } />
+        </div>
+
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+            @(isRtl ? "بحث" : "Filter")
+        </button>
+
+        @if (!string.IsNullOrWhiteSpace(query))
+        {
+            <a href="@resetUrl" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+                @(isRtl ? "إعادة ضبط" : "Reset")
+            </a>
+        }
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <label class="small text-muted mb-0" for="scPageSizeSelect">@(isRtl ? "عرض" : "Show")</label>
+        <select id="scPageSizeSelect" name="pageSize" class="form-select form-select-sm" style="width: auto;" data-sc-auto-submit>
+            <option value="10" selected="@(pageSize == 10 ? "selected" : null)">10</option>
+            <option value="25" selected="@(pageSize == 25 ? "selected" : null)">25</option>
+            <option value="50" selected="@(pageSize == 50 ? "selected" : null)">50</option>
+        </select>
+    </div>
+</form>

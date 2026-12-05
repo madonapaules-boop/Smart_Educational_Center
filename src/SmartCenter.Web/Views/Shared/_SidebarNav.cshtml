@@ -1,0 +1,153 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Role-based sidebar navigation for Admin, Teacher, Assistant,
+                Student, and Parent (Part 8 + FR2 + BR-14).
+   What is left:// TODO(T2.1): replace AR/EN ternaries with IStringLocalizer<SharedResource>
+                // TODO(T2.1): gate Assistant sub-links via IOwnershipService.HasAssistantPermissionAsync
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string Active(string ctrl, string? act = null)
+    {
+        var matchCtrl = string.Equals(controller, ctrl, StringComparison.OrdinalIgnoreCase);
+        var matchAct = act == null || string.Equals(action, act, StringComparison.OrdinalIgnoreCase);
+        return (matchCtrl && matchAct) ? "active" : "";
+    }
+
+    var isAdmin = User.IsInRole("Admin");
+    var isTeacher = User.IsInRole("Teacher");
+    var isAssistant = User.IsInRole("Assistant");
+    var isStudent = User.IsInRole("Student");
+    var isParent = User.IsInRole("Parent");
+}
+
+<div class="sc-nav-section-label">@(isRtl ? "الرئيسية" : "Overview")</div>
+<ul class="sc-nav-list">
+    <li>
+        <a class="sc-nav-link @Active("Dashboard")" href="/Dashboard">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+            <span class="sc-nav-label">@(isRtl ? "لوحة التحكم" : "Dashboard")</span>
+        </a>
+    </li>
+    <li>
+        <a class="sc-nav-link @Active("Calendar")" href="/Calendar">
+            <i class="bi bi-calendar3-week" aria-hidden="true"></i>
+            <span class="sc-nav-label">@(isRtl ? "الجدول الأسبوعي" : "Weekly Calendar")</span>
+        </a>
+    </li>
+</ul>
+
+@if (isAdmin)
+{
+    <div class="sc-nav-section-label">@(isRtl ? "الأشخاص والتسجيل" : "People & Access")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Students")" href="/Students"><i class="bi bi-people" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الطلاب" : "Students")</span></a></li>
+        <li><a class="sc-nav-link @Active("Parents")" href="/Parents"><i class="bi bi-person-hearts" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "أولياء الأمور" : "Parents")</span></a></li>
+        <li><a class="sc-nav-link @Active("Teachers")" href="/Teachers"><i class="bi bi-person-workspace" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المدرسون" : "Teachers")</span></a></li>
+        <li><a class="sc-nav-link @Active("Assistants")" href="/Assistants"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المساعدون" : "Assistants")</span></a></li>
+        <li><a class="sc-nav-link @Active("RegistrationRequests")" href="/RegistrationRequests"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "طلبات التسجيل" : "Registrations")</span></a></li>
+        <li><a class="sc-nav-link @Active("Users")" href="/Users"><i class="bi bi-shield-lock" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المستخدمون والصلاحيات" : "Users & Roles")</span></a></li>
+    </ul>
+
+    <div class="sc-nav-section-label">@(isRtl ? "الأكاديميا والحضور" : "Academics & Attendance")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("AcademicTerms")" href="/AcademicTerms"><i class="bi bi-calendar-range" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الأعوام والفصول" : "Academic Terms")</span></a></li>
+        <li><a class="sc-nav-link @Active("Courses")" href="/Courses"><i class="bi bi-book" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الكورسات" : "Courses")</span></a></li>
+        <li><a class="sc-nav-link @Active("Groups")" href="/Groups"><i class="bi bi-collection" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المجموعات والانتظار" : "Groups & Waitlist")</span></a></li>
+        <li><a class="sc-nav-link @Active("Rooms")" href="/Rooms"><i class="bi bi-door-open" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "القاعات" : "Rooms")</span></a></li>
+        <li><a class="sc-nav-link @Active("Sessions")" href="/Sessions"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الحصص" : "Sessions")</span></a></li>
+        <li><a class="sc-nav-link @Active("Attendance")" href="/Attendance"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الحضور والغياب" : "Attendance")</span></a></li>
+        <li><a class="sc-nav-link @Active("Quizzes")" href="/Quizzes"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الاختبارات" : "Quizzes & Exams")</span></a></li>
+    </ul>
+
+    <div class="sc-nav-section-label">@(isRtl ? "المالية والتقارير" : "Finance & Reports")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Plans")" href="/Plans"><i class="bi bi-tags" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "خطط الاشتراك" : "Subscription Plans")</span></a></li>
+        <li><a class="sc-nav-link @Active("Subscriptions")" href="/Subscriptions"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الاشتراكات والأقساط" : "Subscriptions")</span></a></li>
+        <li><a class="sc-nav-link @Active("Payments")" href="/Payments"><i class="bi bi-cash-coin" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المدفوعات" : "Payments")</span></a></li>
+        <li><a class="sc-nav-link @Active("Expenses")" href="/Expenses"><i class="bi bi-wallet2" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المصروفات والأرباح" : "Expenses & P&L")</span></a></li>
+        <li><a class="sc-nav-link @Active("TeacherPayRules")" href="/TeacherPayRules"><i class="bi bi-percent" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مستحقات المدرسين" : "Teacher Payouts")</span></a></li>
+        <li><a class="sc-nav-link @Active("Reports")" href="/Reports"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مركز التقارير" : "Reports Center")</span></a></li>
+    </ul>
+
+    <div class="sc-nav-section-label">@(isRtl ? "الذكاء والنظام" : "Smart & System")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("AiInsights")" href="/AiInsights"><i class="bi bi-stars" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "رؤى الذكاء الاصطناعي" : "AI Insights")</span></a></li>
+        <li><a class="sc-nav-link @Active("Announcements")" href="/Announcements"><i class="bi bi-megaphone" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الإعلانات" : "Announcements")</span></a></li>
+        <li><a class="sc-nav-link @Active("AuditLogs")" href="/AuditLogs"><i class="bi bi-journal-check" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل المراجعة" : "Audit Log")</span></a></li>
+        <li><a class="sc-nav-link @Active("Settings")" href="/Settings"><i class="bi bi-gear" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "إعدادات السنتر" : "Center Settings")</span></a></li>
+        <li><a class="sc-nav-link @Active("Backup")" href="/Backup"><i class="bi bi-database-down" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "النسخ الاحتياطي" : "Backup Export")</span></a></li>
+    </ul>
+}
+else if (isTeacher)
+{
+    <div class="sc-nav-section-label">@(isRtl ? "التدريس والمحتوى" : "Teaching")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Groups")" href="/Groups"><i class="bi bi-collection" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مجموعاتي" : "My Groups")</span></a></li>
+        <li><a class="sc-nav-link @Active("Sessions")" href="/Sessions"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "حصصي" : "My Sessions")</span></a></li>
+        <li><a class="sc-nav-link @Active("Attendance")" href="/Attendance"><i class="bi bi-check2-square" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الحضور والغياب" : "Attendance")</span></a></li>
+        <li><a class="sc-nav-link @Active("Lectures")" href="/Lectures"><i class="bi bi-play-btn" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المحاضرات والمحتوى" : "Lectures")</span></a></li>
+        <li><a class="sc-nav-link @Active("Assignments")" href="/Assignments"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الواجبات والتصحيح" : "Assignments")</span></a></li>
+    </ul>
+
+    <div class="sc-nav-section-label">@(isRtl ? "التقييم والذكاء" : "Assessment & AI")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Questions")" href="/Questions"><i class="bi bi-bank" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "بنك الأسئلة" : "Question Bank")</span></a></li>
+        <li><a class="sc-nav-link @Active("Quizzes")" href="/Quizzes"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الاختبارات والتحليلات" : "Quizzes & Analytics")</span></a></li>
+        <li><a class="sc-nav-link @Active("Gradebook")" href="/Gradebook"><i class="bi bi-table" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل الدرجات" : "Gradebook")</span></a></li>
+        <li><a class="sc-nav-link @Active("AiInsights")" href="/AiInsights"><i class="bi bi-stars" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مؤشر الخطر للطلاب" : "AI Risk Insights")</span></a></li>
+        <li><a class="sc-nav-link @Active("Announcements")" href="/Announcements"><i class="bi bi-megaphone" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "إعلانات المجموعات" : "Announcements")</span></a></li>
+    </ul>
+}
+else if (isAssistant)
+{
+    <div class="sc-nav-section-label">@(isRtl ? "التشغيل اليومي" : "Operations")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Attendance", "QrScanner")" href="/Attendance/QrScanner"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "ماسح الحضور QR" : "QR Check-In")</span></a></li>
+        <li><a class="sc-nav-link @Active("Attendance")" href="/Attendance"><i class="bi bi-check2-square" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل الحضور" : "Attendance")</span></a></li>
+        <li><a class="sc-nav-link @Active("Students")" href="/Students"><i class="bi bi-search" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "بحث الطلاب" : "Student Search")</span></a></li>
+        <li><a class="sc-nav-link @Active("Payments")" href="/Payments"><i class="bi bi-cash-coin" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "تحصيل المدفوعات" : "Fee Collection")</span></a></li>
+        <li><a class="sc-nav-link @Active("Subscriptions")" href="/Subscriptions"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المتأخرات والأقساط" : "Overdue Dues")</span></a></li>
+    </ul>
+}
+else if (isStudent)
+{
+    <div class="sc-nav-section-label">@(isRtl ? "مساري الدراسي" : "My Learning")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Lectures")" href="/Lectures"><i class="bi bi-play-btn" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "محاضراتي" : "My Lectures")</span></a></li>
+        <li><a class="sc-nav-link @Active("Assignments")" href="/Assignments"><i class="bi bi-upload" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "واجباتي" : "Assignments")</span></a></li>
+        <li><a class="sc-nav-link @Active("Quizzes")" href="/Quizzes"><i class="bi bi-pencil-square" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الاختبارات" : "Quizzes")</span></a></li>
+        <li><a class="sc-nav-link @Active("Gradebook")" href="/Gradebook"><i class="bi bi-award" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "درجاتي" : "My Grades")</span></a></li>
+        <li><a class="sc-nav-link @Active("Attendance")" href="/Attendance"><i class="bi bi-calendar-check" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل حضوري" : "My Attendance")</span></a></li>
+        <li><a class="sc-nav-link @Active("AiInsights", "StudyPlan")" href="/AiInsights/StudyPlan"><i class="bi bi-lightbulb" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "خطة المذاكرة الذكية" : "AI Study Plan")</span></a></li>
+    </ul>
+
+    <div class="sc-nav-section-label">@(isRtl ? "الحساب والمالية" : "Account & Fees")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Students", "MyQrCard")" href="/Students/MyQrCard"><i class="bi bi-qr-code" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "بطاقة QR الخاصة بي" : "My QR ID Card")</span></a></li>
+        <li><a class="sc-nav-link @Active("Payments")" href="/Payments"><i class="bi bi-credit-card" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مصروفاتي ومدفوعاتي" : "My Dues & Payments")</span></a></li>
+        <li><a class="sc-nav-link @Active("Feedback")" href="/Feedback"><i class="bi bi-chat-square-heart" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "تقييم المحاضرات" : "Feedback Survey")</span></a></li>
+    </ul>
+}
+else if (isParent)
+{
+    <div class="sc-nav-section-label">@(isRtl ? "متابعة الأبناء" : "Children Follow-up")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link @Active("Parent", "Children")" href="/Parent/Children"><i class="bi bi-people-fill" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "أبنائي" : "My Children")</span></a></li>
+        <li><a class="sc-nav-link @Active("Parent", "Progress")" href="/Parent/Progress"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "التقدم والحضور والدرجات" : "Progress & Grades")</span></a></li>
+        <li><a class="sc-nav-link @Active("Parent", "Dues")" href="/Parent/Dues"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المستحقات والدفع أونلاين" : "Dues & Online Pay")</span></a></li>
+        <li><a class="sc-nav-link @Active("Parent", "Receipts")" href="/Parent/Receipts"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "إيصالات وتقارير PDF" : "Receipts & PDF Reports")</span></a></li>
+    </ul>
+}
+else
+{
+    <div class="sc-nav-section-label">@(isRtl ? "عام" : "General")</div>
+    <ul class="sc-nav-list">
+        <li><a class="sc-nav-link" href="/"><i class="bi bi-house" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الموقع العام" : "Public Home")</span></a></li>
+        <li><a class="sc-nav-link" href="/Notifications"><i class="bi bi-bell" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الإشعارات" : "Notifications")</span></a></li>
+    </ul>
+}
