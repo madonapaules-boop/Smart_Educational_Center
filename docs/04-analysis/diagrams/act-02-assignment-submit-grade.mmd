@@ -1,0 +1,68 @@
+flowchart TD
+    subgraph LANE_STD["Student"]
+        direction TB
+        A0((Start))
+        A1["Open Assignment Details (Deadline in Cairo Time - D-17)"]
+        A2["Enter TextAnswer and/or Attach File"]
+        A3["Click Submit (POST + AntiForgeryToken)"]
+        A6["View Graded Score, IsLate Badge & Teacher Feedback"]
+        Z1((End))
+
+        A0 --> A1 --> A2 --> A3
+        A6 --> Z1
+    end
+
+    subgraph LANE_SYS["System (BLL & DB)"]
+        direction TB
+        S1{"Active Enrollment in Group? (BR-04)"}
+        S1E["Return 403 Forbidden (BR-07)"]
+        Z2((End))
+        S2{"NotSubmitted or Resubmission Allowed?"}
+        S2E["Block Duplicate Submission"]
+        S3{"Uploaded File Valid? (Ext, MIME, Size - BR-15)"}
+        S3E["Reject Upload & Preserve Input"]
+        S4["Store Random Filename in wwwroot/uploads/submissions/"]
+        S5{"UtcNow > Assignment.DueDate? (D-18)"}
+        S6["Set IsLate = true"]
+        S7["Set IsLate = false"]
+        S8["Save AssignmentSubmission (NotSubmitted -> Submitted, SubmittedAt UTC)"]
+        S9{"Teacher Owns Group & Score in 0..MaxScore? (BR-07)"}
+        S9E["Reject (403 / Validation Error)"]
+        S10["Update AssignmentSubmission (Submitted -> Graded, RowVersion Check - BR-10)"]
+        S11{"Concurrency Conflict? (RowVersion)"}
+        S11E["Rollback & Flash Reload Warning"]
+        S12["If Re-grade: Add AuditLog Entry (BR-16)"]
+        S13["Update Gradebook & Queue In-App + Email Notification (Student & Parent - Part 4.9)"]
+        S14["Commit Single Transaction"]
+
+        S1 -- "No" --> S1E --> Z2
+        S1 -- "Yes" --> S2
+        S2 -- "No" --> S2E --> Z2
+        S2 -- "Yes" --> S3
+        S3 -- "Yes" --> S4 --> S5
+        S5 -- "Yes" --> S6 --> S8
+        S5 -- "No" --> S7 --> S8
+        S9 -- "Yes" --> S10 --> S11
+        S11 -- "No" --> S12 --> S13 --> S14
+    end
+
+    subgraph LANE_TCH["Teacher"]
+        direction TB
+        T1["Open Submission Queue (Authorized Download - BR-15, See IsLate)"]
+        T2["Enter Score (0..MaxScore) & Feedback, Submit with RowVersion"]
+        T1 --> T2
+    end
+
+    %% Cross-Lane Flows
+    A3 --> S1
+    S3 -- "No" --> S3E --> A2
+    S8 -.-> T1
+    T2 --> S9
+    S9 -- "No" --> S9E --> T1
+    S11 -- "Yes" --> S11E --> T1
+    S14 --> A6
+
+    classDef term fill:#0F172A,stroke:#0F172A,color:#FFFFFF;
+    classDef dec fill:#FEF3C7,stroke:#B45309,color:#0F172A;
+    class A0,Z1,Z2 term;
+    class S1,S2,S3,S5,S9,S11 dec;

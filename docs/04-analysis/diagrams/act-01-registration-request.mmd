@@ -1,0 +1,61 @@
+flowchart TD
+    subgraph LANE_VIS["Visitor"]
+        direction TB
+        A0((Start)) --> A1["Browse Public Website & Open Registration Form"]
+        A1 --> A2["Enter FullName, Email, Phone, RequestedRole, Notes"]
+        A2 --> A3["Submit RegistrationRequest (POST + AntiForgeryToken)"]
+    end
+
+    subgraph LANE_SYS["System (Application & DB)"]
+        direction TB
+        S1{"Valid Input & Unique Email? (D-09)"}
+        S1E["Return Localized Validation Error"]
+        S2["Save RegistrationRequest (Status = Pending)"]
+        S3["Show Submission Confirmation to Visitor"]
+        S4{"Admin Decision?"}
+        S5["Set Status = Rejected, ReviewedBy, ReviewedAt (UTC)"]
+        E1["Email Service (MailKit): Send Rejection Notice"]
+        Z1((End))
+        S6{"Email Exists in ApplicationUser? (D-09)"}
+        S6E["Block Approval & Display Duplicate Email Error"]
+        S7["Begin Transaction: Create ApplicationUser + Role Profile (Student / Parent / Teacher)"]
+        S8["Transition RegistrationRequest: Pending -> Approved (ReviewedBy, ReviewedAt)"]
+        S9["Generate Identity Password-Setup Token & Commit"]
+        E2["Email Service (MailKit): Send Approval + Password-Setup Link (FR37)"]
+        Z2((End))
+
+        S1 -- "No (Invalid / Duplicate Email)" --> S1E
+        S1 -- "Yes" --> S2
+        S2 --> S3
+        S4 -- "Reject" --> S5
+        S5 --> E1
+        E1 --> Z1
+        S4 -- "Approve" --> S6
+        S6 -- "Yes (Conflict)" --> S6E
+        S6 -- "No" --> S7
+        S7 --> S8
+        S8 --> S9
+        S9 --> E2
+        E2 --> Z2
+    end
+
+    subgraph LANE_ADM["Admin"]
+        direction TB
+        A4["Open Pending Registration Requests List"]
+        A5["Inspect Applicant Details & Select Final RoleName"]
+        A4 --> A5
+    end
+
+    %% Cross-Lane Flows
+    A3 --> S1
+    S1E --> A2
+    S3 -.-> A4
+    A5 --> S4
+    S6E --> A4
+
+    classDef term fill:#0F172A,stroke:#0F172A,color:#FFFFFF;
+    classDef dec fill:#FEF3C7,stroke:#B45309,color:#0F172A;
+    classDef mail fill:#EFF6FF,stroke:#1D4ED8,color:#0F172A;
+    class A0,Z1,Z2 term;
+    class S1,S4,S6 dec;
+    class E1,E2 mail;

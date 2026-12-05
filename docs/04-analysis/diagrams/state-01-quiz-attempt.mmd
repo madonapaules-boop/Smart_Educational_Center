@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> InProgress : Start Attempt [Published, Window Open, AttemptsLeft]
+
+    InProgress --> InProgress : AJAX Autosave [UtcNow <= Deadline]
+    InProgress --> Submitted : Manual Submit [UtcNow <= Deadline] / Auto-grade Objective
+    InProgress --> AutoSubmitted : Timeout or Late Save (D-19) / Auto-grade Objective
+
+    Submitted --> Graded : [No Written Questions] / Sync Gradebook
+    AutoSubmitted --> Graded : [No Written Questions] / Sync Gradebook
+
+    Submitted --> Graded : Teacher Grades Written Items (RowVersion, AuditLog)
+    AutoSubmitted --> Graded : Teacher Grades Written Items (RowVersion, AuditLog)
+
+    Graded --> [*] : Final Score & Answer Review

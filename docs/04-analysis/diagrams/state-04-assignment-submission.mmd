@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> NotSubmitted : Assignment Published (UTC DueDate, Cairo Display)
+
+    NotSubmitted --> Submitted : Submit Text/File [Active Enrollment, Valid Upload, IsLate Flag]
+    Submitted --> Submitted : Resubmit [Enabled Before Grading] / Recalculate IsLate
+    Submitted --> Graded : Teacher Grades [0..MaxScore, RowVersion, Notify & Gradebook]
+    Graded --> Graded : Update Grade [RowVersion] / Write AuditLog (BR-16) + Notify
+    Graded --> [*]

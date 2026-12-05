@@ -1,0 +1,110 @@
+%%{init: {'flowchart': {'rankSpacing': 120, 'nodeSpacing': 18}}}%%
+flowchart LR
+    %% Human Actors (Left)
+    subgraph HUMANS["Human Roles"]
+        direction TB
+        Visitor[["Visitor"]]
+        Admin[["Admin"]]
+        Teacher[["Teacher"]]
+        Assistant[["Assistant"]]
+        Student[["Student"]]
+        Parent[["Parent"]]
+    end
+
+    %% System Boundary
+    subgraph SYS["Smart Educational Center Management Platform (CenterId = 1)"]
+        direction TB
+
+        subgraph PKG_ACCESS["1. Access & Governance"]
+            direction LR
+            UC_LOGIN(["UC-01 Login, RBAC & Password Reset"])
+            UC_REG_REQ(["Submit RegistrationRequest"])
+            UC_REG_APP(["UC-02 Approve / Reject Registration"])
+            UC_ADMIN_GOV(["Center Settings, AuditLog & UC-20 Backup"])
+        end
+
+        subgraph PKG_ACAD["2. People & Academic Structure"]
+            direction LR
+            UC_PEOPLE(["Manage People & ParentStudent"])
+            UC_GROUP(["UC-03 Terms, Courses, Rooms & Schedules"])
+            UC_CONFLICT(["Check Conflicts (IConflictChecker)"])
+            UC_ENROLL(["UC-04 Enroll / Transfer Student"])
+            UC_WAITLIST(["Waitlist Queue (Waiting -> Promoted)"])
+            UC_RESCHED(["Cancel / Reschedule / Makeup Session"])
+        end
+
+        subgraph PKG_ATT["3. Attendance, Content & Assignments"]
+            direction LR
+            UC_ATT_MAN(["UC-05 Manual Attendance"])
+            UC_ATT_QR(["UC-06 QR Check-In"])
+            UC_LECT(["UC-07 Upload / View Lectures"])
+            UC_ASSIGN_SUB(["UC-08 Submit Assignment"])
+            UC_ASSIGN_GRD(["UC-09 Grade Assignment"])
+        end
+
+        subgraph PKG_ASSESS["4. Assessment & Gradebook"]
+            direction LR
+            UC_QBANK(["Topics & Question Bank"])
+            UC_QUIZ_PUB(["UC-10 Build & Publish Quiz"])
+            UC_QUIZ_TAKE(["UC-11 Timed Quiz & Auto-Grade"])
+            UC_QUIZ_MAN(["UC-12 Manual Grade Written"])
+            UC_GRADEBOOK(["Exam Analytics & Gradebook"])
+        end
+
+        subgraph PKG_FIN["5. Finance & Billing"]
+            direction LR
+            UC_PLANS(["Subscription Plans, Discounts & Installments"])
+            UC_PAY_OFF(["UC-13 Offline Payment & PDF Receipt"])
+            UC_PAY_ON(["UC-14 Pay Online & Webhook"])
+            UC_OVERDUE(["UC-15 Overdue Evaluation & Reminders"])
+            UC_FIN_RPT(["Expenses P&L & Teacher Payouts"])
+        end
+
+        subgraph PKG_COMM_AI["6. Communication, Portals & AI"]
+            direction LR
+            UC_NOTIFY(["Send Notification (In-App / Email / wa.me)"])
+            UC_ANNOUNCE(["UC-19 Publish Announcement"])
+            UC_PROGRESS(["UC-16 Child Progress & PDF"])
+            UC_REPORTS(["Dashboards & PDF/Excel Reports"])
+            UC_RISK(["UC-17 Compute Risk Score"])
+            UC_AI_GEN(["UC-18 Draft Qs / Summary / Study Plan"])
+            UC_AI_FALLBACK(["Fallback to Local AI Mode"])
+        end
+    end
+
+    %% System Actors (Right)
+    subgraph SYS_ACTORS["System Actors"]
+        direction TB
+        EmailSvc[["«System» Email Service (MailKit)"]]
+        PayGw[["«System» Payment Gateway (Paymob / Mock)"]]
+        AiProv[["«System» AI Provider (Local / Gemini LLM)"]]
+    end
+
+    %% Human Actor Associations
+    Visitor --> UC_REG_REQ
+    Admin & Teacher & Assistant & Student & Parent --> UC_LOGIN
+
+    Admin --> UC_REG_APP & UC_ADMIN_GOV & UC_PEOPLE & UC_GROUP & UC_ENROLL & UC_RESCHED & UC_PLANS & UC_PAY_OFF & UC_OVERDUE & UC_FIN_RPT & UC_ANNOUNCE & UC_REPORTS & UC_RISK
+    Teacher --> UC_ATT_MAN & UC_ATT_QR & UC_LECT & UC_ASSIGN_GRD & UC_QBANK & UC_QUIZ_PUB & UC_QUIZ_MAN & UC_GRADEBOOK & UC_ANNOUNCE & UC_REPORTS & UC_RISK & UC_AI_GEN
+    Assistant --> UC_ATT_MAN & UC_ATT_QR & UC_PAY_OFF & UC_OVERDUE & UC_REPORTS
+    Student --> UC_ATT_QR & UC_LECT & UC_ASSIGN_SUB & UC_QUIZ_TAKE & UC_GRADEBOOK & UC_PAY_ON & UC_AI_GEN & UC_REPORTS
+    Parent --> UC_PROGRESS & UC_PAY_ON & UC_REPORTS
+
+    %% Include & Extend Relationships
+    UC_GROUP & UC_ENROLL & UC_RESCHED -.->|"«include»"| UC_CONFLICT
+    UC_WAITLIST -.->|"«extend»"| UC_ENROLL
+    UC_REG_APP & UC_RESCHED & UC_ASSIGN_GRD & UC_QUIZ_PUB & UC_QUIZ_MAN & UC_PAY_OFF & UC_PAY_ON & UC_OVERDUE & UC_ANNOUNCE -.->|"«include»"| UC_NOTIFY
+    UC_ATT_MAN & UC_RISK -.->|"«extend»"| UC_NOTIFY
+    UC_AI_FALLBACK -.->|"«extend»"| UC_RISK & UC_AI_GEN
+
+    %% System Actor Interactions
+    UC_LOGIN & UC_NOTIFY --> EmailSvc
+    UC_PAY_ON --> PayGw
+    UC_RISK & UC_AI_GEN --> AiProv
+
+    classDef actor fill:#EFF6FF,stroke:#1D4ED8,stroke-width:2px,color:#0F172A;
+    classDef sysActor fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#0F172A;
+    classDef uc fill:#FFFFFF,stroke:#3B82F6,stroke-width:1.5px,color:#0F172A;
+    class Admin,Teacher,Assistant,Student,Parent,Visitor actor;
+    class EmailSvc,PayGw,AiProv sysActor;
+    class UC_LOGIN,UC_REG_REQ,UC_REG_APP,UC_ADMIN_GOV,UC_PEOPLE,UC_GROUP,UC_CONFLICT,UC_ENROLL,UC_WAITLIST,UC_RESCHED,UC_ATT_MAN,UC_ATT_QR,UC_LECT,UC_ASSIGN_SUB,UC_ASSIGN_GRD,UC_QBANK,UC_QUIZ_PUB,UC_QUIZ_TAKE,UC_QUIZ_MAN,UC_GRADEBOOK,UC_PLANS,UC_PAY_OFF,UC_PAY_ON,UC_OVERDUE,UC_FIN_RPT,UC_NOTIFY,UC_ANNOUNCE,UC_PROGRESS,UC_REPORTS,UC_RISK,UC_AI_GEN,UC_AI_FALLBACK uc;

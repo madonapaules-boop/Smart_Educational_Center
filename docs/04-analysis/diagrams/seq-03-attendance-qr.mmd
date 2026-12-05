@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor Student as Student (QR ID Card)
+    actor Staff as Assistant / Teacher
+    participant Browser as Browser Camera JS (QR Scanner)
+    participant Web as AttendanceController
+    participant Auth as IOwnershipService / Assistant Perms
+    participant Svc as AttendanceService
+    participant DB as SQL Server (Student, Session, Enrollment, Attendance)
+
+    Staff->>Browser: Open QR Check-In Screen for Active Session
+    Student->>Staff: Presents Student QR ID Card
+    Browser->>Browser: Camera decodes Student QR Token
+    Browser->>Web: POST /Attendance/QrCheckIn (SessionId, QrToken, AntiForgeryToken)
+
+    Web->>Auth: Verify Role + CanTakeAttendance (BR-14) + Group Ownership (BR-04)
+    alt Unauthorized Staff
+        Auth-->>Web: Denied
+        Web-->>Browser: 403 Forbidden (JSON Error)
+    else Authorized
+        Web->>Svc: CheckInByQrAsync(sessionId, qrToken)
+        Svc->>DB: Load Session (GroupId, Status) & Student by QrToken (IsDeleted = false)
+        alt Invalid Token or Soft-Deleted Student
+            Svc-->>Web: { status: "InvalidQr" }
+            Web-->>Browser: 400 JSON Error + Audio/Visual Alert
+        else Student Found
+            Svc->>DB: Check Enrollment (StudentId, Session.GroupId, Status = Active) (BR-03)
+            alt Not Actively Enrolled in Session's Group
+                Svc-->>Web: { status: "NotEnrolled", studentName }
+                Web-->>Browser: 400 JSON Error ("NotEnrolled")
+            else Enrolled (Active)
+                Svc->>DB: Query Attendance by (StudentId, SessionId) (BR-03)
+                alt Attendance Row Already Exists
+                    Svc-->>Web: { status: "AlreadyCheckedIn", studentName, existingStatus }
+                    Web-->>Browser: 200 JSON ("AlreadyCheckedIn" - Idempotent)
+                else No Attendance Row Yet
+                    Svc->>DB: Insert Attendance (Status = Present, CheckedInAt = UtcNow)
+                    Svc->>DB: Update Session.Status (Scheduled -> Held if first check-in)
+                    Svc->>DB: SaveChangesAsync()
+                    Svc-->>Web: { status: "CheckedIn", studentName, timestamp }
+                    Web-->>Browser: 200 JSON Green Confirmation + Increment Counter
+                end
+            end
+        end
+    end

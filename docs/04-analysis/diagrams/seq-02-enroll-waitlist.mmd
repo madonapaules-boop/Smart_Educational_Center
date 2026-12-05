@@ -1,0 +1,53 @@
+sequenceDiagram
+    autonumber
+    actor Admin as Admin
+    participant Web as EnrollmentController
+    participant Svc as EnrollmentService
+    participant Conflict as IConflictChecker
+    participant DB as SQL Server (Group, Enrollment, WaitlistEntry)
+
+    Admin->>Web: POST Enroll Student (StudentId, GroupId, AntiForgeryToken)
+    Web->>Svc: EnrollStudentAsync(studentId, groupId)
+    Svc->>DB: Begin Transaction & Load Student + Group (Capacity, Schedules)
+
+    Svc->>DB: Check existing Active Enrollment or Waiting WaitlistEntry
+    alt Already Enrolled (Active) or Already Waiting
+        Svc-->>Web: ValidationError (Duplicate enrollment/waitlist)
+        Web-->>Admin: 400 / Flash Warning
+    else Eligible to Check
+        Svc->>Conflict: HasStudentConflictAsync(studentId, groupId) (BR-02)
+        Conflict->>DB: Compare target GroupSchedule/Sessions vs Student Active Enrollments
+        alt Schedule Overlap Detected (BR-02)
+            Conflict-->>Svc: ConflictDetails (Conflicting Group, Day/Time)
+            Svc-->>Web: ConflictError
+            Web-->>Admin: 200 Form with Schedule Conflict Details
+        else Zero Student Conflicts
+            Conflict-->>Svc: ConflictFree = true
+            Svc->>DB: Count Enrollments where GroupId & Status = Active (BR-01)
+            alt ActiveCount < Group.Capacity
+                Svc->>DB: Insert Enrollment (Status = Active, EnrolledAt = UtcNow)
+                Svc->>DB: Commit Transaction
+                Svc-->>Web: Enrolled (EnrollmentStatus.Active)
+                Web-->>Admin: 302 Redirect + Enrolled Confirmation
+            else ActiveCount >= Group.Capacity (Group Full - BR-01)
+                Svc->>DB: Query max(Position) on WaitlistEntry for GroupId
+                Svc->>DB: Insert WaitlistEntry (Status = Waiting, Position = max + 1)
+                Svc->>DB: Commit Transaction
+                Svc-->>Web: Waitlisted (WaitlistStatus.Waiting, Position)
+                Web-->>Admin: 302 Redirect + Added to Waitlist Notice
+            end
+        end
+    end
+
+    opt Seat Freed Later (Drop: Active -> Dropped or Transfer: Active -> Transferred)
+        Admin->>Web: POST Drop / Transfer Enrollment
+        Web->>Svc: ReleaseSeatAndPromoteAsync(enrollmentId)
+        Svc->>DB: Update Enrollment.Status -> Dropped / Transferred
+        Svc->>DB: Fetch first WaitlistEntry (Status = Waiting, order by Position)
+        alt Waiting Student Exists & Conflict-Free
+            Svc->>Conflict: HasStudentConflictAsync(nextStudentId, groupId)
+            Svc->>DB: Update WaitlistEntry.Status (Waiting -> Promoted)
+            Svc->>DB: Insert Enrollment (Status = Active)
+        end
+        Svc->>DB: Commit Transaction
+    end

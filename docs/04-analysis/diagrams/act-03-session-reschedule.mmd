@@ -1,0 +1,52 @@
+flowchart TD
+    subgraph LANE_ADM["Admin"]
+        direction TB
+        A0((Start))
+        A1["Select Scheduled Session from Group / Calendar"]
+        A2{"Select Action"}
+        A3["Enter New Date, StartTime, EndTime, RoomId"]
+        A4["Confirm Session Cancellation"]
+        A5["Enter Makeup Date, StartTime, EndTime, RoomId"]
+
+        A0 --> A1 --> A2
+        A2 -- "Reschedule" --> A3
+        A2 -- "Cancel Only" --> A4
+        A2 -- "Cancel + Add Makeup" --> A5
+    end
+
+    subgraph LANE_SYS["System (SessionService & IConflictChecker)"]
+        direction TB
+        S1{"EndTime > StartTime & Room.IsActive?"}
+        S1E["Return Validation Error"]
+        S2["Run IConflictChecker (Teacher, Room, Active Enrolled Students - BR-02)"]
+        S3{"Any Schedule Overlap Found?"}
+        S3E["Display Conflicting Group / Room / Student & Time"]
+        S4["Begin Transaction"]
+        S5{"Action Type?"}
+        S6["Update Session: Scheduled -> Rescheduled + Save New Slot/Room"]
+        S7["Update Session: Scheduled -> Cancelled"]
+        S8["Update Original: Scheduled -> Cancelled & Insert New Makeup Session (Scheduled, IsMakeup=true)"]
+        S9["Call INotificationService: Queue In-App Notification (Students, Parents, Teacher - Part 4.9)"]
+        S10["SaveChangesAsync() & Commit Transaction"]
+        S11["Dispatch Emails via IEmailSender (MailKit) to Affected Recipients"]
+        Z1((End))
+
+        S1 -- "Yes" --> S2 --> S3
+        S3 -- "No (Conflict-Free)" --> S4 --> S5
+        S5 -- "Reschedule" --> S6 --> S9
+        S5 -- "Cancel Only" --> S7 --> S9
+        S5 -- "Cancel + Makeup" --> S8 --> S9
+        S9 --> S10 --> S11 --> Z1
+    end
+
+    %% Cross-Lane Flows
+    A3 --> S1
+    A5 --> S1
+    S1 -- "No" --> S1E --> A3
+    S3 -- "Yes" --> S3E --> A3
+    A4 --> S4
+
+    classDef term fill:#0F172A,stroke:#0F172A,color:#FFFFFF;
+    classDef dec fill:#FEF3C7,stroke:#B45309,color:#0F172A;
+    class A0,Z1 term;
+    class A2,S1,S3,S5 dec;

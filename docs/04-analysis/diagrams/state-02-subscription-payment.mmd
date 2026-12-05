@@ -1,0 +1,44 @@
+stateDiagram-v2
+    state "Subscription (SubscriptionStatus)" as SUB {
+        [*] --> Active : Assign Plan & Discounts [NetAmount >= 0]
+        Active --> Paid : Remaining == 0
+        Active --> Overdue : On-Request Check [DueDate < CairoToday] (BR-12)
+        Overdue --> Paid : Payment Recorded [Remaining == 0]
+        Overdue --> Active : Overdue Settled [Remaining > 0]
+        Active --> Cancelled : Admin Cancels
+        Overdue --> Cancelled : Admin Cancels
+        Paid --> [*]
+        Cancelled --> [*]
+    }
+
+    state "Installment (InstallmentStatus)" as INST {
+        [*] --> InstPending : Split NetAmount (Sum == NetAmount)
+        InstPending : Pending
+        InstPartial : PartiallyPaid
+        InstPaid : Paid
+        InstOverdue : Overdue
+
+        InstPending --> InstPartial : Partial Payment [0 < Paid < Amount]
+        InstPending --> InstPaid : Full Payment [Paid == Amount]
+        InstPartial --> InstPaid : Settling Payment [Paid == Amount]
+        InstPending --> InstOverdue : On-Request Check [DueDate < CairoToday]
+        InstPartial --> InstOverdue : On-Request Check [DueDate < CairoToday]
+        InstOverdue --> InstPartial : Partial Catch-Up
+        InstOverdue --> InstPaid : Full Catch-Up
+        InstPaid --> [*]
+    }
+
+    state "Payment (PaymentStatus)" as PAY {
+        [*] --> PayPending : Initiate Online [Method=Online, Amount <= Remaining]
+        [*] --> PayCompleted : Record Offline [Cash/Transfer/Wallet, Amount <= Remaining]
+        PayPending : Pending
+        PayCompleted : Completed
+        PayFailed : Failed
+        PayRefunded : Refunded
+
+        PayPending --> PayCompleted : Valid HMAC Webhook (Idempotent BR-11)
+        PayPending --> PayFailed : Gateway Failure / Cancel
+        PayCompleted --> PayRefunded : Admin Refund (Compensating Row + AuditLog)
+        PayFailed --> [*]
+        PayRefunded --> [*]
+    }

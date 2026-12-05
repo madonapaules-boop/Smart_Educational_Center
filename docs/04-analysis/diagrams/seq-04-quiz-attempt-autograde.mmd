@@ -1,0 +1,58 @@
+sequenceDiagram
+    autonumber
+    actor Student as Student
+    participant UI as Quiz Runner View (JS Timer)
+    participant Web as QuizzesController
+    participant Svc as QuizAttemptService
+    participant DB as SQL Server (Quiz, QuizAttempt, AttemptAnswer, Gradebook)
+
+    Student->>Web: POST /Quizzes/Start/{quizId} (AntiForgeryToken)
+    Web->>Svc: StartOrResumeAttemptAsync(studentId, quizId)
+    Svc->>DB: Verify Active Enrollment (BR-04), QuizStatus = Published, Window [StartAt, EndAt], AttemptsUsed < MaxAttempts (BR-05)
+
+    alt Existing InProgress Attempt Found (Page Reload)
+        Svc-->>Web: Resume Attempt + Server RemainingSeconds = (StartedAt + Duration) - UtcNow
+        Web-->>UI: Render Quiz with Remaining Timer
+    else Start New Attempt Allowed
+        Svc->>DB: Insert QuizAttempt (Status = InProgress, StartedAt = UtcNow, AttemptNumber)
+        Svc-->>Web: New Attempt + Randomized Order (ShuffleQuestions / ShuffleOptions)
+        Web-->>UI: Render Questions + Countdown Timer
+    end
+
+    loop While Answering (Periodic / On-Change AJAX Autosave)
+        Student->>UI: Selects MCQ/T-F option or types Written answer
+        UI->>Web: POST /Quizzes/Autosave (AttemptId, QuestionId, Answer)
+        Web->>Svc: SaveAnswerAsync(attemptId, studentId, answer)
+        Svc->>DB: Load QuizAttempt & check Status = InProgress and UtcNow <= Deadline (BR-05)
+        alt UtcNow <= Deadline
+            Svc->>DB: Upsert AttemptAnswer
+            Svc-->>Web: 200 { saved: true, remainingSeconds }
+        else Deadline Expired (Late Save Rejected - BR-05)
+            Svc->>Svc: Trigger AutoSubmit (InProgress -> AutoSubmitted)
+            Svc-->>Web: 409 { expired: true, redirectUrl }
+            Web-->>UI: Redirect to Result Summary
+        end
+    end
+
+    Note over Student,DB: Manual Submit OR Countdown Reaches 00:00
+    UI->>Web: POST /Quizzes/Submit (AttemptId, IsTimeout, RowVersion)
+    Web->>Svc: SubmitAndAutoGradeAsync(attemptId, studentId, isTimeout)
+    Svc->>DB: Begin Transaction & Load QuizAttempt + QuizQuestions + AttemptAnswers
+
+    alt Attempt Status != InProgress (Double-Submit / Concurrent Tab - BR-05)
+        Svc-->>Web: Return Existing Attempt Result (Idempotent)
+        Web-->>Student: 302 Redirect to Attempt Result
+    else Status = InProgress
+        Svc->>Svc: Set SubmittedAt = UtcNow and Status = AutoSubmitted (timeout/late) else Submitted (D-19)
+        Svc->>Svc: Auto-Grade MCQ & TrueFalse answers against QuestionOption.IsCorrect (BR-06)
+        alt Contains Written Questions
+            Svc->>Svc: Mark Written AttemptAnswers as PendingManualGrade (BR-06)
+            Svc->>DB: SaveChangesAsync() (RowVersion checked - BR-10) & Commit
+            Svc-->>Web: Result (Objective Score Saved, Written Pending Teacher Grade)
+        else Objective-Only Quiz
+            Svc->>Svc: Compute TotalScore & Transition QuizAttempt.Status -> Graded
+            Svc->>DB: Sync Gradebook + SaveChangesAsync() (RowVersion - BR-10) & Commit
+            Svc-->>Web: Final Graded Result
+        end
+        Web-->>Student: 302 Redirect to Quiz Result View
+    end
