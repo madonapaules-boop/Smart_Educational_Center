@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    actor Staff as Admin / Teacher
+    participant Web as AiInsightsController
+    participant Auth as IOwnershipService
+    participant Svc as AiInsightsService
+    participant AiSvc as IAiService (Local / Advanced)
+    participant ExtAI as AI Provider (Optional Gemini LLM)
+    participant Notif as INotificationService
+    participant DB as SQL Server (Attendance, Grade, Assignment, Subscription, StudentRiskSnapshot, AiRequestLog)
+
+    Staff->>Web: POST /AiInsights/RefreshRiskScores
+    Web->>Auth: Scope Students (Admin -> All Active, Teacher -> Own Groups Only - BR-04)
+    Auth-->>Web: Authorized StudentIds
+    Web->>Svc: ComputeRiskForStudentsAsync(studentIds)
+
+    loop For Each Target StudentId
+        Svc->>DB: Aggregate Anonymized Metrics Only (No Name/Phone/Email/Parent PII - BR-17)
+        Note right of Svc: 1. Absence/Late rate (w=30)<br/>2. Last 3 vs prev 3 grades (w=30)<br/>3. Missed assignments ratio (w=20)<br/>4. Overdue payment ratio (w=20)
+        Svc->>AiSvc: ComputeRiskAsync(anonymizedMetrics)
+
+        alt Insufficient Academic / Attendance History
+            AiSvc-->>Svc: Status = "Not enough data" (Score = null)
+        else Sufficient Data
+            alt AI Mode = Advanced (API Key Configured)
+                AiSvc->>ExtAI: Send Anonymized Numeric Payload (Zero PII - NFR9)
+                alt LLM Returns Valid Score + Reasons
+                    ExtAI-->>AiSvc: Score (0-100) + Explanation Reasons
+                else LLM Timeout / Error / Missing Key (BR-17)
+                    AiSvc->>AiSvc: Fallback to Deterministic Local Formula
+                end
+            else AI Mode = Local (Default Offline - D-05)
+                AiSvc->>AiSvc: Compute Weighted Score (0-100) + RiskLevel (Low <35, Medium 35-64, High >=65) + Reasons
+            end
+
+            AiSvc-->>Svc: RiskResult (Score, RiskLevel, Reasons, ActualModeUsed)
+            Svc->>DB: Insert StudentRiskSnapshot + AiRequestLog (Mode, FallbackUsed, ZeroPII)
+
+            opt Student Newly Entered High Risk (Part 4.9)
+                Svc->>Notif: Queue High-Risk In-App Alert for Admin & Group Teacher
+                Notif->>DB: DbContext.Notifications.Add(...)
+            end
+        end
+    end
+
+    Svc->>DB: SaveChangesAsync()
+    Svc-->>Web: Sorted Risk List + Active AI Mode Badge (Local / Advanced)
+    Web-->>Staff: 200 AI Insights View (Scores, RiskLevels, Reasons)

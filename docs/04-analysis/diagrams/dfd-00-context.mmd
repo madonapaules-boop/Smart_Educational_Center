@@ -1,0 +1,59 @@
+%%{init: {'flowchart': {'rankSpacing': 200, 'nodeSpacing': 55}}}%%
+flowchart LR
+    %% Left External Entities (Staff & Public)
+    subgraph LEFT_EXT["Staff & Public Entities"]
+        direction TB
+        VIS["Visitor"]
+        ADM["Admin"]
+        TCH["Teacher"]
+        AST["Assistant"]
+    end
+
+    %% Central Process
+    P0(("0.0<br/>Smart Educational Center<br/>Management Platform<br/>(CenterId = 1)"))
+
+    %% Right External Entities (Learners, Guardians & System Actors)
+    subgraph RIGHT_EXT["Students, Parents & System Actors"]
+        direction TB
+        STD["Student"]
+        PAR["Parent"]
+        EML["Email Service (MailKit)"]
+        PAY["Payment Gateway (Paymob / Mock)"]
+        AI["AI Provider (Local / Gemini LLM)"]
+    end
+
+    %% Left <-> System
+    VIS -->|"RegistrationRequest, Public browse"| P0
+    P0 -->|"Public catalog, Confirmation"| VIS
+
+    ADM -->|"Config, People, Groups, Payments, Backup req"| P0
+    P0 -->|"Admin Dashboard, AuditLog, Reports, Risk"| ADM
+
+    TCH -->|"Attendance, Lectures, Quizzes, Grades"| P0
+    P0 -->|"Teacher Dashboard, Analytics, AI Drafts"| TCH
+
+    AST -->|"QR/Manual Check-in, Offline Payments"| P0
+    P0 -->|"Check-in status, PDF Receipt, wa.me"| AST
+
+    %% System <-> Right
+    STD -->|"QR Card, Submissions, Quiz, Online Pay"| P0
+    P0 -->|"Schedule, Lectures, Grades, Study Plan"| STD
+
+    PAR -->|"Child select, Online Pay, Progress PDF req"| P0
+    P0 -->|"Child Progress, Absence/Due Alerts, Receipts"| PAR
+
+    P0 -->|"SMTP Emails (Reset, Absence, Receipt, Due)"| EML
+    EML -->|"SMTP Delivery Status"| P0
+
+    P0 -->|"CreatePaymentIntent (Amount, Ref)"| PAY
+    PAY -->|"Checkout + HMAC Webhook"| P0
+
+    P0 -->|"Anonymized Metrics / Lecture Text (Zero PII)"| AI
+    AI -->|"Risk Score, Summaries, Draft MCQs, Plan"| P0
+
+    classDef ext fill:#EFF6FF,stroke:#1D4ED8,stroke-width:1.5px,color:#0F172A;
+    classDef sys fill:#FEF3C7,stroke:#B45309,stroke-width:1.5px,color:#0F172A;
+    classDef proc fill:#ECFDF5,stroke:#047857,stroke-width:2.5px,color:#064E3B;
+    class VIS,ADM,TCH,AST,STD,PAR ext;
+    class EML,PAY,AI sys;
+    class P0 proc;
