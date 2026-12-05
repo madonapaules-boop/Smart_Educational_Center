@@ -1,0 +1,137 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
+using SmartCenter.BLL.Common;
+using SmartCenter.BLL.Interfaces;
+using SmartCenter.BLL.Services;
+using SmartCenter.DAL.Data;
+using SmartCenter.DAL.Entities;
+using SmartCenter.DAL.Seed;
+using SmartCenter.Web.Authorization;
+using SmartCenter.Web.Constants;
+using SmartCenter.Web.Helpers;
+using SmartCenter.Web.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. Options (Part 13.2)
+builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.SectionName));
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
+builder.Services.Configure<UploadOptions>(builder.Configuration.GetSection(UploadOptions.SectionName));
+builder.Services.Configure<PaymobOptions>(builder.Configuration.GetSection(PaymobOptions.SectionName));
+
+// 2. Database (EF Core + SQL Server)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Server=(localdb)\\MSSQLLocalDB;Database=SmartCenterDb;Trusted_Connection=True;MultipleActiveResultSets=true";
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
+// 3. Identity + Lockout + Claims Factory (FR1, FR2, NFR2)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 6;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.AllowedForNewUsers = true;
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, AppClaimsPrincipalFactory>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
+// 4. Authorization Policies for Assistant Permissions (BR-14)
+builder.Services.AddScoped<IAuthorizationHandler, AssistantPermissionHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(PolicyNames.CanTakeAttendance, p => p.Requirements.Add(new AssistantPermissionRequirement(AssistantPermissions.CanTakeAttendance)));
+    options.AddPolicy(PolicyNames.CanRecordPayments, p => p.Requirements.Add(new AssistantPermissionRequirement(AssistantPermissions.CanRecordPayments)));
+    options.AddPolicy(PolicyNames.CanViewStudents, p => p.Requirements.Add(new AssistantPermissionRequirement(AssistantPermissions.CanViewStudents)));
+    options.AddPolicy(PolicyNames.CanManageSchedule, p => p.Requirements.Add(new AssistantPermissionRequirement(AssistantPermissions.CanManageSchedule)));
+    options.AddPolicy(PolicyNames.CanViewReports, p => p.Requirements.Add(new AssistantPermissionRequirement(AssistantPermissions.CanViewReports)));
+});
+
+// 5. Localization (Arabic default RTL + English LTR, D-12)
+builder.Services.AddLocalization();
+var supportedCultures = new[] { new CultureInfo("ar"), new CultureInfo("en") };
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture("ar");
+    options.SupportedCultures = supportedCultures;
+    options.SupportedUICultures = supportedCultures;
+    options.RequestCultureProviders = [new CookieRequestCultureProvider()];
+});
+
+// 6. Shared & Foundation BLL Services (Part 5.4)
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IOwnershipService, OwnershipService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IAiService, AiServiceStub>();
+builder.Services.AddScoped<IEmailSender, DevEmailSender>();
+
+builder.Services.AddScoped<ICenterSettingsService, CenterSettingsService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+builder.Services.AddScoped<IRegistrationRequestService, RegistrationRequestService>();
+builder.Services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
+
+builder.Services.AddScoped<CenterBrandingActionFilter>();
+builder.Services.AddControllersWithViews(options =>
+    {
+        options.Filters.AddService<CenterBrandingActionFilter>();
+    })
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization();
+
+var app = builder.Build();
+
+// 7. Development Seeder (Part 10.4)
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    var db = services.GetRequiredService<ApplicationDbContext>();
+    if ((await db.Database.GetPendingMigrationsAsync()).Any())
+    {
+        await db.Database.MigrateAsync();
+    }
+
+    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    await DbSeeder.SeedAsync(db, userManager, roleManager);
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");
+
+app.UseRouting();
+app.UseRequestLocalization();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();

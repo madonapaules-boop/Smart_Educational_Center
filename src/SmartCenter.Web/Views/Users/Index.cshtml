@@ -1,0 +1,116 @@
+@using System.Globalization
+@model UsersIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "المستخدمون والصلاحيات" : "Users & Roles";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        <a asp-action="Index" asp-route-includeDeleted="false" class="btn btn-sm @(Model.IncludeDeleted ? "btn-outline-secondary" : "btn-secondary")">
+            @(isRtl ? "النشطون فقط" : "Active / Non-Deleted")
+        </a>
+        <a asp-action="Index" asp-route-includeDeleted="true" class="btn btn-sm @(Model.IncludeDeleted ? "btn-secondary" : "btn-outline-secondary")">
+            @(isRtl ? "إظهار المحذوفين" : "Include Soft-Deleted")
+        </a>
+    </div>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الاسم" : "Name")</th>
+                        <th>@(isRtl ? "البريد الإلكتروني" : "Email")</th>
+                        <th>@(isRtl ? "الدور" : "Role")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@user.FullName</td>
+                            <td class="sc-tabular">@user.Email</td>
+                            <td><span class="badge bg-light text-dark border">@user.RoleName</span></td>
+                            <td>
+                                @if (user.IsDeleted)
+                                {
+                                    <partial name="_StatusBadge" model="@("Rejected")" view-data='@new ViewDataDictionary(ViewData) { ["BadgeText"] = isRtl ? "محذوف" : "Deleted" }' />
+                                }
+                                else if (user.IsActive)
+                                {
+                                    <partial name="_StatusBadge" model="@("Active")" />
+                                }
+                                else
+                                {
+                                    <partial name="_StatusBadge" model="@("Closed")" view-data='@new ViewDataDictionary(ViewData) { ["BadgeText"] = isRtl ? "معطّل" : "Inactive" }' />
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap">
+                                    @if (!user.IsDeleted)
+                                    {
+                                        @if (user.RoleName == RoleNames.Assistant)
+                                        {
+                                            <a asp-action="AssistantPermissions" asp-route-userId="@user.Id" class="btn btn-sm btn-outline-primary">
+                                                @(isRtl ? "الصلاحيات" : "Permissions")
+                                            </a>
+                                        }
+
+                                        <form asp-action="SetActive" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <input type="hidden" name="isActive" value="@(!user.IsActive ? "true" : "false")" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                @(user.IsActive ? (isRtl ? "تعطيل" : "Deactivate") : (isRtl ? "تفعيل" : "Activate"))
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="SoftDelete" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" data-sc-confirm="@(isRtl ? "هل تريد الحذف المؤقت لهذا الحساب؟" : "Soft-delete this account?")">
+                                                @(isRtl ? "حذف" : "Delete")
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Restore" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                @(isRtl ? "استعادة" : "Restore")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

@@ -1,0 +1,83 @@
+@using System.Globalization
+@model RegistrationRequestsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "طلبات التسجيل" : "Registration Requests";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الاسم" : "Full Name")</th>
+                        <th>@(isRtl ? "البريد الإلكتروني" : "Email")</th>
+                        <th>@(isRtl ? "الهاتف" : "Phone")</th>
+                        <th>@(isRtl ? "الدور المطلوب" : "Requested Role")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراء" : "Action")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.FullName</td>
+                            <td>@item.Email</td>
+                            <td class="sc-tabular">@item.Phone</td>
+                            <td>@item.RequestedRole</td>
+                            <td><partial name="_StatusBadge" model="@item.Status.ToString()" /></td>
+                            <td class="text-end">
+                                @if (item.Status == RegistrationStatus.Pending)
+                                {
+                                    <form asp-action="Approve" method="post" class="d-inline-flex align-items-center gap-1">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <select name="assignedRole" class="form-select form-select-sm" style="width: auto;">
+                                            @foreach (var r in Enum.GetValues<RoleName>())
+                                            {
+                                                <option value="@r" selected="@(r == item.RequestedRole ? "selected" : null)">@r</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-success">@(isRtl ? "موافقة" : "Approve")</button>
+                                    </form>
+
+                                    <form asp-action="Reject" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">@(isRtl ? "رفض" : "Reject")</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">@(item.ReviewedAt.HasValue ? CairoTimeHelper.Format(item.ReviewedAt.Value) : "-")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

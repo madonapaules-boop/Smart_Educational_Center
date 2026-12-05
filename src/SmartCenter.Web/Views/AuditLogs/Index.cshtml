@@ -1,0 +1,56 @@
+@using System.Globalization
+@model AuditLogsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "سجل المراجعة" : "Audit Log";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "التاريخ (القاهرة)" : "Time (Cairo)")</th>
+                        <th>@(isRtl ? "المستخدم" : "Actor")</th>
+                        <th>@(isRtl ? "الإجراء" : "Action")</th>
+                        <th>@(isRtl ? "الكيان" : "Entity")</th>
+                        <th>@(isRtl ? "المعرّف" : "ID")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="sc-tabular small">@CairoTimeHelper.Format(log.Timestamp)</td>
+                            <td class="small">@(log.UserEmail ?? log.UserId)</td>
+                            <td><span class="badge bg-light text-dark border">@log.Action</span></td>
+                            <td>@log.EntityName</td>
+                            <td class="sc-tabular">@log.EntityId</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

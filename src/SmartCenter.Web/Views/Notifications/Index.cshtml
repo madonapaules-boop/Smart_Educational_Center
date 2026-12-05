@@ -1,0 +1,37 @@
+@using System.Globalization
+@model IReadOnlyList<NotificationDto>
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الإشعارات" : "Notifications";
+    ViewData["PageTitle"] = ViewData["Title"];
+}
+
+<partial name="_PageHeader" />
+
+@if (!Model.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card divide-y">
+        @foreach (var n in Model)
+        {
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-start gap-3 @(n.IsRead ? "opacity-75" : "")">
+                <div>
+                    <div class="fw-bold">@n.Title</div>
+                    <div class="small text-muted">@n.Message</div>
+                    <div class="small text-muted mt-1 sc-tabular">@CairoTimeHelper.Format(n.CreatedAt)</div>
+                </div>
+                @if (!n.IsRead)
+                {
+                    <form asp-action="MarkRead" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">@(isRtl ? "تمت القراءة" : "Mark Read")</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,18 @@
+@using System.Globalization
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "لوحة التحكم" : "Dashboard";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "مرحباً بك في منصة السنتر التعليمي الذكي" : "Welcome to Smart Educational Center";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <h2 class="h5 fw-bold mb-2">@(isRtl ? "تم تسجيل الدخول بنجاح" : "Signed in successfully")</h2>
+    <p class="text-muted mb-0">
+        @(isRtl
+            ? "هذه شاشة الترحيب الأساسية من T2.1 — سيتم استبدالها بلوحات التحكم التفصيلية لكل دور في T3.2."
+            : "This is the T2.1 foundation landing page — role-specific dashboards will be implemented in T3.2.")
+    </p>
+</div>
