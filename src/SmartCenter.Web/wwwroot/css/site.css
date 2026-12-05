@@ -1,0 +1,1144 @@
+/* ==========================================================================
+   HANDOFF
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Complete RTL/LTR logical-property stylesheet for Smart Educational Center.
+                Covers app shell, sidebar/topbar, public site, auth, cards, tables,
+                forms, calendar, quiz player, empty/loading/error states, and print.
+   Notes:       Built exclusively with CSS logical properties so RTL and LTR share 1 CSS file.
+                New Phase 2/3 pages should compose kit classes without custom CSS.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sc-font-sans);
+  background-color: var(--sc-bg);
+  color: var(--sc-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Tabular figures for EGP amounts, timers, codes, and KPI counts */
+.sc-tabular,
+.sc-money,
+.sc-timer,
+.sc-stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-mono {
+  font-family: var(--sc-font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* Override Bootstrap primary tokens seamlessly */
+.btn-primary {
+  --bs-btn-bg: var(--sc-primary);
+  --bs-btn-border-color: var(--sc-primary);
+  --bs-btn-hover-bg: var(--sc-primary-hover);
+  --bs-btn-hover-border-color: var(--sc-primary-hover);
+  --bs-btn-active-bg: var(--sc-primary-hover);
+  --bs-btn-active-border-color: var(--sc-primary-hover);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sc-primary);
+  --bs-btn-border-color: var(--sc-primary);
+  --bs-btn-hover-bg: var(--sc-primary);
+  --bs-btn-hover-border-color: var(--sc-primary);
+}
+
+.btn-secondary-accent {
+  background-color: var(--sc-secondary);
+  border-color: var(--sc-secondary);
+  color: var(--sc-text-inverse);
+}
+
+.btn-secondary-accent:hover,
+.btn-secondary-accent:focus {
+  background-color: var(--sc-secondary-hover);
+  border-color: var(--sc-secondary-hover);
+  color: var(--sc-text-inverse);
+}
+
+/* Accessibility: Skip Link & Focus Ring */
+.sc-skip-link {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 1rem;
+  z-index: 2000;
+  background: var(--sc-primary);
+  color: var(--sc-text-inverse);
+  padding: 0.625rem 1rem;
+  border-radius: var(--sc-radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: inset-block-start var(--sc-transition);
+}
+
+.sc-skip-link:focus {
+  inset-block-start: 1rem;
+  outline: none;
+  box-shadow: var(--sc-focus-ring);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sc-primary);
+  outline-offset: 2px;
+}
+
+/* RTL Directional Icon Mirroring (chevrons, back/next arrows only) */
+[dir="rtl"] .sc-flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* ==========================================================================
+   1. Authenticated App Shell (Sidebar + Topbar + Main)
+   ========================================================================== */
+
+.sc-app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--sc-bg);
+}
+
+.sc-sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--sc-sidebar-width);
+  background: var(--sc-surface);
+  border-inline-end: 1px solid var(--sc-border);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--sc-z-sidebar);
+  transition: width var(--sc-transition), transform var(--sc-transition);
+}
+
+.sc-sidebar-brand {
+  height: var(--sc-topbar-height);
+  padding-inline: 1.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--sc-border);
+  text-decoration: none;
+  color: var(--sc-text);
+  flex-shrink: 0;
+}
+
+.sc-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--sc-radius-sm);
+  background: linear-gradient(135deg, var(--sc-primary), var(--sc-secondary));
+  color: var(--sc-text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sc-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sc-brand-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-brand-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-brand-subtitle {
+  font-size: 0.72rem;
+  color: var(--sc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-sidebar-nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.875rem 0.75rem 1.5rem;
+}
+
+.sc-nav-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sc-text-muted);
+  padding: 0.75rem 0.75rem 0.35rem;
+}
+
+.sc-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sc-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.575rem 0.8rem;
+  border-radius: var(--sc-radius-sm);
+  color: var(--sc-text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color var(--sc-transition), color var(--sc-transition);
+}
+
+.sc-nav-link i {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  width: 1.25rem;
+  text-align: center;
+}
+
+.sc-nav-link:hover {
+  background-color: var(--sc-surface-muted);
+  color: var(--sc-text);
+}
+
+.sc-nav-link.active {
+  background-color: var(--sc-primary-soft);
+  color: var(--sc-primary);
+}
+
+.sc-nav-badge {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-primary-soft);
+  color: var(--sc-primary);
+}
+
+.sc-sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--sc-border);
+  font-size: 0.78rem;
+  color: var(--sc-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Main Column */
+.sc-main-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-inline-start: var(--sc-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin-inline-start var(--sc-transition);
+}
+
+/* Desktop Sidebar Collapsed State */
+@media (min-width: 992px) {
+  body.sc-sidebar-collapsed .sc-sidebar {
+    width: var(--sc-sidebar-collapsed-width);
+  }
+
+  body.sc-sidebar-collapsed .sc-main-wrapper {
+    margin-inline-start: var(--sc-sidebar-collapsed-width);
+  }
+
+  body.sc-sidebar-collapsed .sc-brand-text,
+  body.sc-sidebar-collapsed .sc-nav-section-label,
+  body.sc-sidebar-collapsed .sc-nav-label,
+  body.sc-sidebar-collapsed .sc-nav-badge,
+  body.sc-sidebar-collapsed .sc-sidebar-footer-text {
+    display: none;
+  }
+
+  body.sc-sidebar-collapsed .sc-sidebar-brand {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  body.sc-sidebar-collapsed .sc-nav-link {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+}
+
+/* Topbar */
+.sc-topbar {
+  position: sticky;
+  top: 0;
+  height: var(--sc-topbar-height);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--sc-border);
+  padding-inline: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  z-index: var(--sc-z-topbar);
+}
+
+.sc-topbar-start,
+.sc-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.sc-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--sc-radius-sm);
+  border: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+  color: var(--sc-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color var(--sc-transition), color var(--sc-transition);
+  text-decoration: none;
+}
+
+.sc-icon-btn:hover {
+  background: var(--sc-surface-muted);
+  color: var(--sc-text);
+}
+
+.sc-bell-dot {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-danger);
+  border: 2px solid var(--sc-surface);
+  color: var(--sc-text-inverse);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.sc-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--sc-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--sc-secondary-soft);
+  background: var(--sc-secondary-soft);
+  color: var(--sc-secondary-hover);
+  white-space: nowrap;
+}
+
+.sc-ai-pill.sc-ai-advanced {
+  background: var(--sc-primary-soft);
+  border-color: var(--sc-primary-border);
+  color: var(--sc-primary);
+}
+
+.sc-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--sc-radius-sm);
+  border: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+  color: var(--sc-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sc-lang-btn:hover {
+  background: var(--sc-surface-muted);
+}
+
+.sc-user-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--sc-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sc-text);
+  cursor: pointer;
+}
+
+.sc-user-trigger:hover {
+  background: var(--sc-surface-muted);
+  border-color: var(--sc-border);
+}
+
+.sc-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-primary-soft);
+  color: var(--sc-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sc-main-content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--sc-content-max);
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 2.25rem;
+}
+
+.sc-app-footer {
+  border-top: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+  padding: 0.85rem 1.25rem;
+  font-size: 0.8rem;
+  color: var(--sc-text-muted);
+}
+
+/* Mobile & Tablet Offcanvas Sidebar (< 992px) */
+.sc-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: var(--sc-z-backdrop);
+}
+
+@media (max-width: 991.98px) {
+  .sc-sidebar {
+    transform: translateX(-100%);
+  }
+
+  [dir="rtl"] .sc-sidebar {
+    transform: translateX(100%);
+  }
+
+  body.sc-sidebar-open .sc-sidebar {
+    transform: translateX(0);
+    box-shadow: var(--sc-shadow-lg);
+  }
+
+  body.sc-sidebar-open .sc-sidebar-backdrop {
+    display: block;
+  }
+
+  .sc-main-wrapper {
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sc-topbar {
+    padding-inline: 0.75rem;
+  }
+
+  .sc-main-content {
+    padding: 1rem 0.75rem 1.75rem;
+  }
+
+  .sc-hide-xs {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   2. Public & Auth Layouts
+   ========================================================================== */
+
+.sc-public-navbar {
+  background: var(--sc-surface);
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.sc-public-hero {
+  background: linear-gradient(135deg, var(--sc-primary) 0%, #0f172a 100%);
+  color: var(--sc-text-inverse);
+  padding-block: 3.5rem;
+}
+
+.sc-auth-shell {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, var(--sc-primary-soft), var(--sc-bg) 55%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 1rem;
+}
+
+.sc-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  box-shadow: var(--sc-shadow-md);
+  padding: 2rem 1.75rem;
+}
+
+/* ==========================================================================
+   3. Page Header & Breadcrumbs
+   ========================================================================== */
+
+.sc-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.sc-breadcrumb {
+  font-size: 0.8rem;
+  color: var(--sc-text-muted);
+  margin-bottom: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sc-breadcrumb a {
+  color: var(--sc-text-secondary);
+  text-decoration: none;
+}
+
+.sc-breadcrumb a:hover {
+  color: var(--sc-primary);
+  text-decoration: underline;
+}
+
+.sc-page-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 700;
+  color: var(--sc-text);
+  line-height: 1.3;
+}
+
+.sc-page-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--sc-text-muted);
+}
+
+.sc-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   4. Cards, Stat Cards & Panels
+   ========================================================================== */
+
+.sc-card {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-xs);
+}
+
+.sc-card-header {
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid var(--sc-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sc-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sc-text);
+}
+
+.sc-card-body {
+  padding: 1.25rem;
+}
+
+.sc-stat-card {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-xs);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
+  transition: box-shadow var(--sc-transition), transform var(--sc-transition);
+}
+
+.sc-stat-card:hover {
+  box-shadow: var(--sc-shadow-sm);
+}
+
+.sc-stat-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sc-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.sc-stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--sc-text);
+  line-height: 1.2;
+}
+
+.sc-stat-meta {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--sc-text-muted);
+}
+
+.sc-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--sc-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.sc-stat-primary .sc-stat-icon { background: var(--sc-primary-soft); color: var(--sc-primary); }
+.sc-stat-success .sc-stat-icon { background: var(--sc-success-soft); color: var(--sc-success); }
+.sc-stat-warning .sc-stat-icon { background: var(--sc-warning-soft); color: var(--sc-warning); }
+.sc-stat-danger  .sc-stat-icon { background: var(--sc-danger-soft);  color: var(--sc-danger); }
+.sc-stat-info    .sc-stat-icon { background: var(--sc-info-soft);    color: var(--sc-info); }
+
+/* ==========================================================================
+   5. Accessible Status Badges (Never Color Alone: Icon + Text)
+   ========================================================================== */
+
+.sc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--sc-radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.sc-badge-success {
+  background: var(--sc-success-soft);
+  color: var(--sc-success);
+  border-color: var(--sc-success-border);
+}
+
+.sc-badge-warning {
+  background: var(--sc-warning-soft);
+  color: var(--sc-warning);
+  border-color: var(--sc-warning-border);
+}
+
+.sc-badge-danger {
+  background: var(--sc-danger-soft);
+  color: var(--sc-danger);
+  border-color: var(--sc-danger-border);
+}
+
+.sc-badge-info {
+  background: var(--sc-info-soft);
+  color: var(--sc-info);
+  border-color: var(--sc-info-border);
+}
+
+.sc-badge-primary {
+  background: var(--sc-primary-soft);
+  color: var(--sc-primary);
+  border-color: var(--sc-primary-border);
+}
+
+.sc-badge-neutral {
+  background: var(--sc-neutral-soft);
+  color: var(--sc-neutral-badge);
+  border-color: var(--sc-neutral-border);
+}
+
+/* ==========================================================================
+   6. Data Table, Filter Toolbar & Pagination
+   ========================================================================== */
+
+.sc-table-card {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-xs);
+  overflow: hidden;
+}
+
+.sc-filter-bar {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sc-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  flex: 1 1 auto;
+}
+
+.sc-search-input-wrap {
+  position: relative;
+  min-width: 220px;
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+
+.sc-search-input-wrap i {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--sc-text-muted);
+  pointer-events: none;
+}
+
+.sc-search-input-wrap input {
+  padding-inline-start: 2.2rem;
+}
+
+.sc-table {
+  margin-bottom: 0;
+  width: 100%;
+  vertical-align: middle;
+}
+
+.sc-table thead th {
+  background: var(--sc-surface-muted);
+  color: var(--sc-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--sc-border);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.sc-table tbody td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--sc-border);
+  color: var(--sc-text);
+  font-size: 0.89rem;
+}
+
+.sc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sc-table tbody tr:hover {
+  background-color: var(--sc-surface-hover);
+}
+
+.sc-table-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.sc-pagination-bar {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--sc-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--sc-surface);
+  font-size: 0.84rem;
+  color: var(--sc-text-muted);
+}
+
+/* ==========================================================================
+   7. Forms, Upload Dropzone & Modals
+   ========================================================================== */
+
+.sc-form-card {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-xs);
+  padding: 1.5rem;
+}
+
+.sc-form-section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sc-text);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.sc-required-star {
+  color: var(--sc-danger);
+  margin-inline-start: 0.2rem;
+}
+
+.sc-form-help {
+  font-size: 0.78rem;
+  color: var(--sc-text-muted);
+  margin-top: 0.25rem;
+}
+
+.sc-dropzone {
+  border: 2px dashed var(--sc-border-strong);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-muted);
+  padding: 1.25rem;
+  text-align: center;
+  transition: border-color var(--sc-transition), background-color var(--sc-transition);
+}
+
+.sc-dropzone:hover,
+.sc-dropzone.sc-dropzone-active {
+  border-color: var(--sc-primary);
+  background: var(--sc-primary-soft);
+}
+
+/* ==========================================================================
+   8. Weekly Session Calendar Grid
+   ========================================================================== */
+
+.sc-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+  overflow-x: auto;
+}
+
+.sc-calendar-day {
+  border-inline-end: 1px solid var(--sc-border);
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-calendar-day:last-child {
+  border-inline-end: none;
+}
+
+.sc-calendar-day-header {
+  padding: 0.65rem 0.75rem;
+  background: var(--sc-surface-muted);
+  border-bottom: 1px solid var(--sc-border);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sc-calendar-day-body {
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+}
+
+.sc-session-pill {
+  border-radius: var(--sc-radius-sm);
+  border-inline-start: 4px solid var(--sc-primary);
+  background: var(--sc-primary-soft);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.78rem;
+  text-decoration: none;
+  color: var(--sc-text);
+  display: block;
+}
+
+.sc-session-pill.sc-session-held {
+  border-inline-start-color: var(--sc-success);
+  background: var(--sc-success-soft);
+}
+
+.sc-session-pill.sc-session-cancelled {
+  border-inline-start-color: var(--sc-danger);
+  background: var(--sc-danger-soft);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.sc-session-pill.sc-session-rescheduled {
+  border-inline-start-color: var(--sc-warning);
+  background: var(--sc-warning-soft);
+}
+
+@media (max-width: 991.98px) {
+  .sc-calendar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-calendar-day {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--sc-border);
+    min-height: auto;
+  }
+
+  .sc-calendar-day:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ==========================================================================
+   9. Timed Quiz Player & Question Navigator
+   ========================================================================== */
+
+.sc-quiz-bar {
+  position: sticky;
+  top: var(--sc-topbar-height);
+  z-index: 1010;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  padding: 0.75rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: var(--sc-shadow-sm);
+  margin-bottom: 1.25rem;
+}
+
+.sc-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--sc-radius-pill);
+  font-weight: 700;
+  background: var(--sc-primary-soft);
+  color: var(--sc-primary);
+}
+
+.sc-timer-pill.sc-timer-urgent {
+  background: var(--sc-danger-soft);
+  color: var(--sc-danger);
+}
+
+.sc-question-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 0.45rem;
+}
+
+.sc-q-num {
+  height: 38px;
+  border-radius: var(--sc-radius-xs);
+  border: 1px solid var(--sc-border-strong);
+  background: var(--sc-surface);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sc-q-num.answered {
+  background: var(--sc-success-soft);
+  border-color: var(--sc-success);
+  color: var(--sc-success);
+}
+
+.sc-q-num.current {
+  background: var(--sc-primary);
+  border-color: var(--sc-primary);
+  color: var(--sc-text-inverse);
+}
+
+.sc-option-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-sm);
+  cursor: pointer;
+  transition: border-color var(--sc-transition), background-color var(--sc-transition);
+}
+
+.sc-option-card:hover {
+  border-color: var(--sc-primary-border);
+  background: var(--sc-surface-hover);
+}
+
+.sc-option-card:has(input:checked) {
+  border-color: var(--sc-primary);
+  background: var(--sc-primary-soft);
+}
+
+/* ==========================================================================
+   10. Empty, Loading (Skeleton) & Error States
+   ========================================================================== */
+
+.sc-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--sc-surface);
+  border: 1px dashed var(--sc-border-strong);
+  border-radius: var(--sc-radius-md);
+}
+
+.sc-empty-icon {
+  width: 60px;
+  height: 60px;
+  margin-inline: auto;
+  margin-bottom: 1rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-muted);
+  color: var(--sc-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.sc-skeleton {
+  display: block;
+  border-radius: var(--sc-radius-xs);
+  background: linear-gradient(90deg, var(--sc-surface-muted) 25%, #e2e8f0 50%, var(--sc-surface-muted) 75%);
+  background-size: 200% 100%;
+  animation: sc-shimmer 1.4s infinite;
+}
+
+@keyframes sc-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.sc-error-shell {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.sc-error-card {
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  box-shadow: var(--sc-shadow-md);
+  padding: 2.5rem 1.75rem;
+}
+
+.sc-error-code {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sc-primary);
+  margin-bottom: 0.75rem;
+}
+
+/* ==========================================================================
+   11. Print Rules (Receipts, QR ID Cards, Reports)
+   ========================================================================== */
+
+@media print {
+  .sc-sidebar,
+  .sc-topbar,
+  .sc-app-footer,
+  .sc-page-actions,
+  .sc-no-print {
+    display: none !important;
+  }
+
+  .sc-main-wrapper {
+    margin-inline-start: 0 !important;
+  }
+
+  .sc-main-content {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .sc-card,
+  .sc-table-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}

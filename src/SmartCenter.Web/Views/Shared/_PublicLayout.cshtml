@@ -1,0 +1,121 @@
+@using System.Globalization
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _PublicLayout for anonymous Visitor pages (FR54, US-55/56):
+                Home, Courses, Teachers, Public Schedule, Contact, Register, Login.
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var lang = isRtl ? "ar" : "en";
+    var dir = isRtl ? "rtl" : "ltr";
+    var centerName = ViewData["CenterName"] as string ?? (isRtl ? "السنتر التعليمي الذكي" : "Smart Educational Center");
+    var pageTitle = ViewData["Title"] as string ?? centerName;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var targetCulture = isRtl ? "en" : "ar";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle - @centerName</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    @if (isRtl)
+    {
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" crossorigin="anonymous" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous" />
+    }
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="sc-skip-link" href="#main-content">
+        @(isRtl ? "تخطي إلى المحتوى" : "Skip to content")
+    </a>
+
+    <header class="sc-public-navbar sticky-top">
+        <nav class="navbar navbar-expand-lg container py-2" aria-label="@(isRtl ? "التنقل العام" : "Public navigation")">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+                <span class="sc-brand-mark"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+                <span>@centerName</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#scPublicNav" aria-controls="scPublicNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="scPublicNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentAction == "Index" ? "active fw-bold text-primary" : "")" href="/">@(isRtl ? "الرئيسية" : "Home")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentAction == "Courses" ? "active fw-bold text-primary" : "")" href="/Home/Courses">@(isRtl ? "الكورسات" : "Courses")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentAction == "Teachers" ? "active fw-bold text-primary" : "")" href="/Home/Teachers">@(isRtl ? "المدرسون" : "Teachers")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentAction == "Schedule" ? "active fw-bold text-primary" : "")" href="/Home/Schedule">@(isRtl ? "الجدول العام" : "Schedule")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentAction == "Contact" ? "active fw-bold text-primary" : "")" href="/Home/Contact">@(isRtl ? "تواصل معنا" : "Contact")</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form asp-controller="Culture" asp-action="SetCulture" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="culture" value="@targetCulture" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="sc-lang-btn" data-sc-set-culture="@targetCulture">
+                            <i class="bi bi-translate" aria-hidden="true"></i>
+                            <span>@(isRtl ? "EN" : "عربي")</span>
+                        </button>
+                    </form>
+
+                    <a href="/Home/Register" class="btn btn-outline-primary btn-sm">
+                        @(isRtl ? "طلب تسجيل" : "Register")
+                    </a>
+                    <a href="/Account/Login" class="btn btn-primary btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+                        @(isRtl ? "تسجيل الدخول" : "Sign In")
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="flex-grow-1" tabindex="-1">
+        <div class="container pt-3">
+            <partial name="_Alerts" />
+        </div>
+        @RenderBody()
+    </main>
+
+    <footer class="sc-app-footer mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.UtcNow.Year @centerName</span>
+            <div class="d-flex gap-3">
+                <a href="/Home/Courses" class="text-decoration-none text-muted">@(isRtl ? "الكورسات" : "Courses")</a>
+                <a href="/Home/Register" class="text-decoration-none text-muted">@(isRtl ? "التسجيل" : "Register")</a>
+                <a href="/Home/Contact" class="text-decoration-none text-muted">@(isRtl ? "اتصل بنا" : "Contact")</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

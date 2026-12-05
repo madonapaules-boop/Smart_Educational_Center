@@ -1,0 +1,73 @@
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _FormField partial for consistent labeled inputs,
+                required markers, help text, and validation feedback.
+   Usage:       Pass via ViewDataDictionary:
+                ["FieldName"], ["FieldLabel"], ["FieldType"] (text|email|number|date|password|textarea),
+                ["FieldValue"], ["FieldPlaceholder"], ["FieldHelp"],
+                ["FieldRequired"] (bool), ["FieldReadOnly"] (bool), ["FieldError"]
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var name = ViewData["FieldName"] as string ?? "Field";
+    var id = ViewData["FieldId"] as string ?? name.Replace(".", "_");
+    var label = ViewData["FieldLabel"] as string ?? name;
+    var type = (ViewData["FieldType"] as string ?? "text").ToLowerInvariant();
+    var value = ViewData["FieldValue"]?.ToString() ?? "";
+    var placeholder = ViewData["FieldPlaceholder"] as string ?? "";
+    var help = ViewData["FieldHelp"] as string;
+    var required = ViewData["FieldRequired"] is bool r && r;
+    var isReadOnly = ViewData["FieldReadOnly"] is bool ro && ro;
+    var error = ViewData["FieldError"] as string;
+
+    if (string.IsNullOrEmpty(error) && ViewData.ModelState.TryGetValue(name, out var entry) && entry.Errors.Count > 0)
+    {
+        error = entry.Errors[0].ErrorMessage;
+    }
+
+    var invalidClass = !string.IsNullOrWhiteSpace(error) ? "is-invalid" : "";
+    var helpId = $"{id}_help";
+    var errorId = $"{id}_error";
+}
+
+<div class="mb-3">
+    <label for="@id" class="form-label fw-semibold">
+        @label
+        @if (required)
+        {
+            <span class="sc-required-star" aria-hidden="true">*</span>
+        }
+    </label>
+
+    @if (type == "textarea")
+    {
+        <textarea id="@id"
+                  name="@name"
+                  rows="3"
+                  class="form-control @invalidClass"
+                  placeholder="@placeholder"
+                  @(required ? "required" : null)
+                  @(isReadOnly ? "readonly" : null)
+                  aria-describedby="@(!string.IsNullOrWhiteSpace(help) ? helpId : null)">@value</textarea>
+    }
+    else
+    {
+        <input id="@id"
+               name="@name"
+               type="@type"
+               value="@value"
+               class="form-control @invalidClass"
+               placeholder="@placeholder"
+               @(required ? "required" : null)
+               @(isReadOnly ? "readonly" : null)
+               aria-describedby="@(!string.IsNullOrWhiteSpace(help) ? helpId : null)" />
+    }
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div id="@errorId" class="invalid-feedback d-block">@error</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(help))
+    {
+        <div id="@helpId" class="sc-form-help">@help</div>
+    }
+</div>

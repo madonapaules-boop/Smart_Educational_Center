@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <rect width="1200" height="760" fill="#F8FAFC"/>
+  <text x="1160" y="42" text-anchor="end" font-family="Cairo, Segoe UI, Arial" font-size="22" font-weight="700" fill="#0F172A">WF-01: الموقع العام (Public Website) وصفحات المصادقة والأخطاء (Auth &amp; Error Pages)</text>
+  <text x="1160" y="68" text-anchor="end" font-family="Cairo, Segoe UI, Arial" font-size="13" fill="#64748B">Part 8: Home (Index, Courses, Teachers, Schedule, Contact, Register) | Account (Login, Forgot, Reset) | Error403/404/500</text>
+
+  <!-- Left/Right Panel 1: Public Website -->
+  <rect x="40" y="92" width="720" height="630" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="740" y="120" text-anchor="end" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#1E40AF">1. الموقع العام — _PublicLayout (RTL Default)</text>
+
+  <!-- Public Navbar -->
+  <rect x="60" y="136" width="680" height="48" rx="8" fill="#F1F5F9" stroke="#E2E8F0"/>
+  <rect x="610" y="146" width="116" height="28" rx="6" fill="#1E40AF"/>
+  <text x="668" y="165" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#FFFFFF">شعار السنتر</text>
+  <text x="480" y="165" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#334155">الرئيسية | الكورسات | المدرسون | الجدول | تواصل</text>
+  <rect x="74" y="147" width="84" height="26" rx="6" fill="#1E40AF"/>
+  <text x="116" y="164" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#FFFFFF">دخول</text>
+  <rect x="168" y="147" width="64" height="26" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="200" y="164" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#0F172A">AR/EN</text>
+
+  <!-- Hero -->
+  <rect x="60" y="198" width="680" height="140" rx="10" fill="#1E40AF"/>
+  <text x="716" y="242" text-anchor="end" font-family="Cairo, Arial" font-size="20" font-weight="700" fill="#FFFFFF">السنتر التعليمي الذكي — نظام متكامل للتعليم والمتابعة</text>
+  <text x="716" y="270" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#DBEAFE">متابعة دقيقة للحضور والاختبارات الإلكترونية وبوابة خاصة لولي الأمر</text>
+  <rect x="576" y="290" width="140" height="32" rx="6" fill="#0D9488"/>
+  <text x="646" y="311" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#FFFFFF">طلب تسجيل الآن</text>
+
+  <!-- 3 Course Cards -->
+  <text x="740" y="365" text-anchor="end" font-family="Cairo, Arial" font-size="13" font-weight="700" fill="#0F172A">الكورسات والمدرسون المتاحون (/Home/Courses &amp; /Home/Teachers)</text>
+  <rect x="520" y="380" width="220" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="290" y="380" width="215" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="60" y="380" width="215" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="630" y="410" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F172A">الرياضيات — أ. أحمد</text>
+  <text x="630" y="434" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#64748B">مواعيد: سبت وثلاثاء 4 م</text>
+  <rect x="575" y="454" width="110" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="630" y="469" text-anchor="middle" font-family="Cairo, Arial" font-size="10" font-weight="700" fill="#059669">متاح 8 مقاعد</text>
+  <text x="398" y="410" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F172A">الفيزياء — د. سارة</text>
+  <text x="398" y="434" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#64748B">مواعيد: أحد وأربعاء 6 م</text>
+  <rect x="343" y="454" width="110" height="22" rx="11" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="398" y="469" text-anchor="middle" font-family="Cairo, Arial" font-size="10" font-weight="700" fill="#B45309">قائمة انتظار</text>
+  <text x="168" y="410" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#0F172A">اللغة الإنجليزية</text>
+  <text x="168" y="434" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#64748B">مواعيد: إثنين وخميس 5 م</text>
+  <rect x="113" y="454" width="110" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="168" y="469" text-anchor="middle" font-family="Cairo, Arial" font-size="10" font-weight="700" fill="#059669">متاح 12 مقعداً</text>
+
+  <!-- Registration Form Zone -->
+  <rect x="60" y="514" width="680" height="190" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="720" y="542" text-anchor="end" font-family="Cairo, Arial" font-size="13" font-weight="700" fill="#0F172A">نموذج طلب التسجيل (/Home/Register) — _FormField + _Alerts</text>
+  <rect x="410" y="558" width="310" height="34" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="708" y="579" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">الاسم الكامل *</text>
+  <rect x="80" y="558" width="310" height="34" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="378" y="579" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">البريد الإلكتروني *</text>
+  <rect x="410" y="604" width="310" height="34" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="708" y="625" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">رقم الهاتف *</text>
+  <rect x="80" y="604" width="310" height="34" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="378" y="625" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">الدور المطلوب (طالب / ولي أمر)</text>
+  <rect x="80" y="652" width="160" height="36" rx="6" fill="#1E40AF"/>
+  <text x="160" y="675" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#FFFFFF">إرسال الطلب</text>
+
+  <!-- Panel 2: Auth & Errors -->
+  <rect x="785" y="92" width="375" height="305" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="1140" y="120" text-anchor="end" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#1E40AF">2. تسجيل الدخول — _AuthLayout</text>
+  <rect x="830" y="140" width="285" height="236" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="972" y="172" text-anchor="middle" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#0F172A">تسجيل الدخول</text>
+  <rect x="854" y="192" width="237" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="1080" y="213" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">البريد الإلكتروني *</text>
+  <rect x="854" y="238" width="237" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="1080" y="259" text-anchor="end" font-family="Cairo, Arial" font-size="11" fill="#64748B">كلمة المرور *</text>
+  <text x="854" y="294" text-anchor="start" font-family="Cairo, Arial" font-size="10" fill="#1E40AF">نسيت كلمة المرور؟</text>
+  <rect x="854" y="314" width="237" height="38" rx="6" fill="#1E40AF"/>
+  <text x="972" y="338" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#FFFFFF">دخول</text>
+
+  <!-- Panel 3: Error Pages 403/404/500 -->
+  <rect x="785" y="417" width="375" height="305" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="1140" y="445" text-anchor="end" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#1E40AF">3. صفحات الأخطاء الموحدة</text>
+  <rect x="815" y="468" width="315" height="230" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="972" y="520" text-anchor="middle" font-family="Cairo, Arial" font-size="34" font-weight="800" fill="#1E40AF">403 / 404 / 500</text>
+  <text x="972" y="555" text-anchor="middle" font-family="Cairo, Arial" font-size="13" font-weight="700" fill="#0F172A">رسالة عربية/إنجليزية واضحة</text>
+  <text x="972" y="582" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#64748B">بدون تسريب أي Stack Trace + رقم الطلب في 500</text>
+  <rect x="892" y="616" width="160" height="36" rx="6" fill="#1E40AF"/>
+  <text x="972" y="639" text-anchor="middle" font-family="Cairo, Arial" font-size="12" font-weight="700" fill="#FFFFFF">العودة للرئيسية</text>
+</svg>

@@ -1,0 +1,41 @@
+@* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
+   Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
+   What exists: Shared _StatCard KPI partial.
+   Usage:       Pass via ViewData or new ViewDataDictionary(ViewData) {
+                  ["StatLabel"] = "إجمالي الطلاب",
+                  ["StatValue"] = "420",
+                  ["StatMeta"]  = "+12 هذا الشهر",
+                  ["StatIcon"]  = "bi-people",
+                  ["StatVariant"] = "primary" // primary|success|warning|danger|info
+                }
+   ═══════════════════════════════════════════════════════════════════════════ *@
+@{
+    var label = ViewData["StatLabel"] as string ?? "Metric";
+    var value = ViewData["StatValue"]?.ToString() ?? "0";
+    var meta = ViewData["StatMeta"] as string;
+    var icon = ViewData["StatIcon"] as string ?? "bi-bar-chart";
+    var variant = ViewData["StatVariant"] as string ?? "primary";
+    var href = ViewData["StatUrl"] as string;
+}
+
+<div class="sc-stat-card sc-stat-@variant">
+    <div>
+        <div class="sc-stat-label">@label</div>
+        <div class="sc-stat-value sc-tabular">@value</div>
+        @if (!string.IsNullOrWhiteSpace(meta))
+        {
+            <div class="sc-stat-meta">@meta</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(href))
+        {
+            <div class="mt-2">
+                <a href="@href" class="small fw-semibold text-decoration-none">
+                    @label <i class="bi bi-arrow-right sc-flip-rtl" aria-hidden="true"></i>
+                </a>
+            </div>
+        }
+    </div>
+    <div class="sc-stat-icon" aria-hidden="true">
+        <i class="bi @icon"></i>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720">
+  <rect width="1200" height="720" fill="#F8FAFC"/>
+  <text x="1160" y="42" text-anchor="end" font-family="Cairo, Segoe UI, Arial" font-size="22" font-weight="700" fill="#0F172A">WF-07: التجاوب والاتجاهين (RTL / LTR Responsive Breakpoints — Desktop, Tablet, Phone)</text>
+  <text x="1160" y="68" text-anchor="end" font-family="Cairo, Segoe UI, Arial" font-size="13" fill="#64748B">Acceptance Criteria: Layout verified in Arabic RTL (default) &amp; English LTR across Desktop (&gt;=992px), Tablet (768–991px), and Phone (&lt;768px)</text>
+
+  <!-- Desktop 1440px (RTL + LTR mirror) -->
+  <rect x="40" y="96" width="540" height="310" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="560" y="124" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#1E40AF">1. Desktop (&gt;= 992px) — RTL (Sidebar on Right) vs LTR (Sidebar on Left)</text>
+  <!-- RTL mini -->
+  <rect x="320" y="142" width="240" height="240" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="492" y="142" width="68" height="240" rx="8" fill="#1E40AF"/>
+  <rect x="320" y="142" width="172" height="32" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="526" y="255" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#FFFFFF">Sidebar</text>
+  <text x="406" y="210" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">RTL (dir="rtl")</text>
+  <text x="406" y="232" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#64748B">4 KPI Cols • 7-Col Calendar</text>
+  <!-- LTR mini -->
+  <rect x="60" y="142" width="240" height="240" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="60" y="142" width="68" height="240" rx="8" fill="#0D9488"/>
+  <rect x="128" y="142" width="172" height="32" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="94" y="255" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#FFFFFF">Sidebar</text>
+  <text x="214" y="210" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">LTR (dir="ltr")</text>
+  <text x="214" y="232" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#64748B">margin-inline-start auto-flips</text>
+
+  <!-- Tablet 768px -->
+  <rect x="600" y="96" width="320" height="310" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="900" y="124" text-anchor="end" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#1E40AF">2. Tablet (768px – 991px)</text>
+  <rect x="625" y="144" width="270" height="240" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="625" y="144" width="270" height="36" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="760" y="166" text-anchor="middle" font-family="Cairo, Arial" font-size="10" font-weight="700" fill="#0F172A">Topbar + Drawer Toggle (☰)</text>
+  <rect x="766" y="194" width="114" height="58" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <rect x="640" y="194" width="114" height="58" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="760" y="280" text-anchor="middle" font-family="Cairo, Arial" font-size="11" fill="#334155">2-Column KPI Cards</text>
+  <text x="760" y="302" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#64748B">Sidebar becomes slide-over drawer</text>
+  <text x="760" y="324" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#64748B">Tables wrap in .table-responsive</text>
+
+  <!-- Mobile 375px -->
+  <rect x="940" y="96" width="220" height="584" rx="18" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+  <text x="1050" y="124" text-anchor="middle" font-family="Cairo, Arial" font-size="14" font-weight="700" fill="#1E40AF">3. Phone (375px)</text>
+  <rect x="958" y="142" width="184" height="38" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="1050" y="166" text-anchor="middle" font-family="Cairo, Arial" font-size="10" font-weight="700" fill="#0F172A">☰ | AR/EN | 🔔 | 👤</text>
+  <rect x="958" y="192" width="184" height="64" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="1050" y="220" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#1E40AF">KPI Card 1 (100%)</text>
+  <text x="1050" y="240" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#475569">Stacked 1-Column Grid</text>
+  <rect x="958" y="268" width="184" height="64" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="1050" y="296" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#059669">KPI Card 2 (100%)</text>
+  <rect x="958" y="346" width="184" height="120" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="1050" y="376" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F172A">Filter Bar Stacks</text>
+  <text x="1050" y="400" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#64748B">Calendar stacks day-by-day</text>
+  <text x="1050" y="424" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#64748B">Touch targets &gt;= 38px</text>
+  <rect x="958" y="480" width="184" height="176" rx="8" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="1050" y="514" text-anchor="middle" font-family="Cairo, Arial" font-size="11" font-weight="700" fill="#0F766E">QR Scanner &amp; Quiz Ready</text>
+  <text x="1050" y="542" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#334155">Zero horizontal overflow</text>
+  <text x="1050" y="566" text-anchor="middle" font-family="Cairo, Arial" font-size="10" fill="#334155">on body or shell</text>
+
+  <!-- Logical CSS Properties Callout -->
+  <rect x="40" y="426" width="880" height="254" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="900" y="458" text-anchor="end" font-family="Cairo, Arial" font-size="15" font-weight="700" fill="#1E40AF">قواعد RTL/LTR في ملف site.css (ملف CSS واحد للاتجاهين)</text>
+  <text x="900" y="492" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">1. استخدام خصائص منطقية فقط: margin-inline-start, padding-inline-end, inset-inline-start, border-inline-start</text>
+  <text x="900" y="524" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">2. تبديل ملف Bootstrap تلقائياً حسب Culture: bootstrap.rtl.min.css (عربي) ↔ bootstrap.min.css (إنجليزي)</text>
+  <text x="900" y="556" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">3. عكس الأيقونات الاتجاهية فقط (.sc-flip-rtl) مثل أسهم التنقل، وعدم عكس الساعة أو علامة الصح أو QR</text>
+  <text x="900" y="588" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">4. الأرقام والتواريخ والمبالغ (EGP) بتقنية tabular-nums مع ضبط الأكواد (dir="ltr" عبر .sc-mono)</text>
+  <text x="900" y="620" text-anchor="end" font-family="Cairo, Arial" font-size="12" fill="#0F172A">5. تنسيق الطباعة (@media print) يخفي القائمة الجانبية والشريط العلوي لطباعة الإيصالات وبطاقات QR مباشرة</text>
+</svg>
