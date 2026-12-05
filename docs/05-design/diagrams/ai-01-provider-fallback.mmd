@@ -1,0 +1,28 @@
+flowchart TD
+    CALL["Caller Service<br/>(AiInsights / Lectures / Quizzes / StudyPlan)"]
+    SANITIZE["Zero-PII Sanitizer (BR-17)<br/>Strip Student Name, Phone, Email, Parent Info;<br/>Pass Numeric Metrics or Lecture Text Only"]
+    MODE{"AI:Mode == Advanced<br/>AND AI:ApiKey Present?"}
+    ADV["Call Advanced Provider (Gemini API)<br/>via IHttpClientFactory"]
+    ADV_OK{"Valid Response<br/>Before Timeout?"}
+    LOC["Execute Deterministic Local Provider<br/>(Risk 30/30/20/20 | Extractive Summary |<br/>Key-Term MCQ/T-F | Weak-Topic Plan)"]
+    LOG["Write AiRequestLog<br/>(Type, Mode, Success, DurationMs, ErrorMessage - Zero PII)"]
+    SAVE{"Risk Score Newly High<br/>(Score >= 65)?"}
+    NOTIF["Queue In-App Notification<br/>(Admin + Group Teacher - Part 4.9)"]
+    RET["Return Result + Active AI Mode Badge<br/>(Local / Advanced)"]
+
+    CALL --> SANITIZE --> MODE
+    MODE -- "Yes" --> ADV --> ADV_OK
+    ADV_OK -- "Yes" --> LOG
+    ADV_OK -- "No (Timeout / Error / Rate Limit)" --> LOC
+    MODE -- "No (Default Offline - D-05)" --> LOC
+    LOC --> LOG
+    LOG --> SAVE
+    SAVE -- "Yes" --> NOTIF --> RET
+    SAVE -- "No" --> RET
+
+    classDef dec fill:#FEF3C7,stroke:#B45309,color:#0F172A;
+    classDef ai fill:#EFF6FF,stroke:#1D4ED8,color:#0F172A;
+    classDef ok fill:#ECFDF5,stroke:#047857,color:#0F172A;
+    class MODE,ADV_OK,SAVE dec;
+    class SANITIZE,ADV,LOC ai;
+    class LOG,NOTIF,RET ok;

@@ -1,0 +1,34 @@
+flowchart TD
+    REQ["Incoming HTTP Request<br/>(Cookie + HTTPS + AntiForgery on POST)"]
+    ANON{"Public Route?<br/>([AllowAnonymous])"}
+    AUTHN{"Authenticated &<br/>IsActive=true & IsDeleted=false?<br/>(BR-13)"}
+    ROLE{"[Authorize(Roles = ...)]<br/>Passes?"}
+    ASST{"Role == Assistant?"}
+    PERM{"Assistant Permission Flag<br/>Enabled? (BR-14)"}
+    OWN["BLL Service Calls<br/>IOwnershipService.CanAccessAsync<br/>(BR-04, BR-07)"]
+    OWN_OK{"Ownership / Linkage Valid?<br/>(Admin: CenterId=1 | Teacher: Own Group |<br/>Student: Own/Enrolled | Parent: ParentStudent)"}
+    EXEC["Execute Business Logic<br/>(Single Transaction + AuditLog BR-16)"]
+    R401["Redirect to /Account/Login"]
+    R403["403 Forbidden (Zero Data Leak)"]
+
+    REQ --> ANON
+    ANON -- "Yes (Public Website / Login)" --> EXEC
+    ANON -- "No" --> AUTHN
+    AUTHN -- "No" --> R401
+    AUTHN -- "Yes" --> ROLE
+    ROLE -- "No" --> R403
+    ROLE -- "Yes" --> ASST
+    ASST -- "Yes" --> PERM
+    PERM -- "No" --> R403
+    PERM -- "Yes" --> OWN
+    ASST -- "No" --> OWN
+    OWN --> OWN_OK
+    OWN_OK -- "No" --> R403
+    OWN_OK -- "Yes" --> EXEC
+
+    classDef dec fill:#FEF3C7,stroke:#B45309,color:#0F172A;
+    classDef err fill:#FEE2E2,stroke:#B91C1C,color:#0F172A;
+    classDef ok fill:#ECFDF5,stroke:#047857,color:#0F172A;
+    class ANON,AUTHN,ROLE,ASST,PERM,OWN_OK dec;
+    class R401,R403 err;
+    class EXEC ok;

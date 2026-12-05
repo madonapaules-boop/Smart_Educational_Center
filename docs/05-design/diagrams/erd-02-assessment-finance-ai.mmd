@@ -1,0 +1,87 @@
+erDiagram
+    GROUP ||--o{ LECTURE : "GroupId"
+    GROUP ||--o{ ASSIGNMENT : "GroupId"
+    ASSIGNMENT ||--o{ ASSIGNMENT_SUBMISSION : "AssignmentId"
+    STUDENT ||--o{ ASSIGNMENT_SUBMISSION : "StudentId"
+
+    COURSE ||--o{ TOPIC : "CourseId"
+    TOPIC ||--o{ QUESTION : "TopicId"
+    TEACHER ||--o{ QUESTION : "CreatedByTeacherId"
+    QUESTION ||--o{ QUESTION_OPTION : "QuestionId"
+
+    GROUP ||--o{ QUIZ : "GroupId"
+    QUIZ ||--o{ QUIZ_QUESTION : "QuizId"
+    QUESTION ||--o{ QUIZ_QUESTION : "QuestionId"
+    QUIZ ||--o{ QUIZ_ATTEMPT : "QuizId"
+    STUDENT ||--o{ QUIZ_ATTEMPT : "StudentId"
+    QUIZ_ATTEMPT ||--o{ ATTEMPT_ANSWER : "AttemptId"
+    QUESTION ||--o{ ATTEMPT_ANSWER : "QuestionId"
+    QUESTION_OPTION |o--o{ ATTEMPT_ANSWER : "SelectedOptionId"
+
+    STUDENT ||--o{ GRADE : "StudentId"
+    GROUP ||--o{ GRADE : "GroupId"
+
+    SUBSCRIPTION_PLAN ||--o{ SUBSCRIPTION : "SubscriptionPlanId"
+    STUDENT ||--o{ SUBSCRIPTION : "StudentId"
+    GROUP ||--o{ SUBSCRIPTION : "GroupId"
+    SUBSCRIPTION ||--o{ INSTALLMENT : "SubscriptionId"
+    SUBSCRIPTION ||--o{ PAYMENT : "SubscriptionId"
+    INSTALLMENT |o--o{ PAYMENT : "InstallmentId"
+
+    TEACHER ||--o{ TEACHER_PAY_RULE : "TeacherId"
+    GROUP |o--o{ TEACHER_PAY_RULE : "GroupId"
+
+    APPLICATION_USER ||--o{ NOTIFICATION : "UserId"
+    APPLICATION_USER ||--o{ ANNOUNCEMENT : "CreatedBy"
+    GROUP |o--o{ ANNOUNCEMENT : "GroupId"
+    APPLICATION_USER ||--o{ EXPENSE : "CreatedBy"
+    APPLICATION_USER ||--o{ AUDIT_LOG : "UserId"
+
+    STUDENT ||--o{ STUDENT_FEEDBACK : "StudentId"
+    TEACHER |o--o{ STUDENT_FEEDBACK : "TeacherId"
+    GROUP |o--o{ STUDENT_FEEDBACK : "GroupId"
+
+    STUDENT ||--o{ STUDENT_RISK_SNAPSHOT : "StudentId"
+    AI_REQUEST_LOG {
+        int Id PK
+        int Type
+        int Mode
+        bool Success
+        int DurationMs
+    }
+    SUBSCRIPTION {
+        int Id PK
+        int StudentId FK
+        int GroupId FK
+        decimal NetAmount
+        int Status
+        rowversion RowVersion
+    }
+    PAYMENT {
+        int Id PK
+        int SubscriptionId FK
+        decimal Amount
+        int Method
+        int Status
+        string ReceiptNumber UK
+        string ProviderTransactionId UK
+        rowversion RowVersion
+    }
+    QUIZ_ATTEMPT {
+        int Id PK
+        int QuizId FK
+        int StudentId FK
+        int AttemptNumber
+        int Status
+        decimal TotalScore
+        rowversion RowVersion
+    }
+    ASSIGNMENT_SUBMISSION {
+        int Id PK
+        int AssignmentId FK
+        int StudentId FK
+        bool IsLate
+        int Status
+        decimal Score
+        rowversion RowVersion
+    }

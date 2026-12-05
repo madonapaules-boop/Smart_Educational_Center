@@ -1,0 +1,103 @@
+classDiagram
+    class ICurrentUserService {
+        <<interface>>
+        +string UserId
+        +RoleName? Role
+        +int? StudentId
+        +int? ParentId
+        +int? TeacherId
+        +int? AssistantId
+        +bool IsAuthenticated
+    }
+
+    class IOwnershipService {
+        <<interface>>
+        +CanAccessStudentAsync(int studentId) Task~bool~
+        +CanAccessGroupAsync(int groupId) Task~bool~
+        +CanAccessSubmissionAsync(int submissionId) Task~bool~
+        +CanAccessQuizAsync(int quizId) Task~bool~
+        +CanAccessSubscriptionAsync(int subscriptionId) Task~bool~
+        +CanAccessPaymentAsync(int paymentId) Task~bool~
+        +HasAssistantPermissionAsync(string permissionKey) Task~bool~
+    }
+
+    class IAuditService {
+        <<interface>>
+        +LogAsync(string action, string entityName, string entityId, string? oldValue, string? newValue) Task
+    }
+
+    class INotificationService {
+        <<interface>>
+        +AddInAppAsync(string userId, NotificationType type, string title, string message, string? linkUrl) Task
+        +NotifyAbsenceAsync(int studentId, int sessionId) Task
+        +NotifyPaymentReceiptAsync(int paymentId) Task
+        +BuildWhatsAppLink(string phone, string message) string
+    }
+
+    class IEmailSender {
+        <<interface>>
+        +SendAsync(string toEmail, string subject, string htmlBody) Task
+    }
+
+    class IConflictChecker {
+        <<interface>>
+        +HasScheduleConflictAsync(int teacherId, int roomId, int termId, DayOfWeek day, TimeSpan start, TimeSpan end, int? excludeScheduleId) Task~ConflictResultDto~
+        +HasStudentConflictAsync(int studentId, int groupId) Task~ConflictResultDto~
+        +HasSessionConflictAsync(int groupId, int roomId, DateTime date, TimeSpan start, TimeSpan end, int? excludeSessionId) Task~ConflictResultDto~
+    }
+
+    class IPdfService {
+        <<interface>>
+        +GeneratePaymentReceiptAsync(int paymentId) Task~byte[]~
+        +GenerateStudentProgressReportAsync(int studentId) Task~byte[]~
+        +GenerateReportPdfAsync(ReportExportDto model) Task~byte[]~
+    }
+
+    class IPaymentGateway {
+        <<interface>>
+        +CreatePaymentIntentAsync(PaymentIntentRequestDto req) Task~PaymentIntentResultDto~
+        +VerifyWebhookSignature(string payload, string hmacHeader) bool
+        +ParseWebhook(string payload) WebhookPaymentDto
+    }
+
+    class IAiService {
+        <<interface>>
+        +ComputeRiskAsync(int studentId) Task~RiskScoreResultDto~
+        +SummarizeLectureAsync(string text) Task~LectureSummaryDto~
+        +GenerateQuestionsAsync(string text, int count, int topicId) Task~IReadOnlyList~DraftQuestionDto~~
+        +BuildStudyPlanAsync(int studentId) Task~StudyPlanDto~
+    }
+
+    class ServiceResult~T~ {
+        +bool Succeeded
+        +FailureKind? FailureKind
+        +string? ErrorMessage
+        +T? Data
+    }
+
+    class PagedResult~T~ {
+        +IReadOnlyList~T~ Items
+        +int PageNumber
+        +int PageSize
+        +int TotalCount
+    }
+
+    class EnrollmentService
+    class AttendanceService
+    class QuizAttemptService
+    class PaymentService
+    class AiInsightsService
+
+    EnrollmentService ..> IConflictChecker : uses
+    EnrollmentService ..> IOwnershipService : checks
+    AttendanceService ..> INotificationService : queues alert
+    AttendanceService ..> IAuditService : audits edit
+    QuizAttemptService ..> IOwnershipService : checks
+    QuizAttemptService ..> IAuditService : audits grade
+    PaymentService ..> IAuditService : audits payment
+    PaymentService ..> INotificationService : queues receipt
+    PaymentService ..> IPdfService : streams PDF
+    PaymentService ..> IPaymentGateway : online pay
+    AiInsightsService ..> IAiService : delegates AI
+    AiInsightsService ..> INotificationService : high-risk alert
+    INotificationService ..> IEmailSender : sends SMTP

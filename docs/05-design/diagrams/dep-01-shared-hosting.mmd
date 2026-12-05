@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph CLIENT["Client Devices (Desktop / Tablet / Mobile)"]
+        BRW["Web Browser (Chrome / Edge)<br/>Bootstrap 5 RTL/LTR, QR Camera JS,<br/>Quiz Timer & AJAX Autosave"]
+    end
+
+    subgraph HOST["Standard ASP.NET Shared Host (IIS / ASP.NET Core)"]
+        APP["<Project>.Web (ASP.NET Core MVC)<br/>Identity Cookie Auth, DI, 3-Tier Services<br/>(No Docker, No Always-On Worker - Part 5.7)"]
+        DISK[("Local Host Disk<br/>wwwroot/uploads/<type>/<br/>(Lectures, Submissions, Photos, Logos)")]
+        CFG["Host Configuration Panel<br/>(ConnectionStrings, Smtp, Paymob, AI)"]
+        APP <-->|"BR-15 Validated I/O"| DISK
+        CFG -.->|"IOptions<T> Injection"| APP
+    end
+
+    subgraph DATA["Database Tier (Shared Host SQL Server)"]
+        SQL[("SQL Server Database<br/>EF Core Code-First Schema v1<br/>CenterId = 1 + Daily Host Backup")]
+    end
+
+    subgraph EXT["External Services (Free / Demo / Optional)"]
+        SMTP["SMTP Server (MailKit)<br/>e.g., Gmail App Password"]
+        PAYMOB["Paymob Sandbox Gateway<br/>(or Local Mock Adapter - D-07)"]
+        GEMINI["Optional LLM API (Gemini)<br/>Off by Default; Zero PII (BR-17)"]
+    end
+
+    BRW <-->|"HTTPS (HTML, JSON, PDF, Excel)"| APP
+    APP <-->|"TDS / Encrypted Connection"| SQL
+    APP -->|"TLS SMTP Emails (IEmailSender)"| SMTP
+    APP -->|"Create Payment Intent"| PAYMOB
+    PAYMOB -->|"POST HMAC Webhook (BR-11)"| APP
+    APP <-->|"Anonymized Metrics / Text Only"| GEMINI
+
+    classDef client fill:#EFF6FF,stroke:#1D4ED8,stroke-width:1.5px,color:#0F172A;
+    classDef host fill:#ECFDF5,stroke:#047857,stroke-width:1.5px,color:#0F172A;
+    classDef data fill:#F1F5F9,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    classDef ext fill:#FEF3C7,stroke:#B45309,stroke-width:1.5px,color:#0F172A;
+    class BRW client;
+    class APP,DISK,CFG host;
+    class SQL data;
+    class SMTP,PAYMOB,GEMINI ext;

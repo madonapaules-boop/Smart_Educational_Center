@@ -1,0 +1,168 @@
+classDiagram
+    class Center {
+        +int CenterId = 1
+        +string Name
+        +string? LogoPath
+        +string? PrimaryColor
+        +string? SecondaryColor
+        +string CurrencyLabel
+    }
+
+    class ApplicationUser {
+        +string Id
+        +string Email
+        +bool IsActive
+        +bool IsDeleted
+        +DateTime? DeletedAt
+    }
+
+    class Student {
+        +int Id
+        +int CenterId
+        +string? UserId
+        +string QrToken
+        +bool IsDeleted
+        +DateTime? DeletedAt
+    }
+
+    class Parent {
+        +int Id
+        +int CenterId
+        +string UserId
+        +string FullName
+        +string Phone
+        +string Email
+    }
+
+    class ParentStudent {
+        +int Id
+        +int ParentId
+        +int StudentId
+        +string Relationship
+    }
+
+    class Teacher {
+        +int Id
+        +int CenterId
+        +string? UserId
+    }
+
+    class Assistant {
+        +int Id
+        +int CenterId
+        +string UserId
+        +bool CanTakeAttendance
+        +bool CanRecordPayments
+        +bool CanViewStudents
+    }
+
+    class Group {
+        +int Id
+        +int CenterId
+        +int CourseId
+        +int TeacherId
+        +int Capacity
+    }
+
+    class Session {
+        +int Id
+        +int CenterId
+        +int GroupId
+        +int? GroupScheduleId
+        +int? RoomId
+        +SessionStatus Status
+        +bool IsMakeup
+        +int? OriginalSessionId
+    }
+
+    class Enrollment {
+        +int Id
+        +int GroupId
+        +int StudentId
+        +EnrollmentStatus Status
+    }
+
+    class Attendance {
+        +int Id
+        +int CenterId
+        +int SessionId
+        +int StudentId
+        +AttendanceStatus Status
+    }
+
+    class Quiz {
+        +int Id
+        +int GroupId
+        +QuizType Type
+        +decimal TotalPoints
+        +DateTime StartAt
+        +DateTime EndAt
+        +int MaxAttempts
+        +QuizStatus Status
+    }
+
+    class QuizAttempt {
+        +int Id
+        +int QuizId
+        +int StudentId
+        +DateTime StartedAt
+        +DateTime? SubmittedAt
+        +AttemptStatus Status
+        +decimal? TotalScore
+        +int AttemptNumber
+        +byte[] RowVersion
+    }
+
+    class Subscription {
+        +int Id
+        +int StudentId
+        +int GroupId
+        +int SubscriptionPlanId
+        +decimal NetAmount
+        +SubscriptionStatus Status
+        +byte[] RowVersion
+    }
+
+    class Payment {
+        +int Id
+        +int CenterId
+        +int SubscriptionId
+        +int? InstallmentId
+        +decimal Amount
+        +PaymentMethod Method
+        +PaymentStatus Status
+        +string? ProviderTransactionId
+        +string? ReceiptNumber
+        +byte[] RowVersion
+    }
+
+    class StudentRiskSnapshot {
+        +int Id
+        +int StudentId
+        +int? Score
+        +RiskLevel? Level
+        +string ReasonsJson
+        +DateTime ComputedAt
+        +AiMode Mode
+    }
+
+    Center "1" --> "*" Student
+    Center "1" --> "*" Group
+    ApplicationUser "1" --> "0..1" Student
+    ApplicationUser "1" --> "0..1" Parent
+    ApplicationUser "1" --> "0..1" Teacher
+    ApplicationUser "1" --> "0..1" Assistant
+    Parent "1" --> "*" ParentStudent
+    Student "1" --> "*" ParentStudent
+    Teacher "1" --> "*" Group
+    Group "1" --> "*" Session
+    Group "1" --> "*" Enrollment
+    Student "1" --> "*" Enrollment
+    Session "1" --> "*" Attendance
+    Student "1" --> "*" Attendance
+    Group "1" --> "*" Quiz
+    Quiz "1" --> "*" QuizAttempt
+    Student "1" --> "*" QuizAttempt
+    Student "1" --> "*" Subscription
+    Subscription "1" --> "*" Payment
+    Student "1" --> "*" StudentRiskSnapshot
