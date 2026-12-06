@@ -112,6 +112,14 @@ builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
 builder.Services.AddScoped<IQuizService, QuizService>();
 builder.Services.AddScoped<IGradebookService, GradebookService>();
 
+// 6e. Finance Core Services (T2.5)
+builder.Services.AddScoped<IPdfService, PdfService>();
+builder.Services.AddScoped<ISubscriptionPlanService, SubscriptionPlanService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<ITeacherPayService, TeacherPayService>();
+
 builder.Services.AddScoped<CenterBrandingActionFilter>();
 builder.Services.AddControllersWithViews(options =>
     {

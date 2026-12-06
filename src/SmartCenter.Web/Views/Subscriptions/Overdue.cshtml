@@ -1,0 +1,95 @@
+@using System.Globalization
+@model OverdueIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CenterCurrency"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "المتأخرات والمستحقات" : "Overdue Dues & Reminders";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الاشتراكات" : "Subscriptions";
+    ViewData["BreadcrumbParentUrl"] = "/Subscriptions";
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="flex-grow-1">
+            <partial name="_DataTableToolbar" />
+        </div>
+        @if (Model.Results.Items.Any())
+        {
+            <form method="post" asp-action="SendOverdueReminders" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-warning">
+                    <i class="bi bi-bell-fill me-1" aria-hidden="true"></i>
+                    @(isRtl ? "إرسال تذكير لجميع المتأخرين" : "Send Reminders to All Overdue")
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب / ولي الأمر" : "Student / Parent")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "أقدم استحقاق" : "Earliest Due")</th>
+                        <th>@(isRtl ? "المتبقي" : "Remaining")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.StudentName <span class="text-muted small sc-tabular">(@item.StudentCode)</span></div>
+                                <div class="small text-muted sc-tabular">
+                                    @(item.ParentPhone ?? item.StudentPhone ?? "-")
+                                </div>
+                            </td>
+                            <td>@item.GroupName</td>
+                            <td class="sc-tabular text-danger">
+                                @(item.EarliestOverdueDueDate.HasValue ? CairoTimeHelper.Format(item.EarliestOverdueDueDate.Value, "yyyy-MM-dd") : "-")
+                                <div class="small">@item.OverdueInstallmentCount @(isRtl ? "قسط" : "inst.")</div>
+                            </td>
+                            <td class="sc-tabular fw-bold text-danger">@CurrencyHelper.Format(item.RemainingAmount, currency)</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/Payments/Record?subscriptionId=@item.SubscriptionId" class="btn btn-sm btn-success">
+                                        @(isRtl ? "تحصيل" : "Pay")
+                                    </a>
+                                    <form method="post" asp-action="SendOverdueReminders" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="subscriptionId" value="@item.SubscriptionId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                            @(isRtl ? "تذكير" : "Remind")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

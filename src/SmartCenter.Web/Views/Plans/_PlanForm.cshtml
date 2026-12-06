@@ -1,0 +1,35 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model PlanFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label fw-semibold">@(isRtl ? "اسم الخطة" : "Plan Name")</label>
+        <input asp-for="Name" class="form-control" placeholder="@(isRtl ? "مثال: باقة الشهر - ثانوي" : "e.g. Monthly Grade 12")" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="BillingMode" class="form-label fw-semibold">@(isRtl ? "نظام الفوترة" : "Billing Mode")</label>
+        <select asp-for="BillingMode" asp-items="Html.GetEnumSelectList<PlanBillingMode>()" class="form-select"></select>
+        <span asp-validation-for="BillingMode" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Amount" class="form-label fw-semibold">@(isRtl ? "المبلغ الأساسي" : "Base Amount")</label>
+        <input asp-for="Amount" type="number" step="0.01" min="0.01" class="form-control sc-tabular" />
+        <span asp-validation-for="Amount" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">@(isRtl ? "خطة نشطة ومتاحة للاشتراكات الجديدة" : "Active plan available for new subscriptions")</label>
+        </div>
+    </div>
+</div>

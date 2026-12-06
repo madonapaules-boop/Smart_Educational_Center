@@ -1,0 +1,27 @@
+@using System.Globalization
+@model ExpenseFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل مصروف" : "Edit Expense";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المصروفات" : "Expenses";
+    ViewData["BreadcrumbParentUrl"] = "/Expenses";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form method="post" asp-action="Edit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_ExpenseForm" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "تحديث" : "Update")</button>
+            <a href="/Expenses" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

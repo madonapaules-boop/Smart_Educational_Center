@@ -1,0 +1,123 @@
+@using System.Globalization
+@model ProfitLossViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var s = Model.Summary;
+    ViewData["Title"] = isRtl ? "ملخص الأرباح والخسائر" : "Profit & Loss Summary";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المصروفات" : "Expenses";
+    ViewData["BreadcrumbParentUrl"] = "/Expenses";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDateCairo" value="@Model.FromDateCairo.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDateCairo" value="@Model.ToDateCairo.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "عرض" : "Apply")</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "إجمالي الإيرادات" : "Total Revenue",
+            ["StatValue"] = CurrencyHelper.Format(s.TotalRevenue, s.CurrencyLabel),
+            ["StatIcon"] = "bi-arrow-down-left-circle",
+            ["StatVariant"] = "success"
+        })' />
+    </div>
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "إجمالي المصروفات" : "Total Expenses",
+            ["StatValue"] = CurrencyHelper.Format(s.TotalExpenses, s.CurrencyLabel),
+            ["StatIcon"] = "bi-arrow-up-right-circle",
+            ["StatVariant"] = "danger"
+        })' />
+    </div>
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "صافي الربح / الخسارة" : "Net Profit / Loss",
+            ["StatValue"] = CurrencyHelper.Format(s.NetProfitLoss, s.CurrencyLabel),
+            ["StatIcon"] = "bi-graph-up-arrow",
+            ["StatVariant"] = s.NetProfitLoss >= 0 ? "primary" : "warning"
+        })' />
+    </div>
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "المستردات بالفترة" : "Refunded (Info)",
+            ["StatValue"] = CurrencyHelper.Format(s.TotalRefunded, s.CurrencyLabel),
+            ["StatIcon"] = "bi-arrow-counterclockwise",
+            ["StatVariant"] = "info"
+        })' />
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="sc-card p-3 h-100">
+            <h2 class="h5 fw-bold mb-3">@(isRtl ? "الإيرادات حسب طريقة الدفع" : "Revenue by Payment Method")</h2>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطريقة" : "Method")</th>
+                        <th>@(isRtl ? "العدد" : "Count")</th>
+                        <th class="text-end">@(isRtl ? "الإجمالي" : "Total")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in s.RevenueByMethod)
+                    {
+                        <tr>
+                            <td>@item.Method</td>
+                            <td class="sc-tabular">@item.Count</td>
+                            <td class="text-end sc-tabular fw-semibold">@CurrencyHelper.Format(item.TotalAmount, s.CurrencyLabel)</td>
+                        </tr>
+                    }
+                    @if (!s.RevenueByMethod.Any())
+                    {
+                        <tr><td colspan="3" class="text-muted text-center py-3">@(isRtl ? "لا توجد إيرادات في هذه الفترة" : "No revenue in this period")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="sc-card p-3 h-100">
+            <h2 class="h5 fw-bold mb-3">@(isRtl ? "المصروفات حسب التصنيف" : "Expenses by Category")</h2>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "التصنيف" : "Category")</th>
+                        <th>@(isRtl ? "العدد" : "Count")</th>
+                        <th class="text-end">@(isRtl ? "الإجمالي" : "Total")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in s.ExpensesByCategory)
+                    {
+                        <tr>
+                            <td>@item.Category</td>
+                            <td class="sc-tabular">@item.Count</td>
+                            <td class="text-end sc-tabular fw-semibold text-danger">@CurrencyHelper.Format(item.TotalAmount, s.CurrencyLabel)</td>
+                        </tr>
+                    }
+                    @if (!s.ExpensesByCategory.Any())
+                    {
+                        <tr><td colspan="3" class="text-muted text-center py-3">@(isRtl ? "لا توجد مصروفات في هذه الفترة" : "No expenses in this period")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

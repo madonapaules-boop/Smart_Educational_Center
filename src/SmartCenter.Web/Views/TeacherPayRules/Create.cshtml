@@ -1,0 +1,26 @@
+@using System.Globalization
+@model TeacherPayRuleFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إضافة قاعدة مستحقات" : "Create Teacher Pay Rule";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "مستحقات المدرسين" : "Teacher Pay Rules";
+    ViewData["BreadcrumbParentUrl"] = "/TeacherPayRules";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form method="post" asp-action="Create">
+        @Html.AntiForgeryToken()
+        <partial name="_TeacherPayRuleForm" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ" : "Save")</button>
+            <a href="/TeacherPayRules" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

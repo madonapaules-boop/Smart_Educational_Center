@@ -1,0 +1,130 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model SubscriptionsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CenterCurrency"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "الاشتراكات والأقساط" : "Subscriptions & Installments";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المالية" : "Finance";
+
+    if (Model.CanCreateOrEdit)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "اشتراك جديد" : "New Subscription";
+        ViewData["PrimaryActionUrl"] = "/Subscriptions/Create";
+        ViewData["PrimaryActionIcon"] = "bi-plus-lg";
+    }
+    if (Model.CanRecordPayments)
+    {
+        ViewData["SecondaryActionText"] = isRtl ? "المتأخرات" : "Overdue List";
+        ViewData["SecondaryActionUrl"] = "/Subscriptions/Overdue";
+        ViewData["SecondaryActionIcon"] = "bi-exclamation-triangle";
+    }
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-5">
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل الحالات" : "All Statuses")</option>
+                @foreach (var st in Enum.GetValues<SubscriptionStatus>())
+                {
+                    <option value="@st" selected="@(Model.Status == st ? "selected" : null)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة / الخطة" : "Group / Plan")</th>
+                        <th>@(isRtl ? "الصافي" : "Net")</th>
+                        <th>@(isRtl ? "المدفوع" : "Paid")</th>
+                        <th>@(isRtl ? "المتبقي" : "Remaining")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@s.StudentName</div>
+                                <div class="small text-muted sc-tabular">@s.StudentCode</div>
+                            </td>
+                            <td>
+                                <div>@s.GroupName</div>
+                                <div class="small text-muted">@s.PlanName (@s.BillingMode)</div>
+                            </td>
+                            <td class="sc-tabular">@CurrencyHelper.Format(s.NetAmount, currency)</td>
+                            <td class="sc-tabular text-success">@CurrencyHelper.Format(s.PaidAmount, currency)</td>
+                            <td class="sc-tabular fw-bold @(s.RemainingAmount > 0 ? "text-danger" : "text-muted")">
+                                @CurrencyHelper.Format(s.RemainingAmount, currency)
+                            </td>
+                            <td>
+                                <partial name="_StatusBadge" model="@s.Status.ToString()" />
+                                @if (s.OverdueInstallmentCount > 0)
+                                {
+                                    <div class="small text-danger mt-1 sc-tabular">
+                                        @s.OverdueInstallmentCount @(isRtl ? "قسط متأخر" : "overdue inst.")
+                                    </div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/Subscriptions/Details/@s.Id" class="btn btn-sm btn-outline-primary">
+                                        @(isRtl ? "التفاصيل" : "Details")
+                                    </a>
+                                    @if (Model.CanRecordPayments && s.RemainingAmount > 0 && s.Status != SubscriptionStatus.Cancelled)
+                                    {
+                                        <a href="/Payments/Record?subscriptionId=@s.Id" class="btn btn-sm btn-success">
+                                            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                                            @(isRtl ? "تحصيل" : "Pay")
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

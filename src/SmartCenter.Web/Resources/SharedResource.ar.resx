@@ -42,4 +42,13 @@
   <data name="QuizzesTitle" xml:space="preserve"><value>الاختبارات والامتحانات</value></data>
   <data name="GradebookTitle" xml:space="preserve"><value>سجل الدرجات</value></data>
   <data name="ExamAnalyticsTitle" xml:space="preserve"><value>تحليلات الاختبار</value></data>
+  <data name="PlansTitle" xml:space="preserve"><value>خطط الاشتراك</value></data>
+  <data name="SubscriptionsTitle" xml:space="preserve"><value>الاشتراكات والأقساط</value></data>
+  <data name="PaymentsTitle" xml:space="preserve"><value>المدفوعات والإيصالات</value></data>
+  <data name="OverdueTitle" xml:space="preserve"><value>المتأخرات والتذكيرات</value></data>
+  <data name="ExpensesTitle" xml:space="preserve"><value>المصروفات</value></data>
+  <data name="ProfitLossTitle" xml:space="preserve"><value>ملخص الأرباح والخسائر</value></data>
+  <data name="TeacherPayRulesTitle" xml:space="preserve"><value>قواعد مستحقات المدرسين</value></data>
+  <data name="PayoutReportTitle" xml:space="preserve"><value>تقرير مستحقات المدرسين</value></data>
+  <data name="ReceiptPdf" xml:space="preserve"><value>إيصال PDF</value></data>
 </root>

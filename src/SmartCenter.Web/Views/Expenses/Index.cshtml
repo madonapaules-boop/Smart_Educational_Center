@@ -1,0 +1,98 @@
+@using System.Globalization
+@model ExpensesIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CenterCurrency"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "المصروفات" : "Center Expenses";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المالية" : "Finance";
+    ViewData["PrimaryActionText"] = isRtl ? "تسجيل مصروف" : "Record Expense";
+    ViewData["PrimaryActionUrl"] = "/Expenses/Create";
+    ViewData["PrimaryActionIcon"] = "bi-plus-lg";
+    ViewData["SecondaryActionText"] = isRtl ? "الأرباح والخسائر" : "Profit & Loss";
+    ViewData["SecondaryActionUrl"] = "/Expenses/ProfitLoss";
+    ViewData["SecondaryActionIcon"] = "bi-graph-up";
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-4">
+            <select name="category" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل التصنيفات" : "All Categories")</option>
+                @foreach (var cat in Model.CategoryOptions)
+                {
+                    <option value="@cat" selected="@(Model.Category == cat ? "selected" : null)">@cat</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="fromDateCairo" value="@Model.FromDateCairo?.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="toDateCairo" value="@Model.ToDateCairo?.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "التاريخ" : "Date")</th>
+                        <th>@(isRtl ? "التصنيف" : "Category")</th>
+                        <th>@(isRtl ? "المبلغ" : "Amount")</th>
+                        <th>@(isRtl ? "ملاحظات" : "Notes")</th>
+                        <th>@(isRtl ? "بواسطة" : "Recorded By")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(e.Date, "yyyy-MM-dd")</td>
+                            <td class="fw-semibold">@e.Category</td>
+                            <td class="sc-tabular fw-bold text-danger">@CurrencyHelper.Format(e.Amount, currency)</td>
+                            <td class="small text-muted">@(e.Notes ?? "-")</td>
+                            <td class="small">@e.CreatedByEmail</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/Expenses/Edit/@e.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                    <form method="post" asp-action="Delete" asp-route-id="@e.Id" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@(isRtl ? "تأكيد حذف المصروف؟" : "Confirm deleting this expense?")');">
+                                            @(isRtl ? "حذف" : "Delete")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}
