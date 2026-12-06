@@ -1,0 +1,91 @@
+@using System.Globalization
+@model AbsenceReportViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تقرير الغياب" : "Absence Report";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الحضور والغياب" : "Attendance";
+    ViewData["BreadcrumbParentUrl"] = "/Attendance";
+
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label form-label-sm">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDate" class="form-control form-control-sm" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDate" class="form-control form-control-sm" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "مرات الغياب" : "Total Absences")</th>
+                        <th>@(isRtl ? "غياب متتالي" : "Consecutive")</th>
+                        <th>@(isRtl ? "نسبة الحضور" : "Attendance %")</th>
+                        <th>@(isRtl ? "آخر غياب" : "Last Absent")</th>
+                        <th>@(isRtl ? "هاتف ولي الأمر" : "Parent Phone")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.StudentName <small class="text-muted">(@r.StudentCode)</small></td>
+                            <td>@r.GroupName</td>
+                            <td class="sc-tabular text-danger fw-bold">@r.AbsentCount / @r.TotalRecordedSessions</td>
+                            <td class="sc-tabular">
+                                @if (r.ConsecutiveAbsences >= 2)
+                                {
+                                    <span class="badge bg-danger">@r.ConsecutiveAbsences</span>
+                                }
+                                else
+                                {
+                                    <span>@r.ConsecutiveAbsences</span>
+                                }
+                            </td>
+                            <td class="sc-tabular">@r.AttendanceRatePercent%</td>
+                            <td class="sc-tabular">@(r.LastAbsentAtUtc.HasValue ? CairoTimeHelper.Format(r.LastAbsentAtUtc.Value, "yyyy-MM-dd") : "-")</td>
+                            <td class="sc-tabular">@(r.ParentPhone ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

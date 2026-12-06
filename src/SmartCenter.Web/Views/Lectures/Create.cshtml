@@ -1,0 +1,71 @@
+@using System.Globalization
+@model LectureFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إضافة محاضرة" : "Add Lecture";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المحاضرات" : "Lectures";
+    ViewData["BreadcrumbParentUrl"] = "/Lectures";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="GroupId" class="form-label">@(isRtl ? "المجموعة" : "Group")</label>
+                <select asp-for="GroupId" class="form-select">
+                    <option value="">@(isRtl ? "-- اختر المجموعة --" : "-- Select Group --")</option>
+                    @foreach (var g in Model.GroupOptions)
+                    {
+                        <option value="@g.Id">@g.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="GroupId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label">@(isRtl ? "عنوان المحاضرة" : "Lecture Title")</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label">@(isRtl ? "الوصف" : "Description")</label>
+                <textarea asp-for="Description" rows="2" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="File" class="form-label">@(isRtl ? "رفع ملف (PDF / Word / PowerPoint / صورة)" : "Upload File (PDF / Office / Image)")</label>
+                <input asp-for="File" type="file" class="form-control" />
+                <span asp-validation-for="File" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="VideoUrl" class="form-label">@(isRtl ? "رابط فيديو خارجي (Zoom / Meet / YouTube / Drive)" : "External Video Link (Zoom / Meet / YouTube / Drive)")</label>
+                <input asp-for="VideoUrl" class="form-control" placeholder="https://..." />
+                <span asp-validation-for="VideoUrl" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="TextContent" class="form-label">@(isRtl ? "محتوى / ملخص نصي" : "Text Content / Notes")</label>
+                <textarea asp-for="TextContent" rows="5" class="form-control"></textarea>
+                <span asp-validation-for="TextContent" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ ونشر المحاضرة" : "Save & Publish")</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

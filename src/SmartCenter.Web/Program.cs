@@ -102,6 +102,11 @@ builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<ICalendarService, CalendarService>();
 
+// 6c. Attendance, Content & Assignments Services (T2.3)
+builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+builder.Services.AddScoped<ILectureService, LectureService>();
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+
 builder.Services.AddScoped<CenterBrandingActionFilter>();
 builder.Services.AddControllersWithViews(options =>
     {

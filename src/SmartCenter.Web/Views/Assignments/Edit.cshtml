@@ -1,0 +1,68 @@
+@using System.Globalization
+@model AssignmentFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل الواجب" : "Edit Assignment";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الواجبات" : "Assignments";
+    ViewData["BreadcrumbParentUrl"] = "/Assignments";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="GroupId" class="form-label">@(isRtl ? "المجموعة" : "Group")</label>
+                <select asp-for="GroupId" class="form-select">
+                    @foreach (var g in Model.GroupOptions)
+                    {
+                        <option value="@g.Id">@g.Label</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label">@(isRtl ? "عنوان الواجب" : "Assignment Title")</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="DueDateCairo" class="form-label">@(isRtl ? "آخر موعد (القاهرة)" : "Deadline (Cairo Time)")</label>
+                <input asp-for="DueDateCairo" type="datetime-local" class="form-control" value="@Model.DueDateCairo.ToString("yyyy-MM-ddTHH:mm")" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="MaxScore" class="form-label">@(isRtl ? "الدرجة النهائية" : "Max Score")</label>
+                <input asp-for="MaxScore" class="form-control" type="number" step="0.01" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label">@(isRtl ? "التعليمات" : "Instructions")</label>
+                <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="AllowResubmission" class="form-check-input" />
+                    <label asp-for="AllowResubmission" class="form-check-label">@(isRtl ? "السماح بإعادة التسليم قبل التصحيح" : "Allow resubmission before grading")</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">@(isRtl ? "رجوع" : "Cancel")</a>
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ التعديلات" : "Save Changes")</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

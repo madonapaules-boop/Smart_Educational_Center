@@ -1,0 +1,179 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model AssignmentDetailsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var a = Model.Assignment;
+    ViewData["Title"] = a.Title;
+    ViewData["PageTitle"] = a.Title;
+    ViewData["PageSubtitle"] = $"{a.GroupName} • {a.CourseName} • {a.TeacherName}";
+    ViewData["BreadcrumbParent"] = isRtl ? "الواجبات" : "Assignments";
+    ViewData["BreadcrumbParentUrl"] = "/Assignments";
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تعديل الواجب" : "Edit Assignment";
+        ViewData["PrimaryActionUrl"] = $"/Assignments/Edit/{a.Id}";
+        ViewData["PrimaryActionIcon"] = "bi-pencil";
+    }
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4 mb-3">
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <small class="text-muted d-block">@(isRtl ? "آخر موعد للتسليم (القاهرة)" : "Deadline (Cairo)")</small>
+            <strong class="sc-tabular">@CairoTimeHelper.Format(a.DueDateUtc)</strong>
+        </div>
+        <div class="col-md-4">
+            <small class="text-muted d-block">@(isRtl ? "الدرجة النهائية" : "Max Score")</small>
+            <strong class="sc-tabular">@a.MaxScore.ToString("N2")</strong>
+        </div>
+        <div class="col-md-4">
+            <small class="text-muted d-block">@(isRtl ? "إعادة التسليم قبل التصحيح" : "Resubmission")</small>
+            <strong>@(a.AllowResubmission ? (isRtl ? "مسموحة" : "Allowed") : (isRtl ? "غير مسموحة" : "Disabled"))</strong>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(a.Description))
+    {
+        <div class="border rounded p-3 bg-light" style="white-space: pre-wrap;">@a.Description</div>
+    }
+</div>
+
+@if (Model.IsStudent)
+{
+    var my = a.MySubmission;
+    var status = my?.Status ?? SubmissionStatus.NotSubmitted;
+    var canSubmit = status == SubmissionStatus.NotSubmitted || (status == SubmissionStatus.Submitted && a.AllowResubmission);
+
+    <div class="sc-card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h2 class="h5 fw-bold mb-0">@(isRtl ? "حالة تسليمي" : "My Submission")</h2>
+            <div class="d-flex align-items-center gap-2">
+                <partial name="_StatusBadge" model="@status.ToString()" />
+                @if (my?.IsLate == true)
+                {
+                    <span class="badge bg-warning-subtle text-warning border">@(isRtl ? "تسليم متأخر" : "Submitted Late")</span>
+                }
+            </div>
+        </div>
+
+        @if (my != null)
+        {
+            <div class="border rounded p-3 bg-light mb-3">
+                <div class="small text-muted sc-tabular mb-2">
+                    @(isRtl ? "وقت التسليم:" : "Submitted At:") @(my.SubmittedAtUtc.HasValue ? CairoTimeHelper.Format(my.SubmittedAtUtc.Value) : "-")
+                </div>
+                @if (!string.IsNullOrWhiteSpace(my.TextAnswer))
+                {
+                    <p class="mb-2" style="white-space: pre-wrap;">@my.TextAnswer</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(my.FilePath))
+                {
+                    <a asp-action="DownloadSubmission" asp-route-submissionId="@my.Id" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-download me-1" aria-hidden="true"></i>@(isRtl ? "تحميل الملف المسلّم" : "Download Submitted File")
+                    </a>
+                }
+            </div>
+        }
+
+        @if (status == SubmissionStatus.Graded && my != null)
+        {
+            <div class="alert alert-success">
+                <div class="fw-bold sc-tabular">@(isRtl ? "الدرجة:" : "Score:") @my.Score?.ToString("N2") / @a.MaxScore.ToString("N2")</div>
+                @if (!string.IsNullOrWhiteSpace(my.Feedback))
+                {
+                    <div class="mt-1">@(isRtl ? "ملاحظات المدرس:" : "Teacher Feedback:") @my.Feedback</div>
+                }
+            </div>
+        }
+
+        @if (canSubmit)
+        {
+            <form asp-action="Submit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="AssignmentId" value="@a.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "الإجابة النصية" : "Text Answer")</label>
+                    <textarea name="TextAnswer" rows="4" class="form-control">@Model.SubmitForm.TextAnswer</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">@(isRtl ? "إرفاق ملف الحل (PDF / Word / صورة)" : "Attach Solution File")</label>
+                    <input type="file" name="File" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send me-1" aria-hidden="true"></i>@(isRtl ? "تسليم الواجب" : "Submit Assignment")
+                </button>
+            </form>
+        }
+    </div>
+}
+
+@if (Model.CanManage)
+{
+    <div class="sc-card overflow-hidden">
+        <div class="p-3 border-bottom fw-bold">@(isRtl ? "تسليمات الطلاب" : "Student Submissions")</div>
+        @if (!a.Submissions.Any())
+        {
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "الطالب" : "Student")</th>
+                            <th>@(isRtl ? "الحالة" : "Status")</th>
+                            <th>@(isRtl ? "وقت التسليم" : "Submitted At")</th>
+                            <th>@(isRtl ? "المرفق" : "Attachment")</th>
+                            <th>@(isRtl ? "الدرجة" : "Score")</th>
+                            <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in a.Submissions)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@s.StudentName <small class="text-muted">(@s.StudentCode)</small></td>
+                                <td>
+                                    <partial name="_StatusBadge" model="@s.Status.ToString()" />
+                                    @if (s.IsLate)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border ms-1">@(isRtl ? "متأخر" : "Late")</span>
+                                    }
+                                </td>
+                                <td class="sc-tabular">@(s.SubmittedAtUtc.HasValue ? CairoTimeHelper.Format(s.SubmittedAtUtc.Value) : "-")</td>
+                                <td>
+                                    @if (s.Id > 0 && !string.IsNullOrWhiteSpace(s.FilePath))
+                                    {
+                                        <a asp-action="DownloadSubmission" asp-route-submissionId="@s.Id" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-download" aria-hidden="true"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="sc-tabular fw-semibold">@(s.Score.HasValue ? $"{s.Score.Value:N2} / {a.MaxScore:N2}" : "-")</td>
+                                <td class="text-end">
+                                    @if (s.Id > 0 && s.Status != SubmissionStatus.NotSubmitted)
+                                    {
+                                        <a asp-action="Grade" asp-route-submissionId="@s.Id" class="btn btn-sm btn-primary">
+                                            @(s.Status == SubmissionStatus.Graded ? (isRtl ? "تعديل الدرجة" : "Update Grade") : (isRtl ? "تصحيح" : "Grade"))
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

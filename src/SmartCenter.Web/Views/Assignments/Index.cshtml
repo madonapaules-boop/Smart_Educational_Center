@@ -1,0 +1,107 @@
+@using System.Globalization
+@model AssignmentsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الواجبات والتسليمات" : "Assignments & Submissions";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "التعلم" : "Learning";
+
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إضافة واجب" : "Create Assignment";
+        ViewData["PrimaryActionUrl"] = "/Assignments/Create";
+    }
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-6">
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات المتاحة" : "All Accessible Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Apply")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الواجب" : "Assignment")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "آخر موعد (القاهرة)" : "Deadline (Cairo)")</th>
+                        <th>@(isRtl ? "الدرجة العظمى" : "Max Score")</th>
+                        <th>@(Model.IsStudent ? (isRtl ? "حالة التسليم" : "My Status") : (isRtl ? "التسليمات" : "Submissions"))</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Results.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@a.Id" class="fw-semibold text-decoration-none">@a.Title</a></td>
+                            <td>
+                                <div>@a.GroupName</div>
+                                <small class="text-muted">@a.CourseName</small>
+                            </td>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(a.DueDateUtc)</td>
+                            <td class="sc-tabular">@a.MaxScore.ToString("N2")</td>
+                            <td>
+                                @if (Model.IsStudent)
+                                {
+                                    <partial name="_StatusBadge" model="@((a.MySubmissionStatus ?? SmartCenter.DAL.Enums.SubmissionStatus.NotSubmitted).ToString())" />
+                                    @if (a.MyIsLate == true)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border ms-1">@(isRtl ? "متأخر" : "Late")</span>
+                                    }
+                                    @if (a.MyScore.HasValue)
+                                    {
+                                        <span class="ms-1 fw-bold sc-tabular">@a.MyScore.Value.ToString("N2")</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="sc-tabular">@a.SubmissionCount @(isRtl ? "مسلّم" : "submitted") (@a.GradedCount @(isRtl ? "مُصحّح" : "graded"))</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">
+                                    @(Model.IsStudent ? (isRtl ? "فتح / تسليم" : "Open / Submit") : (isRtl ? "التسليمات" : "Submissions"))
+                                </a>
+                                @if (Model.CanManage)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

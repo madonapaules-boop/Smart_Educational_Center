@@ -1,0 +1,95 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model AttendanceTakeViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? $"كشف الحضور — {Model.GroupName}" : $"Attendance Sheet — {Model.GroupName}";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = $"{Model.CourseName} • {CairoTimeHelper.Format(Model.StartAtUtc)}";
+    ViewData["BreadcrumbParent"] = isRtl ? "الحضور والغياب" : "Attendance";
+    ViewData["BreadcrumbParentUrl"] = "/Attendance";
+    ViewData["PrimaryActionText"] = isRtl ? "ماسح QR لهذه الحصة" : "QR Scan Session";
+    ViewData["PrimaryActionUrl"] = $"/Attendance/QrScanner?sessionId={Model.SessionId}";
+    ViewData["PrimaryActionIcon"] = "bi-qr-code-scan";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3">
+    @if (!Model.Rows.Any())
+    {
+        <partial name="_EmptyState" />
+    }
+    else
+    {
+        <form asp-action="Take" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="SessionId" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <partial name="_StatusBadge" model="@Model.SessionStatus.ToString()" />
+                    <span class="text-muted small sc-tabular">@Model.Rows.Count @(isRtl ? "طالب مسجل" : "enrolled students")</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-success" id="markAllPresentBtn">
+                    <i class="bi bi-check-all me-1" aria-hidden="true"></i>@(isRtl ? "تحديد الكل حاضر" : "Mark All Present")
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "الكود" : "Code")</th>
+                            <th>@(isRtl ? "الطالب" : "Student")</th>
+                            <th>@(isRtl ? "الحالة" : "Status")</th>
+                            <th>@(isRtl ? "ملاحظات" : "Notes")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Rows.Count; i++)
+                        {
+                            <tr>
+                                <td class="sc-tabular">
+                                    <input type="hidden" asp-for="Rows[i].StudentId" />
+                                    <input type="hidden" asp-for="Rows[i].StudentCode" />
+                                    <input type="hidden" asp-for="Rows[i].FullName" />
+                                    <span class="badge bg-light text-dark border">@Model.Rows[i].StudentCode</span>
+                                </td>
+                                <td class="fw-semibold">@Model.Rows[i].FullName</td>
+                                <td>
+                                    <select asp-for="Rows[i].Status" class="form-select form-select-sm attendance-status-select">
+                                        <option value="@AttendanceStatus.Present">@(isRtl ? "حاضر (Present)" : "Present")</option>
+                                        <option value="@AttendanceStatus.Absent">@(isRtl ? "غائب (Absent)" : "Absent")</option>
+                                        <option value="@AttendanceStatus.Late">@(isRtl ? "متأخر (Late)" : "Late")</option>
+                                        <option value="@AttendanceStatus.Excused">@(isRtl ? "بعذر (Excused)" : "Excused")</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input asp-for="Rows[i].Notes" class="form-control form-control-sm" placeholder="@(isRtl ? "ملاحظة اختيارية..." : "Optional note...")" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "رجوع" : "Back")</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1" aria-hidden="true"></i>@(isRtl ? "حفظ الحضور وإرسال تنبيهات الغياب" : "Save Attendance & Notify Absent")
+                </button>
+            </div>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('markAllPresentBtn')?.addEventListener('click', function () {
+            document.querySelectorAll('.attendance-status-select').forEach(function (sel) {
+                sel.value = '@AttendanceStatus.Present';
+            });
+        });
+    </script>
+}
