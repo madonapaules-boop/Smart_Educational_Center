@@ -1,0 +1,53 @@
+@using System.Globalization
+@model IReadOnlyList<ParentReceiptItemDto>
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CurrencyLabel"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "الإيصالات" : "Payment Receipts";
+    ViewData["PageTitle"] = ViewData["Title"];
+}
+
+<partial name="_PageHeader" />
+
+@if (!Model.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "رقم الإيصال" : "Receipt #")</th>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المبلغ" : "Amount")</th>
+                        <th>@(isRtl ? "الطريقة" : "Method")</th>
+                        <th>@(isRtl ? "التاريخ" : "Paid At")</th>
+                        <th class="text-end">@(isRtl ? "PDF" : "PDF")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="sc-tabular fw-semibold">@(r.ReceiptNumber ?? $"REC-{r.PaymentId:D6}")</td>
+                            <td>@r.StudentName</td>
+                            <td>@r.GroupName</td>
+                            <td class="sc-tabular fw-bold">@CurrencyHelper.Format(r.Amount, currency)</td>
+                            <td>@r.Method</td>
+                            <td class="sc-tabular small">@CairoTimeHelper.Format(r.PaidAtUtc)</td>
+                            <td class="text-end">
+                                <a asp-action="Receipt" asp-route-id="@r.PaymentId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>PDF
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

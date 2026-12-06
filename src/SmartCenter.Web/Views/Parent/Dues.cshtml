@@ -1,0 +1,66 @@
+@using System.Globalization
+@model IReadOnlyList<ParentDueItemDto>
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CurrencyLabel"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "المستحقات والدفع أونلاين" : "Dues & Online Payment";
+    ViewData["PageTitle"] = ViewData["Title"];
+}
+
+<partial name="_PageHeader" />
+
+@if (!Model.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المبلغ المستحق" : "Due Amount")</th>
+                        <th>@(isRtl ? "الاستحقاق" : "Due Date")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الدفع" : "Action")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@d.StudentName</td>
+                            <td>@d.GroupName</td>
+                            <td class="sc-tabular fw-bold">@CurrencyHelper.Format(d.RemainingAmount, currency)</td>
+                            <td class="sc-tabular small">@(d.DueDateUtc.HasValue ? CairoTimeHelper.Format(d.DueDateUtc.Value, "yyyy-MM-dd") : "-")</td>
+                            <td><partial name="_StatusBadge" model="@d.StatusLabel" /></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap">
+                                    <form asp-action="PayDue" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="subscriptionId" value="@d.SubscriptionId" />
+                                        <input type="hidden" name="installmentId" value="@d.InstallmentId" />
+                                        <input type="hidden" name="amount" value="@d.RemainingAmount" />
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-credit-card me-1" aria-hidden="true"></i>
+                                            @(isRtl ? "دفع أونلاين" : "Pay Online")
+                                        </button>
+                                    </form>
+                                    @if (!string.IsNullOrWhiteSpace(d.WhatsAppReminderUrl))
+                                    {
+                                        <a href="@d.WhatsAppReminderUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

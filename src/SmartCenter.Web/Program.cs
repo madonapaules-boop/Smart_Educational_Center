@@ -76,12 +76,22 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 
 // 6. Shared & Foundation BLL Services (Part 5.4)
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient("Paymob");
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IOwnershipService, OwnershipService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAiService, AiServiceStub>();
-builder.Services.AddScoped<IEmailSender, DevEmailSender>();
+builder.Services.AddScoped<IEmailSender, MailKitEmailSender>();
+
+// 6f. Notifications, Parent Portal & Online Payment Services (T3.1)
+builder.Services.AddScoped<MockPaymentGateway>();
+builder.Services.AddScoped<PaymobPaymentGateway>();
+builder.Services.AddScoped<IPaymentGateway, ConfigurablePaymentGateway>();
+builder.Services.AddScoped<IAnnouncementService, AnnouncementService>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
+builder.Services.AddScoped<IParentPortalService, ParentPortalService>();
+builder.Services.AddScoped<IOnlinePaymentService, OnlinePaymentService>();
 
 builder.Services.AddScoped<ICenterSettingsService, CenterSettingsService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
