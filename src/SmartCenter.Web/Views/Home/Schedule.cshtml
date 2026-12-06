@@ -1,0 +1,54 @@
+@using System.Globalization
+@model IReadOnlyList<PublicScheduleRowDto>
+@{
+    Layout = "_PublicLayout";
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الجدول العام" : "Public Schedule";
+}
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">@ViewData["Title"]</h1>
+            <p class="text-muted mb-0">@(isRtl ? "المواعيد الأسبوعية للمجموعات المتاحة" : "Weekly timetable for active center groups")</p>
+        </div>
+        <a href="/Home/Register" class="btn btn-primary">@(isRtl ? "تقديم طلب تسجيل" : "Submit Registration Request")</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <partial name="_EmptyState" />
+    }
+    else
+    {
+        <div class="sc-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "اليوم" : "Day")</th>
+                            <th>@(isRtl ? "الوقت" : "Time")</th>
+                            <th>@(isRtl ? "الكورس" : "Course")</th>
+                            <th>@(isRtl ? "المجموعة" : "Group")</th>
+                            <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                            <th>@(isRtl ? "القاعة" : "Room")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@s.DayOfWeek</td>
+                                <td class="sc-tabular">@s.StartTime.ToString(@"hh\:mm") – @s.EndTime.ToString(@"hh\:mm")</td>
+                                <td>@s.CourseName @(!string.IsNullOrWhiteSpace(s.Level) ? $"({s.Level})" : "")</td>
+                                <td>@s.GroupName</td>
+                                <td>@s.TeacherName</td>
+                                <td>@s.RoomName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>

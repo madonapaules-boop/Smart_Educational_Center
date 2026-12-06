@@ -40,7 +40,7 @@ public class FeedbackController : Controller
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken ct)
     {
-        var groups = await _groupService.GetLookupOptionsAsync(ct);
+        var groups = await _groupService.GetActiveGroupOptionsAsync(ct);
         return View(new FeedbackCreateViewModel { GroupOptions = groups });
     }
 
@@ -51,7 +51,7 @@ public class FeedbackController : Controller
     {
         if (!ModelState.IsValid)
         {
-            model.GroupOptions = await _groupService.GetLookupOptionsAsync(ct);
+            model.GroupOptions = await _groupService.GetActiveGroupOptionsAsync(ct);
             return View(model);
         }
 
@@ -68,7 +68,7 @@ public class FeedbackController : Controller
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Unable to submit feedback.");
-            model.GroupOptions = await _groupService.GetLookupOptionsAsync(ct);
+            model.GroupOptions = await _groupService.GetActiveGroupOptionsAsync(ct);
             return View(model);
         }
 

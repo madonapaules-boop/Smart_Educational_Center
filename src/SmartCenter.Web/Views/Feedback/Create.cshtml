@@ -20,7 +20,7 @@
             <select asp-for="GroupId" class="form-select">
                 @foreach (var g in Model.GroupOptions)
                 {
-                    <option value="@g.Id">@g.Name</option>
+                    <option value="@g.Id">@g.Label</option>
                 }
             </select>
         </div>

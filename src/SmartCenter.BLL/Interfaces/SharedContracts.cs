@@ -80,6 +80,9 @@ public interface IPdfService
 {
     Task<byte[]> GeneratePaymentReceiptAsync(int paymentId, CancellationToken ct = default);
     Task<byte[]> GenerateStudentProgressReportAsync(int studentId, CancellationToken ct = default);
+    Task<byte[]> GenerateFinancialReportPdfAsync(FinancialReportDto report, CancellationToken ct = default);
+    Task<byte[]> GenerateAttendanceReportPdfAsync(AttendanceReportDto report, CancellationToken ct = default);
+    Task<byte[]> GeneratePerformanceReportPdfAsync(PerformanceReportDto report, CancellationToken ct = default);
 }
 
 /// <summary>

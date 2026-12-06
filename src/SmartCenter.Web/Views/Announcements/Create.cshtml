@@ -46,7 +46,7 @@
                     <option value="">-- @(isRtl ? "اختر مجموعة" : "Select Group") --</option>
                     @foreach (var g in Model.GroupOptions)
                     {
-                        <option value="@g.Id">@g.Name</option>
+                        <option value="@g.Id">@g.Label</option>
                     }
                 </select>
             </div>

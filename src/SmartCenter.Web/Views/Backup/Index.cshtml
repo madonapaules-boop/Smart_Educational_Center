@@ -1,0 +1,60 @@
+@using System.Globalization
+@model BackupIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "النسخ الاحتياطي لقاعدة البيانات" : "Database Backup Export";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "تصدير نسخة احتياطية كاملة للجداول بصيغة JSON-ZIP متوافقة مع الاستضافة المشتركة (دون أسرار أو كلمات مرور)." : "Export a shared-host-compatible JSON-ZIP backup archive (secrets and password hashes excluded).";
+    ViewData["BreadcrumbParent"] = isRtl ? "النظام" : "System";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">@(isRtl ? "تصدير فوري للنسخة الاحتياطية" : "On-Demand Backup Package")</h2>
+            <p class="text-muted small mb-0">
+                @(isRtl ? "يتم تسجيل كل عملية تصدير تلقائياً في سجل المراجعة (AuditLog)." : "Every backup export is logged in AuditLog (FR50, UC-20).")
+            </p>
+        </div>
+        <form asp-action="Export" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-database-down me-1" aria-hidden="true"></i>@(isRtl ? "تصدير وتحميل النسخة الاحتياطية (.zip)" : "Export & Download Backup (.zip)")
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="sc-card overflow-hidden">
+    <div class="p-3 border-bottom fw-bold">@(isRtl ? "سجل عمليات التصدير السابقة" : "Recent Backup Exports")</div>
+    @if (!Model.RecentExports.Any())
+    {
+        <partial name="_EmptyState" />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "التاريخ (القاهرة)" : "Date (Cairo)")</th>
+                        <th>@(isRtl ? "المسؤول" : "Admin")</th>
+                        <th>@(isRtl ? "التفاصيل" : "Details")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.RecentExports)
+                    {
+                        <tr>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(log.Timestamp)</td>
+                            <td>@(log.UserEmail ?? log.UserId)</td>
+                            <td class="small text-muted">@log.NewValue</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

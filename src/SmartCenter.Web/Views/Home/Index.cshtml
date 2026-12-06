@@ -1,21 +1,83 @@
 @using System.Globalization
+@model PublicHomeDto
 @{
     Layout = "_PublicLayout";
     var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = isRtl ? "الرئيسية" : "Home";
+    ViewData["CenterName"] = Model.Center.Name;
 }
 
 <section class="container py-5">
-    <div class="sc-card p-5 text-center">
-        <h1 class="display-6 fw-bold mb-3">@(ViewData["CenterName"] ?? (isRtl ? "السنتر التعليمي الذكي" : "Smart Educational Center"))</h1>
-        <p class="lead text-muted mx-auto mb-4" style="max-width: 680px;">
+    <div class="sc-card p-5 text-center mb-4">
+        <h1 class="display-6 fw-bold mb-3">@Model.Center.Name</h1>
+        <p class="lead text-muted mx-auto mb-4" style="max-width: 720px;">
             @(isRtl
                 ? "منصة متكاملة لإدارة السنتر التعليمي: المجموعات، الحضور بالباركود، الواجبات والاختبارات الإلكترونية، الاشتراكات، وبوابة ولي الأمر."
                 : "Complete educational center operating system: groups, QR attendance, assignments, online quizzes, billing, and parent follow-up.")
         </p>
-        <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
             <a href="/Home/Register" class="btn btn-primary btn-lg">@(isRtl ? "تقديم طلب تسجيل" : "Submit Registration Request")</a>
-            <a href="/Account/Login" class="btn btn-outline-primary btn-lg">@(isRtl ? "تسجيل الدخول" : "Sign In")</a>
+            <a href="/Home/Courses" class="btn btn-outline-primary btn-lg">@(isRtl ? "تصفح الكورسات" : "Browse Courses")</a>
+            <a href="/Account/Login" class="btn btn-outline-secondary btn-lg">@(isRtl ? "تسجيل الدخول" : "Sign In")</a>
+        </div>
+
+        <div class="row g-3 justify-content-center mt-2">
+            <div class="col-4 col-md-3">
+                <div class="p-3 rounded bg-light">
+                    <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveCoursesCount</div>
+                    <div class="small text-muted">@(isRtl ? "كورس متاح" : "Courses")</div>
+                </div>
+            </div>
+            <div class="col-4 col-md-3">
+                <div class="p-3 rounded bg-light">
+                    <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveTeachersCount</div>
+                    <div class="small text-muted">@(isRtl ? "مدرس متخصص" : "Teachers")</div>
+                </div>
+            </div>
+            <div class="col-4 col-md-3">
+                <div class="p-3 rounded bg-light">
+                    <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveGroupsCount</div>
+                    <div class="small text-muted">@(isRtl ? "مجموعة نشطة" : "Active Groups")</div>
+                </div>
+            </div>
         </div>
     </div>
+
+    @if (Model.FeaturedCourses.Any())
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">@(isRtl ? "أبرز الكورسات المتاحة" : "Featured Courses")</h2>
+            <a href="/Home/Courses" class="btn btn-sm btn-outline-primary">@(isRtl ? "عرض الكل" : "View All")</a>
+        </div>
+        <div class="row g-3">
+            @foreach (var c in Model.FeaturedCourses)
+            {
+                <div class="col-md-4">
+                    <div class="sc-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h3 class="h5 fw-bold mb-0">@c.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(c.Code))
+                                {
+                                    <span class="badge bg-light text-dark border">@c.Code</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(c.GradeLevel))
+                            {
+                                <div class="small text-primary mb-2">@c.GradeLevel</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(c.Description))
+                            {
+                                <p class="small text-muted mb-0">@c.Description</p>
+                            }
+                        </div>
+                        <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">@(isRtl ? "مجموعات متاحة:" : "Active Groups:") <strong class="sc-tabular">@c.ActiveGroupsCount</strong></span>
+                            <a href="/Home/Register" class="text-decoration-none fw-semibold">@(isRtl ? "سجّل الآن" : "Register")</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </section>
