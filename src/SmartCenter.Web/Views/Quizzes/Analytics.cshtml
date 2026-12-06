@@ -1,0 +1,118 @@
+@using System.Globalization
+@model QuizAnalyticsDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? $"تحليلات الاختبار — {Model.QuizTitle}" : $"Exam Analytics — {Model.QuizTitle}";
+    ViewData["PageTitle"] = Model.QuizTitle;
+    ViewData["PageSubtitle"] = $"{Model.GroupName} • {Model.CourseName}";
+    ViewData["BreadcrumbParent"] = isRtl ? "تفاصيل الاختبار" : "Quiz Details";
+    ViewData["BreadcrumbParentUrl"] = $"/Quizzes/Details/{Model.QuizId}";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        @{
+            ViewData["StatLabel"] = isRtl ? "المحاولات المسلّمة" : "Submitted Attempts";
+            ViewData["StatValue"] = Model.TotalSubmittedAttempts;
+            ViewData["StatMeta"] = $"{Model.UniqueStudents} {(isRtl ? "طالب" : "students")}";
+            ViewData["StatIcon"] = "bi-people";
+            ViewData["StatVariant"] = "primary";
+        }
+        <partial name="_StatCard" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        @{
+            ViewData["StatLabel"] = isRtl ? "متوسط الدرجة" : "Average Score";
+            ViewData["StatValue"] = $"{Model.AverageScore:N2} / {Model.TotalPoints:N2}";
+            ViewData["StatMeta"] = $"{Model.AveragePercentage:N1}%";
+            ViewData["StatIcon"] = "bi-graph-up";
+            ViewData["StatVariant"] = "success";
+        }
+        <partial name="_StatCard" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        @{
+            ViewData["StatLabel"] = isRtl ? "الأدنى — الأعلى" : "Min — Max";
+            ViewData["StatValue"] = $"{Model.MinScore:N1} — {Model.MaxScore:N1}";
+            ViewData["StatMeta"] = $"{Model.GradedAttempts} {(isRtl ? "مُصحّح" : "graded")}";
+            ViewData["StatIcon"] = "bi-arrows-expand";
+            ViewData["StatVariant"] = "info";
+        }
+        <partial name="_StatCard" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        @{
+            ViewData["StatLabel"] = isRtl ? "بانتظار التصحيح" : "Pending Manual";
+            ViewData["StatValue"] = Model.PendingManualAttempts;
+            ViewData["StatMeta"] = isRtl ? "محاولات بها مقالي" : "attempts with written";
+            ViewData["StatIcon"] = "bi-hourglass-split";
+            ViewData["StatVariant"] = Model.PendingManualAttempts > 0 ? "warning" : "success";
+        }
+        <partial name="_StatCard" />
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="sc-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">@(isRtl ? "توزيع الدرجات" : "Grade Distribution")</h2>
+            @foreach (var b in Model.Distribution)
+            {
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1 sc-tabular">
+                        <span class="fw-semibold">@b.Label</span>
+                        <span>@b.Count (@b.Percentage.ToString("N1")%)</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" role="progressbar" style="width: @b.Percentage.ToString("0.#", CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="sc-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">@(isRtl ? "أصعب الأسئلة (الأعلى خطأً)" : "Hardest Questions (Highest Error Rate)")</h2>
+            @if (!Model.HardestQuestions.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "السؤال" : "Question")</th>
+                                <th>@(isRtl ? "الإجابات" : "Answers")</th>
+                                <th>@(isRtl ? "نسبة الخطأ" : "Error Rate")</th>
+                                <th>@(isRtl ? "متوسط الدرجة" : "Avg Pts")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.HardestQuestions)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-truncate" style="max-width: 260px;">@h.QuestionText</div>
+                                        <small class="text-muted">@h.TopicName • @h.Type</small>
+                                    </td>
+                                    <td class="sc-tabular">@h.IncorrectCount / @h.TotalAnswers</td>
+                                    <td>
+                                        <span class="badge @(h.ErrorRatePercent >= 50 ? "bg-danger-subtle text-danger" : "bg-warning-subtle text-warning") border sc-tabular">
+                                            @h.ErrorRatePercent.ToString("N1")%
+                                        </span>
+                                    </td>
+                                    <td class="sc-tabular">@h.AveragePoints.ToString("N2") / @h.MaxPoints.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

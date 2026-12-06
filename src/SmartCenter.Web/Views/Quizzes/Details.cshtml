@@ -1,0 +1,351 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model QuizDetailsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var q = Model.Quiz;
+    ViewData["Title"] = q.Title;
+    ViewData["PageTitle"] = q.Title;
+    ViewData["PageSubtitle"] = $"{q.GroupName} • {q.CourseName} • {q.TeacherName}";
+    ViewData["BreadcrumbParent"] = isRtl ? "الاختبارات" : "Quizzes";
+    ViewData["BreadcrumbParentUrl"] = "/Quizzes";
+
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تحليلات الاختبار" : "Exam Analytics";
+        ViewData["PrimaryActionUrl"] = $"/Quizzes/Analytics/{q.Id}";
+        ViewData["PrimaryActionIcon"] = "bi-bar-chart";
+    }
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <partial name="_StatusBadge" model="@q.Status.ToString()" />
+            <span class="badge bg-light text-dark border">@q.Type</span>
+            @if (q.IsStructureLocked && Model.CanManage)
+            {
+                <span class="badge bg-warning-subtle text-warning border"><i class="bi bi-lock me-1" aria-hidden="true"></i>@(isRtl ? "البنية مقفولة (BR-18)" : "Structure Locked")</span>
+            }
+        </div>
+
+        @if (Model.CanManage)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Edit" asp-route-id="@q.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل الإعدادات" : "Edit Settings")</a>
+                @if (q.Status == QuizStatus.Draft)
+                {
+                    <form asp-action="Publish" asp-route-id="@q.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn btn-sm btn-success"
+                                data-sc-confirm-variant="success"
+                                data-sc-confirm="@(isRtl ? "بعد نشر الاختبار سيتم إشعار الطلاب وتُقفل أسئلته. هل تريد المتابعة؟" : "Publishing notifies enrolled students and locks quiz questions. Continue?")">
+                            <i class="bi bi-broadcast me-1" aria-hidden="true"></i>@(isRtl ? "نشر الاختبار" : "Publish Quiz")
+                        </button>
+                    </form>
+                }
+                else if (q.Status == QuizStatus.Published)
+                {
+                    <form asp-action="Close" asp-route-id="@q.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger"
+                                data-sc-confirm="@(isRtl ? "هل تريد إغلاق الاختبار ومنع محاولات جديدة؟" : "Close this quiz to new attempts?")">
+                            <i class="bi bi-lock me-1" aria-hidden="true"></i>@(isRtl ? "إغلاق الاختبار" : "Close Quiz")
+                        </button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-3">
+            <small class="text-muted d-block">@(isRtl ? "المدة" : "Duration")</small>
+            <strong class="sc-tabular">@q.DurationMinutes @(isRtl ? "دقيقة" : "min")</strong>
+        </div>
+        <div class="col-6 col-md-3">
+            <small class="text-muted d-block">@(isRtl ? "إجمالي الدرجات" : "Total Points")</small>
+            <strong class="sc-tabular">@q.TotalPoints.ToString("N2")</strong>
+        </div>
+        <div class="col-6 col-md-3">
+            <small class="text-muted d-block">@(isRtl ? "المحاولات المسموحة" : "Max Attempts")</small>
+            <strong class="sc-tabular">@q.MaxAttempts</strong>
+        </div>
+        <div class="col-6 col-md-3">
+            <small class="text-muted d-block">@(isRtl ? "فترة الإتاحة (القاهرة)" : "Window (Cairo)")</small>
+            <strong class="sc-tabular small">@CairoTimeHelper.Format(q.StartAtUtc) → @CairoTimeHelper.Format(q.EndAtUtc)</strong>
+        </div>
+    </div>
+</div>
+
+@if (Model.IsStudent)
+{
+    var inProgress = q.MyAttempts.FirstOrDefault(a => a.Status == AttemptStatus.InProgress);
+    var nowUtc = DateTime.UtcNow;
+    var inWindow = q.Status == QuizStatus.Published && nowUtc >= q.StartAtUtc && nowUtc <= q.EndAtUtc;
+    var hasAttemptsLeft = q.MyAttempts.Count < q.MaxAttempts;
+
+    <div class="sc-card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-1">@(isRtl ? "محاولاتي" : "My Attempts")</h2>
+                <small class="text-muted sc-tabular">@q.MyAttempts.Count / @q.MaxAttempts @(isRtl ? "محاولات مستخدمة" : "attempts used")</small>
+            </div>
+
+            @if (inProgress != null)
+            {
+                <form asp-action="Start" asp-route-id="@q.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-play-fill me-1" aria-hidden="true"></i>@(isRtl ? "استكمال المحاولة الجارية" : "Resume In-Progress Attempt")
+                    </button>
+                </form>
+            }
+            else if (inWindow && hasAttemptsLeft)
+            {
+                <form asp-action="Start" asp-route-id="@q.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary" data-sc-loading-form>
+                        <i class="bi bi-play-circle me-1" aria-hidden="true"></i>@(isRtl ? "بدء الاختبار الآن" : "Start Quiz Now")
+                    </button>
+                </form>
+            }
+        </div>
+
+        @if (!q.MyAttempts.Any())
+        {
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@(isRtl ? "الحالة" : "Status")</th>
+                            <th>@(isRtl ? "وقت البدء" : "Started")</th>
+                            <th>@(isRtl ? "وقت التسليم" : "Submitted")</th>
+                            <th>@(isRtl ? "الدرجة" : "Score")</th>
+                            <th class="text-end">@(isRtl ? "النتيجة" : "Result")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in q.MyAttempts)
+                        {
+                            <tr>
+                                <td class="sc-tabular">@a.AttemptNumber</td>
+                                <td><partial name="_StatusBadge" model="@a.Status.ToString()" /></td>
+                                <td class="sc-tabular small">@CairoTimeHelper.Format(a.StartedAtUtc)</td>
+                                <td class="sc-tabular small">@(a.SubmittedAtUtc.HasValue ? CairoTimeHelper.Format(a.SubmittedAtUtc.Value) : "-")</td>
+                                <td class="sc-tabular fw-bold">@(a.TotalScore.HasValue ? $"{a.TotalScore.Value:N2} / {a.TotalPoints:N2}" : "-")</td>
+                                <td class="text-end">
+                                    @if (a.Status == AttemptStatus.InProgress)
+                                    {
+                                        <a asp-action="Take" asp-route-attemptId="@a.AttemptId" class="btn btn-sm btn-warning">@(isRtl ? "متابعة" : "Resume")</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Result" asp-route-attemptId="@a.AttemptId" class="btn btn-sm btn-outline-primary">@(isRtl ? "عرض النتيجة" : "View Result")</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.CanManage)
+{
+    <div class="sc-card p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">@(isRtl ? "أسئلة الاختبار" : "Quiz Questions") (@q.Questions.Count)</h2>
+            <a asp-controller="Questions" asp-action="Index" asp-route-courseId="@q.CourseId" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-bank me-1" aria-hidden="true"></i>@(isRtl ? "إدارة بنك الأسئلة" : "Manage Question Bank")
+            </a>
+        </div>
+
+        @if (!q.Questions.Any())
+        {
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@(isRtl ? "السؤال" : "Question")</th>
+                            <th>@(isRtl ? "الموضوع / النوع" : "Topic / Type")</th>
+                            <th>@(isRtl ? "الترتيب والدرجة" : "Order & Points")</th>
+                            <th class="text-end">@(isRtl ? "حذف" : "Remove")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var qq in q.Questions)
+                        {
+                            <tr>
+                                <td class="sc-tabular fw-bold">@qq.Order</td>
+                                <td>
+                                    <div>@qq.Text</div>
+                                    <small class="text-muted">@qq.Difficulty</small>
+                                </td>
+                                <td>
+                                    <div>@qq.TopicName</div>
+                                    <span class="badge bg-light text-dark border">@qq.Type</span>
+                                </td>
+                                <td>
+                                    @if (!q.IsStructureLocked)
+                                    {
+                                        <form asp-action="UpdateQuizQuestion" method="post" class="d-flex gap-1 align-items-center">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="quizId" value="@q.Id" />
+                                            <input type="hidden" name="quizQuestionId" value="@qq.QuizQuestionId" />
+                                            <input type="number" name="order" value="@qq.Order" min="1" class="form-control form-control-sm sc-tabular" style="width: 68px;" />
+                                            <input type="number" name="pointsOverride" value="@qq.PointsOverride" step="0.25" min="0.25" placeholder="@qq.DefaultPoints.ToString("0.##")" class="form-control form-control-sm sc-tabular" style="width: 90px;" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">@(isRtl ? "حفظ" : "Save")</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="sc-tabular fw-semibold">@qq.EffectivePoints.ToString("N2")</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (!q.IsStructureLocked)
+                                    {
+                                        <form asp-action="RemoveQuestion" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="quizId" value="@q.Id" />
+                                            <input type="hidden" name="quizQuestionId" value="@qq.QuizQuestionId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (!q.IsStructureLocked)
+        {
+            <hr class="my-4" />
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h3 class="h6 fw-bold mb-0">@(isRtl ? "إضافة أسئلة من بنك الكورس" : "Add Questions from Course Bank")</h3>
+                <form method="get" class="d-flex gap-2">
+                    <select name="topicId" class="form-select form-select-sm" data-sc-auto-submit>
+                        <option value="">@(isRtl ? "كل الموضوعات" : "All Topics")</option>
+                        @foreach (var t in Model.TopicOptions)
+                        {
+                            <option value="@t.Id" selected="@(Model.SelectedTopicId == t.Id ? "selected" : null)">@t.Label</option>
+                        }
+                    </select>
+                </form>
+            </div>
+
+            @if (!Model.BankQuestions.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا توجد أسئلة متاحة للإضافة في هذا الكورس حالياً." : "No remaining bank questions available to add for this course.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "السؤال" : "Question")</th>
+                                <th>@(isRtl ? "الموضوع" : "Topic")</th>
+                                <th>@(isRtl ? "النوع / الصعوبة" : "Type / Difficulty")</th>
+                                <th>@(isRtl ? "الدرجة" : "Default Pts")</th>
+                                <th class="text-end">@(isRtl ? "إضافة" : "Add")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var bq in Model.BankQuestions)
+                            {
+                                <tr>
+                                    <td class="text-truncate" style="max-width: 340px;">@bq.Text</td>
+                                    <td>@bq.TopicName</td>
+                                    <td><span class="badge bg-light text-dark border">@bq.Type</span> <span class="badge bg-secondary-subtle text-secondary border">@bq.Difficulty</span></td>
+                                    <td class="sc-tabular">@bq.Points.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <form asp-action="AddQuestion" method="post" class="d-inline-flex gap-1 align-items-center">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="quizId" value="@q.Id" />
+                                            <input type="hidden" name="questionId" value="@bq.Id" />
+                                            <input type="number" name="pointsOverride" step="0.25" min="0.25" placeholder="@bq.Points.ToString("0.##")" class="form-control form-control-sm sc-tabular" style="width: 82px;" />
+                                            <button type="submit" class="btn btn-sm btn-primary">@(isRtl ? "إضافة" : "Add")</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="sc-card p-4">
+        <h2 class="h5 fw-bold mb-3">@(isRtl ? "محاولات الطلاب" : "Student Attempts") (@q.Attempts.Count)</h2>
+        @if (!q.Attempts.Any())
+        {
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "الطالب" : "Student")</th>
+                            <th>@(isRtl ? "المحاولة" : "Attempt #")</th>
+                            <th>@(isRtl ? "الحالة" : "Status")</th>
+                            <th>@(isRtl ? "التسليم" : "Submitted")</th>
+                            <th>@(isRtl ? "الدرجة" : "Score")</th>
+                            <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in q.Attempts)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@a.StudentName <small class="text-muted">(@a.StudentCode)</small></td>
+                                <td class="sc-tabular">@a.AttemptNumber</td>
+                                <td>
+                                    <partial name="_StatusBadge" model="@a.Status.ToString()" />
+                                    @if (a.PendingWrittenCount > 0)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border ms-1">@a.PendingWrittenCount @(isRtl ? "مقالي بانتظار التصحيح" : "written pending")</span>
+                                    }
+                                </td>
+                                <td class="sc-tabular small">@(a.SubmittedAtUtc.HasValue ? CairoTimeHelper.Format(a.SubmittedAtUtc.Value) : "-")</td>
+                                <td class="sc-tabular fw-bold">@(a.TotalScore.HasValue ? $"{a.TotalScore.Value:N2} / {a.TotalPoints:N2}" : "-")</td>
+                                <td class="text-end">
+                                    @if (a.Status != AttemptStatus.InProgress)
+                                    {
+                                        <a asp-action="Result" asp-route-attemptId="@a.AttemptId" class="btn btn-sm btn-outline-primary">@(isRtl ? "مراجعة" : "Review")</a>
+                                        if (a.PendingWrittenCount > 0 || q.Questions.Any(qq => qq.Type == QuestionType.Written))
+                                        {
+                                            <a asp-action="Grade" asp-route-attemptId="@a.AttemptId" class="btn btn-sm btn-primary">@(isRtl ? "تصحيح المقالي" : "Grade Written")</a>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

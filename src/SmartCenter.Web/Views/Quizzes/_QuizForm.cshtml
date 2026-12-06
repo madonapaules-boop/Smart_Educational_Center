@@ -1,0 +1,95 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model QuizFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isEdit = Model.Id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+@if (Model.IsStructureLocked)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-lock me-1" aria-hidden="true"></i>
+        @(isRtl
+            ? "تم قفل بنية الاختبار (المجموعة، المدة، عدد المحاولات، الترتيب العشوائي) بعد النشر أو وجود محاولات للطلاب (BR-18). يمكنك تعديل العنوان وموعد الإغلاق فقط."
+            : "Quiz structure (Group, Duration, MaxAttempts, Shuffling) is locked after publishing or once attempts exist (BR-18). You may still adjust Title or availability end time.")
+    </div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="GroupId" class="form-label fw-semibold">@(isRtl ? "المجموعة" : "Group")</label>
+        @if (Model.IsStructureLocked)
+        {
+            <input type="hidden" asp-for="GroupId" />
+        }
+        <select asp-for="GroupId" class="form-select" disabled="@(Model.IsStructureLocked ? "disabled" : null)" required>
+            <option value="">@(isRtl ? "-- اختر المجموعة --" : "-- Select Group --")</option>
+            @foreach (var g in Model.GroupOptions)
+            {
+                <option value="@g.Id">@g.Label</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Title" class="form-label fw-semibold">@(isRtl ? "عنوان الاختبار" : "Title")</label>
+        <input asp-for="Title" class="form-control" required />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="Type" class="form-label fw-semibold">@(isRtl ? "النوع" : "Type")</label>
+        @if (Model.IsStructureLocked)
+        {
+            <input type="hidden" asp-for="Type" />
+        }
+        <select asp-for="Type" class="form-select" disabled="@(Model.IsStructureLocked ? "disabled" : null)">
+            @foreach (var t in Enum.GetValues<QuizType>())
+            {
+                <option value="@t">@t</option>
+            }
+        </select>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <label asp-for="DurationMinutes" class="form-label fw-semibold">@(isRtl ? "المدة (بالدقائق)" : "Duration (Minutes)")</label>
+        <input asp-for="DurationMinutes" type="number" min="1" max="300" class="form-control sc-tabular" readonly="@(Model.IsStructureLocked ? "readonly" : null)" required />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="MaxAttempts" class="form-label fw-semibold">@(isRtl ? "أقصى عدد محاولات" : "Max Attempts")</label>
+        <input asp-for="MaxAttempts" type="number" min="1" max="20" class="form-control sc-tabular" readonly="@(Model.IsStructureLocked ? "readonly" : null)" required />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="StartAtCairo" class="form-label fw-semibold">@(isRtl ? "بداية الإتاحة (القاهرة)" : "Start At (Cairo)")</label>
+        <input asp-for="StartAtCairo" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control sc-tabular" required />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="EndAtCairo" class="form-label fw-semibold">@(isRtl ? "نهاية الإتاحة (القاهرة)" : "End At (Cairo)")</label>
+        <input asp-for="EndAtCairo" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control sc-tabular" required />
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-4 mb-4">
+    <div class="form-check">
+        <input asp-for="ShuffleQuestions" class="form-check-input" disabled="@(Model.IsStructureLocked ? "disabled" : null)" />
+        @if (Model.IsStructureLocked) { <input type="hidden" name="ShuffleQuestions" value="@Model.ShuffleQuestions.ToString().ToLowerInvariant()" /> }
+        <label asp-for="ShuffleQuestions" class="form-check-label">@(isRtl ? "ترتيب عشوائي للأسئلة" : "Shuffle Questions")</label>
+    </div>
+    <div class="form-check">
+        <input asp-for="ShuffleOptions" class="form-check-input" disabled="@(Model.IsStructureLocked ? "disabled" : null)" />
+        @if (Model.IsStructureLocked) { <input type="hidden" name="ShuffleOptions" value="@Model.ShuffleOptions.ToString().ToLowerInvariant()" /> }
+        <label asp-for="ShuffleOptions" class="form-check-label">@(isRtl ? "ترتيب عشوائي للاختيارات" : "Shuffle Options")</label>
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" data-sc-loading-form>
+        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>@(isEdit ? (isRtl ? "حفظ التعديلات" : "Save Changes") : (isRtl ? "إنشاء كمسودة" : "Create Draft"))
+    </button>
+    <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+</div>

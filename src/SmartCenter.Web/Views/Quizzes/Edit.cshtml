@@ -1,0 +1,23 @@
+@using System.Globalization
+@model QuizFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل الاختبار" : "Edit Quiz / Exam";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الاختبارات" : "Quizzes";
+    ViewData["BreadcrumbParentUrl"] = "/Quizzes";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form asp-action="Edit" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_QuizForm" model="Model" />
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

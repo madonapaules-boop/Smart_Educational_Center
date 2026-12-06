@@ -1,0 +1,185 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model QuestionsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "بنك الأسئلة والموضوعات" : "Question Bank & Topics";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "التقييم" : "Assessment";
+    ViewData["PrimaryActionText"] = isRtl ? "إضافة سؤال" : "Add Question";
+    ViewData["PrimaryActionUrl"] = "/Questions/Create";
+    ViewData["PrimaryActionIcon"] = "bi-plus-lg";
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-tags me-1" aria-hidden="true"></i>@(isRtl ? "موضوعات الكورسات (Topics)" : "Course Topics")</h2>
+        <span class="text-muted small">@Model.Topics.Count @(isRtl ? "موضوع" : "topics")</span>
+    </div>
+
+    <form asp-action="CreateTopic" method="post" class="row g-2 align-items-end mb-3">
+        @Html.AntiForgeryToken()
+        <div class="col-md-5">
+            <label class="form-label small mb-1">@(isRtl ? "الكورس" : "Course")</label>
+            <select name="CourseId" class="form-select form-select-sm" required>
+                <option value="">@(isRtl ? "-- اختر الكورس --" : "-- Select Course --")</option>
+                @foreach (var c in Model.CourseOptions)
+                {
+                    <option value="@c.Id" selected="@(Model.NewTopic.CourseId == c.Id ? "selected" : null)">@c.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small mb-1">@(isRtl ? "اسم الموضوع" : "Topic Name")</label>
+            <input type="text" name="Name" class="form-control form-control-sm" placeholder="@(isRtl ? "مثال: التفاضل والتكامل" : "e.g., Calculus Basics")" required maxlength="150" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>@(isRtl ? "إضافة موضوع" : "Add Topic")
+            </button>
+        </div>
+    </form>
+
+    @if (Model.Topics.Any())
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var t in Model.Topics)
+            {
+                <div class="badge bg-light text-dark border d-inline-flex align-items-center gap-2 py-2 px-3">
+                    <a href="@Url.Action("Index", new { topicId = t.Id })" class="text-decoration-none text-dark fw-semibold">
+                        @t.CourseName — @t.Name <span class="text-muted sc-tabular">(@t.QuestionCount)</span>
+                    </a>
+                    @if (t.QuestionCount == 0)
+                    {
+                        <form asp-action="DeleteTopic" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="topicId" value="@t.Id" />
+                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                            <button type="submit"
+                                    class="btn btn-link btn-sm p-0 text-danger"
+                                    data-sc-confirm="@(isRtl ? $"هل تريد حذف الموضوع '{t.Name}'؟" : $"Delete topic '{t.Name}'?")"
+                                    aria-label="@(isRtl ? "حذف" : "Delete")">
+                                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-3">
+            <label class="form-label small mb-1">@(isRtl ? "الكورس" : "Course")</label>
+            <select name="courseId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل الكورسات" : "All Courses")</option>
+                @foreach (var c in Model.CourseOptions)
+                {
+                    <option value="@c.Id" selected="@(Model.CourseId == c.Id ? "selected" : null)">@c.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">@(isRtl ? "الموضوع" : "Topic")</label>
+            <select name="topicId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل الموضوعات" : "All Topics")</option>
+                @foreach (var t in Model.TopicOptions)
+                {
+                    <option value="@t.Id" selected="@(Model.TopicId == t.Id ? "selected" : null)">@t.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">@(isRtl ? "النوع" : "Type")</label>
+            <select name="type" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "الكل" : "All")</option>
+                @foreach (var qt in Enum.GetValues<QuestionType>())
+                {
+                    <option value="@qt" selected="@(Model.Type == qt ? "selected" : null)">@qt</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">@(isRtl ? "الصعوبة" : "Difficulty")</label>
+            <select name="difficulty" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "الكل" : "All")</option>
+                @foreach (var d in Enum.GetValues<Difficulty>())
+                {
+                    <option value="@d" selected="@(Model.Difficulty == d ? "selected" : null)">@d</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Apply")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "السؤال" : "Question")</th>
+                        <th>@(isRtl ? "الموضوع" : "Topic")</th>
+                        <th>@(isRtl ? "النوع" : "Type")</th>
+                        <th>@(isRtl ? "الصعوبة" : "Difficulty")</th>
+                        <th>@(isRtl ? "الدرجة" : "Points")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var q in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-truncate" style="max-width: 360px;">@q.Text</div>
+                                @if (q.IsAiGenerated)
+                                {
+                                    <span class="badge bg-info-subtle text-info border small">AI Draft</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@q.TopicName</div>
+                                <small class="text-muted">@q.CourseName</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@q.Type</span></td>
+                            <td><span class="badge bg-secondary-subtle text-secondary border">@q.Difficulty</span></td>
+                            <td class="sc-tabular fw-semibold">@q.Points.ToString("N2")</td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@q.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "تعديل" : "Edit")</a>
+                                <form asp-action="Delete" asp-route-id="@q.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-sc-confirm="@(isRtl ? "هل تريد حذف هذا السؤال من بنك الأسئلة؟" : "Remove this question from the active bank?")">
+                                        @(isRtl ? "حذف" : "Delete")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

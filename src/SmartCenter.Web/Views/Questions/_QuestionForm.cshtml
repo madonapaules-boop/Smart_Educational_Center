@@ -1,0 +1,90 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model QuestionFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isEdit = Model.Id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-5">
+        <label asp-for="TopicId" class="form-label fw-semibold">@(isRtl ? "الموضوع" : "Topic")</label>
+        <select asp-for="TopicId" class="form-select" required>
+            <option value="">@(isRtl ? "-- اختر الموضوع --" : "-- Select Topic --")</option>
+            @foreach (var t in Model.TopicOptions)
+            {
+                <option value="@t.Id">@t.Label</option>
+            }
+        </select>
+        <span asp-validation-for="TopicId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Type" class="form-label fw-semibold">@(isRtl ? "نوع السؤال" : "Question Type")</label>
+        <select asp-for="Type" class="form-select" id="scQuestionTypeSelect">
+            @foreach (var qt in Enum.GetValues<QuestionType>())
+            {
+                <option value="@qt">@qt</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="Difficulty" class="form-label fw-semibold">@(isRtl ? "الصعوبة" : "Difficulty")</label>
+        <select asp-for="Difficulty" class="form-select">
+            @foreach (var d in Enum.GetValues<Difficulty>())
+            {
+                <option value="@d">@d</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="Points" class="form-label fw-semibold">@(isRtl ? "الدرجة" : "Points")</label>
+        <input asp-for="Points" type="number" step="0.25" min="0.25" class="form-control sc-tabular" required />
+        <span asp-validation-for="Points" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Text" class="form-label fw-semibold">@(isRtl ? "نص السؤال" : "Question Text")</label>
+    <textarea asp-for="Text" rows="3" class="form-control" required></textarea>
+    <span asp-validation-for="Text" class="text-danger small"></span>
+</div>
+
+<div id="scOptionsSection" class="border rounded p-3 mb-3 bg-light">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold">@(isRtl ? "الاختيارات (حدد الإجابة الصحيحة الوحيدة)" : "Options (Select the single correct option)")</span>
+        <small class="text-muted" id="scOptionsHint"></small>
+    </div>
+
+    @for (var i = 0; i < Model.Options.Count; i++)
+    {
+        <div class="input-group mb-2 sc-option-row" data-option-index="@i">
+            <div class="input-group-text">
+                <input class="form-check-input mt-0"
+                       type="radio"
+                       name="CorrectOptionIndex"
+                       value="@i"
+                       checked="@(Model.CorrectOptionIndex == i ? "checked" : null)"
+                       aria-label="Correct option @(i + 1)" />
+            </div>
+            <input type="hidden" name="Options[@i].Id" value="@Model.Options[i].Id" />
+            <input type="hidden" name="Options[@i].Order" value="@(i + 1)" />
+            <input type="text"
+                   name="Options[@i].Text"
+                   value="@Model.Options[i].Text"
+                   class="form-control"
+                   placeholder="@(isRtl ? $"الاختيار {i + 1}" : $"Option {i + 1}")" />
+        </div>
+    }
+</div>
+
+<div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" data-sc-loading-form>
+        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>@(isEdit ? (isRtl ? "حفظ التعديلات" : "Save Changes") : (isRtl ? "حفظ السؤال" : "Save Question"))
+    </button>
+    <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+</div>

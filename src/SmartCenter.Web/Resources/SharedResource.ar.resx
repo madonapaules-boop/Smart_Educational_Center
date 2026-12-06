@@ -38,4 +38,8 @@
   <data name="SessionsTitle" xml:space="preserve"><value>الحصص</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>الجدول الأسبوعي</value></data>
   <data name="NoConflicts" xml:space="preserve"><value>لا توجد أي تعارضات في الجدول</value></data>
+  <data name="QuestionBankTitle" xml:space="preserve"><value>بنك الأسئلة</value></data>
+  <data name="QuizzesTitle" xml:space="preserve"><value>الاختبارات والامتحانات</value></data>
+  <data name="GradebookTitle" xml:space="preserve"><value>سجل الدرجات</value></data>
+  <data name="ExamAnalyticsTitle" xml:space="preserve"><value>تحليلات الاختبار</value></data>
 </root>

@@ -107,6 +107,11 @@ builder.Services.AddScoped<IAttendanceService, AttendanceService>();
 builder.Services.AddScoped<ILectureService, LectureService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 
+// 6d. Assessment Engine Services (T2.4)
+builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
+builder.Services.AddScoped<IQuizService, QuizService>();
+builder.Services.AddScoped<IGradebookService, GradebookService>();
+
 builder.Services.AddScoped<CenterBrandingActionFilter>();
 builder.Services.AddControllersWithViews(options =>
     {
