@@ -1,0 +1,77 @@
+@using System.Globalization
+@model LectureFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل المحاضرة" : "Edit Lecture";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المحاضرات" : "Lectures";
+    ViewData["BreadcrumbParentUrl"] = "/Lectures";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ExistingFilePath" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="GroupId" class="form-label">@(isRtl ? "المجموعة" : "Group")</label>
+                <select asp-for="GroupId" class="form-select">
+                    @foreach (var g in Model.GroupOptions)
+                    {
+                        <option value="@g.Id">@g.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="GroupId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label">@(isRtl ? "عنوان المحاضرة" : "Lecture Title")</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label">@(isRtl ? "الوصف" : "Description")</label>
+                <textarea asp-for="Description" rows="2" class="form-control"></textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="File" class="form-label">@(isRtl ? "استبدال الملف" : "Replace File")</label>
+                <input asp-for="File" type="file" class="form-control" />
+                <span asp-validation-for="File" class="text-danger small"></span>
+                @if (!string.IsNullOrWhiteSpace(Model.ExistingFilePath))
+                {
+                    <div class="form-check mt-2">
+                        <input asp-for="RemoveExistingFile" class="form-check-input" />
+                        <label asp-for="RemoveExistingFile" class="form-check-label small">@(isRtl ? "حذف الملف الحالي" : "Remove current attached file")</label>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="VideoUrl" class="form-label">@(isRtl ? "رابط فيديو خارجي" : "External Video Link")</label>
+                <input asp-for="VideoUrl" class="form-control" />
+                <span asp-validation-for="VideoUrl" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="TextContent" class="form-label">@(isRtl ? "محتوى نصي" : "Text Content")</label>
+                <textarea asp-for="TextContent" rows="5" class="form-control"></textarea>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">@(isRtl ? "رجوع" : "Cancel")</a>
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ التعديلات" : "Save Changes")</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

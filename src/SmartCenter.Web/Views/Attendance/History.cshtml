@@ -1,0 +1,116 @@
+@using System.Globalization
+@model AttendanceHistoryViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "سجل ومعدلات الحضور" : "Attendance History & Rates";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الحضور والغياب" : "Attendance";
+    ViewData["BreadcrumbParentUrl"] = Model.IsStudentOrParentView ? null : "/Attendance";
+
+    ViewData["PageSize"] = Model.History.PageSize;
+    ViewData["PageNumber"] = Model.History.PageNumber;
+    ViewData["TotalCount"] = Model.History.TotalCount;
+    ViewData["TotalPages"] = Model.History.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="studentId" value="@Model.StudentId" />
+        <div class="col-md-4">
+            <label class="form-label form-label-sm">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDate" class="form-control form-control-sm" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDate" class="form-control form-control-sm" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (Model.Rates.Any())
+{
+    <div class="sc-card overflow-hidden mb-3">
+        <div class="p-3 border-bottom fw-bold">@(isRtl ? "معدلات الحضور" : "Attendance Rates")</div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "حاضر" : "Present")</th>
+                        <th>@(isRtl ? "متأخر" : "Late")</th>
+                        <th>@(isRtl ? "غائب" : "Absent")</th>
+                        <th>@(isRtl ? "بعذر" : "Excused")</th>
+                        <th>@(isRtl ? "النسبة" : "Rate %")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rates)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.StudentName <small class="text-muted">(@r.StudentCode)</small></td>
+                            <td>@r.GroupName</td>
+                            <td class="sc-tabular">@r.PresentCount</td>
+                            <td class="sc-tabular">@r.LateCount</td>
+                            <td class="sc-tabular text-danger fw-semibold">@r.AbsentCount</td>
+                            <td class="sc-tabular">@r.ExcusedCount</td>
+                            <td class="sc-tabular fw-bold">@r.AttendanceRatePercent%</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (!Model.History.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="p-3 border-bottom fw-bold">@(isRtl ? "السجل التفصيلي" : "Attendance Log")</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "التاريخ" : "Session Date")</th>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th>@(isRtl ? "ملاحظات" : "Notes")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.History.Items)
+                    {
+                        <tr>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(item.SessionStartAtUtc)</td>
+                            <td>@item.StudentName <small class="text-muted">(@item.StudentCode)</small></td>
+                            <td>@item.GroupName</td>
+                            <td><partial name="_StatusBadge" model="@item.Status.ToString()" /></td>
+                            <td>@item.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

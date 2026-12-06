@@ -58,4 +58,31 @@ public static class UploadValidationHelper
 
         return (true, $"/uploads/{category}/{fileName}", null);
     }
+
+    public static async Task<(bool Ok, string? RelativePath, string? Error)> SaveValidatedLearningFileAsync(
+        IFormFile file,
+        string webRootPath,
+        string category,
+        UploadOptions options,
+        CancellationToken ct = default)
+    {
+        if (file == null || file.Length == 0)
+            return (false, null, "No file uploaded.");
+
+        await using var stream = file.OpenReadStream();
+        return await LearningUploadStorage.SaveValidatedLearningFileAsync(
+            stream,
+            file.Length,
+            file.FileName,
+            file.ContentType,
+            webRootPath,
+            category,
+            options,
+            ct);
+    }
+
+    public static (bool Exists, string PhysicalPath, string ContentType) ResolveSafeUploadFile(
+        string webRootPath,
+        string relativePath) =>
+        LearningUploadStorage.ResolveSafeUploadFile(webRootPath, relativePath);
 }

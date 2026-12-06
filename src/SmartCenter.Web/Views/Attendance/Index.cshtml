@@ -1,0 +1,115 @@
+@using System.Globalization
+@model AttendanceIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الحضور والغياب" : "Attendance Management";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "التشغيل" : "Operations";
+
+    if (Model.CanTakeAttendance)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "ماسح الحضور QR" : "QR Check-In";
+        ViewData["PrimaryActionUrl"] = "/Attendance/QrScanner";
+        ViewData["PrimaryActionIcon"] = "bi-qr-code-scan";
+    }
+    ViewData["SecondaryActionText"] = isRtl ? "تقرير الغياب" : "Absence Report";
+    ViewData["SecondaryActionUrl"] = "/Attendance/AbsenceReport";
+    ViewData["SecondaryActionIcon"] = "bi-exclamation-triangle";
+
+    ViewData["PageSize"] = Model.Sessions.PageSize;
+    ViewData["PageNumber"] = Model.Sessions.PageNumber;
+    ViewData["TotalCount"] = Model.Sessions.TotalCount;
+    ViewData["TotalPages"] = Model.Sessions.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label form-label-sm">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDate" class="form-control form-control-sm" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDate" class="form-control form-control-sm" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">@(isRtl ? "تصفية" : "Filter")</button>
+            <a asp-action="History" class="btn btn-sm btn-outline-secondary">@(isRtl ? "السجل" : "History")</a>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Sessions.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الموعد (القاهرة)" : "Session Time (Cairo)")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th>@(isRtl ? "الملخص" : "Summary")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Sessions.Items)
+                    {
+                        <tr>
+                            <td class="sc-tabular">
+                                <div class="fw-semibold">@CairoTimeHelper.Format(s.StartAtUtc, "yyyy-MM-dd")</div>
+                                <small class="text-muted">@CairoTimeHelper.Format(s.StartAtUtc, "HH:mm") – @CairoTimeHelper.Format(s.EndAtUtc, "HH:mm")</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@s.GroupName</div>
+                                <small class="text-muted">@s.CourseName @(!string.IsNullOrWhiteSpace(s.RoomName) ? $"• {s.RoomName}" : "")</small>
+                            </td>
+                            <td>@s.TeacherName</td>
+                            <td><partial name="_StatusBadge" model="@s.SessionStatus.ToString()" /></td>
+                            <td class="sc-tabular">
+                                <span class="badge bg-success-subtle text-success border">@s.PresentCount P</span>
+                                <span class="badge bg-danger-subtle text-danger border">@s.AbsentCount A</span>
+                                <span class="badge bg-warning-subtle text-warning border">@s.LateCount L</span>
+                                <span class="badge bg-info-subtle text-info border">@s.ExcusedCount E</span>
+                                <small class="text-muted ms-1">/ @s.EnrolledCount</small>
+                            </td>
+                            <td class="text-end">
+                                @if (Model.CanTakeAttendance)
+                                {
+                                    <a asp-action="Take" asp-route-sessionId="@s.SessionId" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-check2-square me-1" aria-hidden="true"></i>@(isRtl ? "تسجيل الحضور" : "Take Sheet")
+                                    </a>
+                                    <a asp-action="QrScanner" asp-route-sessionId="@s.SessionId" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+                                    </a>
+                                }
+                                <a asp-action="History" asp-route-groupId="@s.GroupId" class="btn btn-sm btn-outline-info">
+                                    @(isRtl ? "المعدلات" : "Rates")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

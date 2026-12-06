@@ -1,0 +1,95 @@
+@using System.Globalization
+@model LecturesIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "المحاضرات والمحتوى" : "Lectures & Content";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "التعلم" : "Learning";
+
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إضافة محاضرة" : "Add Lecture";
+        ViewData["PrimaryActionUrl"] = "/Lectures/Create";
+    }
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-6">
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات المتاحة" : "All Accessible Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Apply")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "عنوان المحاضرة" : "Title")</th>
+                        <th>@(isRtl ? "المجموعة / الكورس" : "Group / Course")</th>
+                        <th>@(isRtl ? "المرفقات" : "Resources")</th>
+                        <th>@(isRtl ? "تاريخ الإضافة" : "Published")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@item.Id" class="fw-semibold text-decoration-none">@item.Title</a></td>
+                            <td>
+                                <div>@item.GroupName</div>
+                                <small class="text-muted">@item.CourseName</small>
+                            </td>
+                            <td>
+                                @if (item.HasFile)
+                                {
+                                    <span class="badge bg-primary-subtle text-primary border me-1"><i class="bi bi-file-earmark-arrow-down me-1"></i>@(isRtl ? "ملف" : "File")</span>
+                                }
+                                @if (item.HasVideoUrl)
+                                {
+                                    <span class="badge bg-info-subtle text-info border"><i class="bi bi-play-circle me-1"></i>@(isRtl ? "فيديو" : "Video")</span>
+                                }
+                            </td>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(item.CreatedAt)</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "عرض" : "View")</a>
+                                @if (Model.CanManage)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}
