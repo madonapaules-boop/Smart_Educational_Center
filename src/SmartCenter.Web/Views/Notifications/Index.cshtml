@@ -1,27 +1,65 @@
 @using System.Globalization
-@model IReadOnlyList<NotificationDto>
+@model NotificationsIndexViewModel
 @{
     var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = isRtl ? "الإشعارات" : "Notifications";
     ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
 }
 
 <partial name="_PageHeader" />
 
-@if (!Model.Any())
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group btn-group-sm">
+        <a asp-action="Index" asp-route-unreadOnly="false" class="btn @(Model.UnreadOnly ? "btn-outline-primary" : "btn-primary")">
+            @(isRtl ? "الكل" : "All")
+        </a>
+        <a asp-action="Index" asp-route-unreadOnly="true" class="btn @(Model.UnreadOnly ? "btn-primary" : "btn-outline-primary")">
+            @(isRtl ? "غير المقروءة" : "Unread")
+        </a>
+    </div>
+
+    @if (Model.Results.Items.Any(x => !x.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
+                @(isRtl ? "تحديد الكل كمقروء" : "Mark All Read")
+            </button>
+        </form>
+    }
+</div>
+
+@if (!Model.Results.Items.Any())
 {
     <partial name="_EmptyState" />
 }
 else
 {
-    <div class="sc-card divide-y">
-        @foreach (var n in Model)
+    <div class="sc-card overflow-hidden">
+        @foreach (var n in Model.Results.Items)
         {
             <div class="p-3 border-bottom d-flex justify-content-between align-items-start gap-3 @(n.IsRead ? "opacity-75" : "")">
                 <div>
-                    <div class="fw-bold">@n.Title</div>
-                    <div class="small text-muted">@n.Message</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold">@n.Title</span>
+                        @if (!n.IsRead)
+                        {
+                            <span class="badge bg-primary">@(isRtl ? "جديد" : "New")</span>
+                        }
+                    </div>
+                    <div class="small text-muted mt-1">@n.Message</div>
                     <div class="small text-muted mt-1 sc-tabular">@CairoTimeHelper.Format(n.CreatedAt)</div>
+                    @if (!string.IsNullOrWhiteSpace(n.LinkUrl))
+                    {
+                        <a href="@n.LinkUrl" class="small text-decoration-none d-inline-block mt-1">
+                            @(isRtl ? "فتح التفاصيل" : "Open") <i class="bi bi-arrow-right sc-flip-rtl" aria-hidden="true"></i>
+                        </a>
+                    }
                 </div>
                 @if (!n.IsRead)
                 {
@@ -33,5 +71,8 @@ else
                 }
             </div>
         }
+        <div class="p-3">
+            <partial name="_Pagination" />
+        </div>
     </div>
 }

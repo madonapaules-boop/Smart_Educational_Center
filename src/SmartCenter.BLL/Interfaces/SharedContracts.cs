@@ -1,3 +1,4 @@
+using SmartCenter.BLL.Common;
 using SmartCenter.BLL.Dtos;
 using SmartCenter.DAL.Enums;
 
@@ -65,7 +66,11 @@ public interface INotificationService
 
     Task<int> GetUnreadCountAsync(string userId, CancellationToken ct = default);
     Task<IReadOnlyList<NotificationDto>> GetRecentForUserAsync(string userId, int take = 20, CancellationToken ct = default);
+    Task<PagedResult<NotificationDto>> GetPagedForUserAsync(string userId, bool unreadOnly, int pageNumber, int pageSize, CancellationToken ct = default);
     Task MarkAsReadAsync(int notificationId, string userId, CancellationToken ct = default);
+    Task MarkAllAsReadAsync(string userId, CancellationToken ct = default);
+    Task SendDirectAsync(string userId, string title, string message, NotificationType type, string? linkUrl = null, bool sendEmail = false, CancellationToken ct = default);
+    string BuildWhatsAppLink(string? phone, string prefilledText);
 }
 
 /// <summary>

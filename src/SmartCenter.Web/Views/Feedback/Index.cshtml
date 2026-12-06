@@ -1,0 +1,58 @@
+@using System.Globalization
+@model FeedbackIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "استبيان التقييم" : "Feedback Survey";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+    if (User.IsInRole(RoleNames.Student))
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إضافة تقييم" : "Submit Feedback";
+        ViewData["PrimaryActionUrl"] = "/Feedback/Create";
+    }
+}
+
+<partial name="_PageHeader" />
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "التقييم" : "Rating")</th>
+                        <th>@(isRtl ? "التعليق" : "Comment")</th>
+                        <th>@(isRtl ? "التاريخ" : "Date")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>@item.StudentName</td>
+                            <td>@item.GroupName</td>
+                            <td>@item.TeacherName</td>
+                            <td class="sc-tabular fw-bold text-warning">@item.Rating / 5</td>
+                            <td>@(item.Comment ?? "-")</td>
+                            <td class="sc-tabular small">@CairoTimeHelper.Format(item.CreatedAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

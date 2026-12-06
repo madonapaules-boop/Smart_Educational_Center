@@ -1,0 +1,32 @@
+@using System.Globalization
+@model PaymentReturnViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "نتيجة الدفع" : "Payment Result";
+    ViewData["PageTitle"] = ViewData["Title"];
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4 mx-auto text-center" style="max-width: 540px;">
+    <div class="fs-1 mb-2 @(Model.Succeeded ? "text-success" : "text-danger")">
+        <i class="bi @(Model.Succeeded ? "bi-check-circle-fill" : "bi-x-octagon-fill")" aria-hidden="true"></i>
+    </div>
+    <h2 class="h5 fw-bold mb-2">@Model.Message</h2>
+    @if (!string.IsNullOrWhiteSpace(Model.TransactionId))
+    {
+        <p class="small text-muted sc-tabular">@Model.TransactionId</p>
+    }
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        @if (Model.Succeeded && Model.PaymentId.HasValue && User.IsInRole(RoleNames.Parent))
+        {
+            <a asp-controller="Parent" asp-action="Receipt" asp-route-id="@Model.PaymentId" class="btn btn-primary">
+                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
+                @(isRtl ? "تحميل الإيصال" : "Download Receipt PDF")
+            </a>
+        }
+        <a asp-controller="Parent" asp-action="Dues" class="btn btn-outline-secondary">
+            @(isRtl ? "العودة للمستحقات" : "Back to Dues")
+        </a>
+    </div>
+</div>

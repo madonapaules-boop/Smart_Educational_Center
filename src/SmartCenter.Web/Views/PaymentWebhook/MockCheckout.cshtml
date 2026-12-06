@@ -1,0 +1,41 @@
+@using System.Globalization
+@model MockCheckoutViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CurrencyLabel"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "بوابة الدفع التجريبية (Sandbox)" : "Mock Payment Sandbox";
+    ViewData["PageTitle"] = ViewData["Title"];
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4 mx-auto" style="max-width: 520px;">
+    <h2 class="h5 fw-bold mb-2">@(isRtl ? "محاكاة الدفع الإلكتروني (بدون حساب تاجر)" : "Simulated Online Checkout (Demo Mode)")</h2>
+    <p class="text-muted small mb-3">
+        @(isRtl ? "رقم المعاملة:" : "Transaction ID:") <strong class="sc-tabular">@Model.ProviderTransactionId</strong><br />
+        @(isRtl ? "المبلغ المطلوب:" : "Amount:") <strong class="sc-tabular">@CurrencyHelper.Format(Model.Amount, currency)</strong>
+    </p>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <form asp-action="MockComplete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="txId" value="@Model.ProviderTransactionId" />
+            <input type="hidden" name="amount" value="@Model.Amount" />
+            <input type="hidden" name="succeed" value="true" />
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                @(isRtl ? "تأكيد نجاح الدفع" : "Simulate Successful Payment")
+            </button>
+        </form>
+
+        <form asp-action="MockComplete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="txId" value="@Model.ProviderTransactionId" />
+            <input type="hidden" name="amount" value="@Model.Amount" />
+            <input type="hidden" name="succeed" value="false" />
+            <button type="submit" class="btn btn-outline-danger">
+                @(isRtl ? "محاكاة فشل الدفع" : "Simulate Failed Payment")
+            </button>
+        </form>
+    </div>
+</div>

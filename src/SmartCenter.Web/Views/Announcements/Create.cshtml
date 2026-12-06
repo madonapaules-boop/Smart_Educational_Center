@@ -1,0 +1,80 @@
+@using System.Globalization
+@model AnnouncementCreateViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إرسال إعلان" : "Create Announcement";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الإعلانات" : "Announcements";
+    ViewData["BreadcrumbParentUrl"] = "/Announcements";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 720px;">
+    <form asp-action="Create" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">@(isRtl ? "العنوان" : "Title")</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Body" class="form-label">@(isRtl ? "نص الإعلان" : "Message Body")</label>
+            <textarea asp-for="Body" rows="4" class="form-control"></textarea>
+            <span asp-validation-for="Body" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="Audience" class="form-label">@(isRtl ? "الجمهور المستهدف" : "Audience")</label>
+                <select asp-for="Audience" class="form-select">
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <option value="@AnnouncementAudience.Center">@(isRtl ? "السنتر بالكامل" : "Entire Center")</option>
+                        <option value="@AnnouncementAudience.Role">@(isRtl ? "دور محدد" : "Specific Role")</option>
+                    }
+                    <option value="@AnnouncementAudience.Group">@(isRtl ? "مجموعة محددة" : "Specific Group")</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="GroupId" class="form-label">@(isRtl ? "المجموعة (اختياري)" : "Group (optional)")</label>
+                <select asp-for="GroupId" class="form-select">
+                    <option value="">-- @(isRtl ? "اختر مجموعة" : "Select Group") --</option>
+                    @foreach (var g in Model.GroupOptions)
+                    {
+                        <option value="@g.Id">@g.Name</option>
+                    }
+                </select>
+            </div>
+
+            @if (User.IsInRole(RoleNames.Admin))
+            {
+                <div class="col-md-4">
+                    <label asp-for="RoleName" class="form-label">@(isRtl ? "الدور (اختياري)" : "Role (optional)")</label>
+                    <select asp-for="RoleName" class="form-select">
+                        <option value="">-- @(isRtl ? "اختر دور" : "Select Role") --</option>
+                        @foreach (var r in Enum.GetValues<RoleName>())
+                        {
+                            <option value="@r">@r</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+
+        <div class="form-check form-switch mb-4">
+            <input asp-for="SendEmail" class="form-check-input" />
+            <label asp-for="SendEmail" class="form-check-label">@(isRtl ? "إرسال نسخة عبر البريد الإلكتروني أيضاً" : "Also send via SMTP email")</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">@(isRtl ? "نشر الإعلان" : "Publish Announcement")</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
