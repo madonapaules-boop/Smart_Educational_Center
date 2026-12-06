@@ -1,0 +1,138 @@
+@using System.Globalization
+@model StudentsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    ViewData["Title"] = isRtl ? "الطلاب" : "Students";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الأشخاص" : "People";
+    if (isAdmin)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إضافة طالب" : "Add Student";
+        ViewData["PrimaryActionUrl"] = "/Students/Create";
+        ViewData["SecondaryActionText"] = isRtl ? "استيراد Excel" : "Excel Import";
+        ViewData["SecondaryActionUrl"] = "/Students/Import";
+        ViewData["SecondaryActionIcon"] = "bi-file-earmark-spreadsheet";
+    }
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="hidden" name="search" value="@Model.Search" />
+            <input type="hidden" name="includeDeleted" value="@Model.IncludeDeleted.ToString().ToLowerInvariant()" />
+            <input type="text" name="gradeLevel" value="@Model.GradeLevel" class="form-control form-control-sm" style="width: 180px;" placeholder="@(isRtl ? "الصف الدراسي..." : "Grade level...")" />
+            <button type="submit" class="btn btn-sm btn-outline-primary">@(isRtl ? "تصفية بالصف" : "Filter Grade")</button>
+        </form>
+        @if (isAdmin)
+        {
+            <a asp-action="Index" asp-route-includeDeleted="false" class="btn btn-sm @(Model.IncludeDeleted ? "btn-outline-secondary" : "btn-secondary")">
+                @(isRtl ? "النشطون فقط" : "Active Only")
+            </a>
+            <a asp-action="Index" asp-route-includeDeleted="true" class="btn btn-sm @(Model.IncludeDeleted ? "btn-secondary" : "btn-outline-secondary")">
+                @(isRtl ? "إظهار المحذوفين" : "Include Deleted")
+            </a>
+        }
+    </div>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الكود" : "Code")</th>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "الصف" : "Grade")</th>
+                        <th>@(isRtl ? "الهاتف" : "Phone")</th>
+                        <th>@(isRtl ? "المجموعات" : "Groups")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="sc-mono small">@s.StudentCode</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(s.PhotoPath))
+                                    {
+                                        <img src="@s.PhotoPath" alt="@s.FullName" class="rounded-circle object-fit-cover" style="width: 34px; height: 34px;" />
+                                    }
+                                    <div>
+                                        <a asp-action="Details" asp-route-id="@s.Id" class="fw-semibold text-decoration-none">@s.FullName</a>
+                                        <div class="small text-muted">@s.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@(s.GradeLevel ?? "-")</td>
+                            <td class="sc-tabular">@(s.Phone ?? "-")</td>
+                            <td class="sc-tabular">@s.ActiveGroupCount</td>
+                            <td>
+                                @if (s.IsDeleted)
+                                {
+                                    <partial name="_StatusBadge" model="@("Rejected")" view-data='@new ViewDataDictionary(ViewData) { ["BadgeText"] = isRtl ? "محذوف" : "Deleted" }' />
+                                }
+                                else if (s.IsActive)
+                                {
+                                    <partial name="_StatusBadge" model="@("Active")" />
+                                }
+                                else
+                                {
+                                    <partial name="_StatusBadge" model="@("Closed")" view-data='@new ViewDataDictionary(ViewData) { ["BadgeText"] = isRtl ? "معطل" : "Inactive" }' />
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap">
+                                    <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "التفاصيل" : "Details")</a>
+                                    <a asp-action="QrCard" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary" title="QR ID Card">
+                                        <i class="bi bi-qr-code" aria-hidden="true"></i>
+                                    </a>
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                        @if (!s.IsDeleted)
+                                        {
+                                            <form asp-action="SoftDelete" asp-route-id="@s.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" data-sc-confirm="@(isRtl ? "هل تريد الحذف المؤقت للطالب؟" : "Soft-delete this student?")">
+                                                    @(isRtl ? "حذف" : "Delete")
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Restore" asp-route-id="@s.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-success">@(isRtl ? "استعادة" : "Restore")</button>
+                                            </form>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

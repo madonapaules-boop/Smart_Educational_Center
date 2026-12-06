@@ -1,4 +1,6 @@
 @using System.Globalization
+@using SmartCenter.BLL.Interfaces
+@inject IOwnershipService Ownership
 @* ═══════════ HANDOFF ═══════════════════════════════════════════════════════
    Task:        T1.5 | Owner: UI/UX & UI Kit | Status: DONE
    What exists: Role-based sidebar navigation for Admin, Teacher, Assistant,
@@ -105,13 +107,32 @@ else if (isTeacher)
 }
 else if (isAssistant)
 {
+    var canAttendance = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanTakeAttendance);
+    var canViewStudents = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanViewStudents);
+    var canPayments = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanRecordPayments);
+    var canSchedule = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanManageSchedule);
+
     <div class="sc-nav-section-label">@(isRtl ? "التشغيل اليومي" : "Operations")</div>
     <ul class="sc-nav-list">
-        <li><a class="sc-nav-link @Active("Attendance", "QrScanner")" href="/Attendance/QrScanner"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "ماسح الحضور QR" : "QR Check-In")</span></a></li>
-        <li><a class="sc-nav-link @Active("Attendance")" href="/Attendance"><i class="bi bi-check2-square" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل الحضور" : "Attendance")</span></a></li>
-        <li><a class="sc-nav-link @Active("Students")" href="/Students"><i class="bi bi-search" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "بحث الطلاب" : "Student Search")</span></a></li>
-        <li><a class="sc-nav-link @Active("Payments")" href="/Payments"><i class="bi bi-cash-coin" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "تحصيل المدفوعات" : "Fee Collection")</span></a></li>
-        <li><a class="sc-nav-link @Active("Subscriptions")" href="/Subscriptions"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المتأخرات والأقساط" : "Overdue Dues")</span></a></li>
+        @if (canAttendance)
+        {
+            <li><a class="sc-nav-link @Active("Attendance", "QrScanner")" href="/Attendance/QrScanner"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "ماسح الحضور QR" : "QR Check-In")</span></a></li>
+            <li><a class="sc-nav-link @Active("Attendance")" href="/Attendance"><i class="bi bi-check2-square" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل الحضور" : "Attendance")</span></a></li>
+        }
+        @if (canViewStudents)
+        {
+            <li><a class="sc-nav-link @Active("Students")" href="/Students"><i class="bi bi-search" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "بحث الطلاب" : "Student Search")</span></a></li>
+        }
+        @if (canSchedule)
+        {
+            <li><a class="sc-nav-link @Active("Groups")" href="/Groups"><i class="bi bi-collection" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المجموعات" : "Groups")</span></a></li>
+            <li><a class="sc-nav-link @Active("Sessions")" href="/Sessions"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الحصص" : "Sessions")</span></a></li>
+        }
+        @if (canPayments)
+        {
+            <li><a class="sc-nav-link @Active("Payments")" href="/Payments"><i class="bi bi-cash-coin" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "تحصيل المدفوعات" : "Fee Collection")</span></a></li>
+            <li><a class="sc-nav-link @Active("Subscriptions")" href="/Subscriptions"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المتأخرات والأقساط" : "Overdue Dues")</span></a></li>
+        }
     </ul>
 }
 else if (isStudent)

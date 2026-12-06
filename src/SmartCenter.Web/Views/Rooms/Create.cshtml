@@ -1,0 +1,41 @@
+@using System.Globalization
+@model RoomFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? (isRtl ? "تعديل القاعة" : "Edit Room") : (isRtl ? "إضافة قاعة" : "Add Room");
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "القاعات" : "Rooms";
+    ViewData["BreadcrumbParentUrl"] = "/Rooms";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 560px;">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label">@(isRtl ? "اسم القاعة" : "Room Name") *</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Capacity" class="form-label">@(isRtl ? "السعة" : "Capacity") *</label>
+                <input asp-for="Capacity" type="number" min="1" class="form-control" required />
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">@(isRtl ? "قاعة متاحة" : "Active Room")</label>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ" : "Save")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

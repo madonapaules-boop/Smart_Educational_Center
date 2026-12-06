@@ -1,0 +1,49 @@
+@using System.Globalization
+@model ParentCreateViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إضافة ولي أمر" : "Add Parent";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "أولياء الأمور" : "Parents";
+    ViewData["BreadcrumbParentUrl"] = "/Parents";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 680px;">
+    <form asp-action="Create" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name") *</label>
+                <input asp-for="FullName" class="form-control" required />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">@(isRtl ? "البريد الإلكتروني" : "Email") *</label>
+                <input asp-for="Email" type="email" class="form-control" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "الهاتف" : "Phone") *</label>
+                <input asp-for="Phone" class="form-control" required />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">@(isRtl ? "كلمة المرور" : "Password") *</label>
+                <input asp-for="Password" type="password" class="form-control" required />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Address" class="form-label">@(isRtl ? "العنوان" : "Address")</label>
+                <input asp-for="Address" class="form-control" />
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ" : "Save")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

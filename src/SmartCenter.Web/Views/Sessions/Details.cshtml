@@ -1,0 +1,63 @@
+@using System.Globalization
+@model SessionListItemDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var canManage = ViewData["CanManageSessions"] is bool b && b;
+    ViewData["Title"] = $"{Model.GroupName} - {CairoTimeHelper.Format(Model.StartAtUtc, "yyyy-MM-dd HH:mm")}";
+    ViewData["PageTitle"] = isRtl ? "تفاصيل الحصة" : "Session Details";
+    ViewData["BreadcrumbParent"] = isRtl ? "الحصص" : "Sessions";
+    ViewData["BreadcrumbParentUrl"] = "/Sessions";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">@Model.GroupName</h2>
+            <div class="text-muted small">@Model.CourseName — @Model.TeacherName</div>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            @if (Model.IsMakeup)
+            {
+                <span class="badge bg-info-subtle text-info border">@(isRtl ? "حصة تعويضية" : "Makeup Session")</span>
+            }
+            <partial name="_StatusBadge" model="@Model.Status.ToString()" />
+        </div>
+    </div>
+
+    <dl class="row small mb-4">
+        <dt class="col-sm-3 text-muted">@(isRtl ? "بداية الحصة (القاهرة)" : "Start (Cairo)")</dt>
+        <dd class="col-sm-9 sc-tabular">@CairoTimeHelper.Format(Model.StartAtUtc, "yyyy-MM-dd HH:mm")</dd>
+
+        <dt class="col-sm-3 text-muted">@(isRtl ? "نهاية الحصة (القاهرة)" : "End (Cairo)")</dt>
+        <dd class="col-sm-9 sc-tabular">@CairoTimeHelper.Format(Model.EndAtUtc, "yyyy-MM-dd HH:mm")</dd>
+
+        <dt class="col-sm-3 text-muted">@(isRtl ? "القاعة" : "Room")</dt>
+        <dd class="col-sm-9">@(Model.RoomName ?? "-")</dd>
+
+        <dt class="col-sm-3 text-muted">@(isRtl ? "ملاحظات" : "Notes")</dt>
+        <dd class="col-sm-9">@(Model.Notes ?? "-")</dd>
+    </dl>
+
+    @if (canManage && (Model.Status == SessionStatus.Scheduled || Model.Status == SessionStatus.Rescheduled))
+    {
+        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+            <a asp-action="Reschedule" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                <i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>
+                @(isRtl ? "تغيير الموعد (مع فحص التعارض)" : "Reschedule")
+            </a>
+            <a asp-action="Makeup" asp-route-originalSessionId="@Model.Id" class="btn btn-info btn-sm text-white">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                @(isRtl ? "إلغاء وإضافة حصة تعويضية" : "Cancel + Add Makeup")
+            </a>
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger btn-sm" data-sc-confirm="@(isRtl ? "إلغاء الحصة وإرسال إشعار لجميع الطلاب وأولياء الأمور والمدرس؟" : "Cancel session and notify all affected users?")">
+                    <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
+                    @(isRtl ? "إلغاء الحصة" : "Cancel Session")
+                </button>
+            </form>
+        </div>
+    }
+</div>

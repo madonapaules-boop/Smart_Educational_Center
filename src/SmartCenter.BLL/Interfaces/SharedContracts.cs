@@ -4,11 +4,11 @@ using SmartCenter.DAL.Enums;
 namespace SmartCenter.BLL.Interfaces;
 
 // ═══════════ HANDOFF ═══════════════════════════════════════════════════════
-// Task:        T2.1 | Owner: Foundation | Status: DONE
+// Task:        T2.1 + T2.2 | Owner: Foundation + People/Academic | Status: DONE
 // What exists: All shared cross-task BLL interfaces defined in Part 5.4:
 //              ICurrentUserService, IOwnershipService, IAuditService,
-//              INotificationService, IPdfService, IPaymentGateway, IAiService, IEmailSender.
-// Note:        IConflictChecker belongs to T2.2 per Part 5.4.
+//              INotificationService, IPdfService, IPaymentGateway, IAiService,
+//              IEmailSender, and IConflictChecker (T2.2).
 // ═══════════════════════════════════════════════════════════════════════════
 
 public interface ICurrentUserService
@@ -105,4 +105,35 @@ public interface IAiService
 public interface IEmailSender
 {
     Task SendAsync(string toEmail, string subject, string htmlBody, CancellationToken ct = default);
+}
+
+/// <summary>
+/// Schedule and enrollment overlap detection across Teacher, Room, and Student (BR-02, T2.2).
+/// </summary>
+public interface IConflictChecker
+{
+    Task<ConflictResultDto> HasScheduleConflictAsync(
+        int teacherId,
+        int roomId,
+        int termId,
+        DayOfWeek day,
+        TimeSpan startTime,
+        TimeSpan endTime,
+        int? excludeScheduleId = null,
+        int? groupId = null,
+        CancellationToken ct = default);
+
+    Task<ConflictResultDto> HasStudentConflictAsync(
+        int studentId,
+        int groupId,
+        int? excludeGroupId = null,
+        CancellationToken ct = default);
+
+    Task<ConflictResultDto> HasSessionConflictAsync(
+        int groupId,
+        int roomId,
+        DateTime startAtUtc,
+        DateTime endAtUtc,
+        int? excludeSessionId = null,
+        CancellationToken ct = default);
 }

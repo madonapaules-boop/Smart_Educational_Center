@@ -89,6 +89,19 @@ builder.Services.AddScoped<IRegistrationRequestService, RegistrationRequestServi
 builder.Services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 
+// 6b. People & Academic Structure Services (T2.2)
+builder.Services.AddScoped<IConflictChecker, ConflictChecker>();
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<IParentService, ParentService>();
+builder.Services.AddScoped<ITeacherService, TeacherService>();
+builder.Services.AddScoped<IAssistantService, AssistantService>();
+builder.Services.AddScoped<IAcademicTermService, AcademicTermService>();
+builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<IRoomService, RoomService>();
+builder.Services.AddScoped<IGroupService, GroupService>();
+builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<ICalendarService, CalendarService>();
+
 builder.Services.AddScoped<CenterBrandingActionFilter>();
 builder.Services.AddControllersWithViews(options =>
     {

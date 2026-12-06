@@ -34,7 +34,8 @@
     <div class="sc-calendar-grid" role="region" aria-label="@(isRtl ? "تقويم الأسبوع" : "Weekly schedule grid")">
         @for (var i = 0; i < days.Length; i++)
         {
-            var hasItems = sessionsByDay != null && sessionsByDay.TryGetValue(i, out var daySessions) && daySessions.Any();
+            IEnumerable<(string Title, string TimeRange, string Room, string Status, string Url)>? daySessions = null;
+            var hasItems = sessionsByDay != null && sessionsByDay.TryGetValue(i, out daySessions) && daySessions.Any();
             <div class="sc-calendar-day">
                 <div class="sc-calendar-day-header">
                     <span>@days[i]</span>

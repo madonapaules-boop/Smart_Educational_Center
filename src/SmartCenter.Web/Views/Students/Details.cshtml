@@ -1,0 +1,119 @@
+@using System.Globalization
+@model StudentDetailDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    ViewData["Title"] = Model.FullName;
+    ViewData["PageTitle"] = Model.FullName;
+    ViewData["BreadcrumbParent"] = isRtl ? "الطلاب" : "Students";
+    ViewData["BreadcrumbParentUrl"] = "/Students";
+    ViewData["PrimaryActionText"] = isRtl ? "بطاقة QR" : "QR ID Card";
+    ViewData["PrimaryActionUrl"] = $"/Students/QrCard/{Model.Id}";
+    ViewData["PrimaryActionIcon"] = "bi-qr-code";
+    if (isAdmin)
+    {
+        ViewData["SecondaryActionText"] = isRtl ? "تعديل" : "Edit";
+        ViewData["SecondaryActionUrl"] = $"/Students/Edit/{Model.Id}";
+        ViewData["SecondaryActionIcon"] = "bi-pencil";
+    }
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="sc-card p-4 text-center">
+            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+            {
+                <img src="@Model.PhotoPath" alt="@Model.FullName" class="rounded-circle object-fit-cover mb-3 border" style="width: 112px; height: 112px;" />
+            }
+            else
+            {
+                <div class="sc-avatar mx-auto mb-3" style="width: 84px; height: 84px; font-size: 2rem;">@Model.FullName.Substring(0, 1)</div>
+            }
+            <h2 class="h5 fw-bold mb-1">@Model.FullName</h2>
+            <div class="sc-mono text-muted mb-2">@Model.StudentCode</div>
+            <div class="mb-3">
+                <partial name="_StatusBadge" model="@(Model.IsDeleted ? "Rejected" : Model.IsActive ? "Active" : "Closed")" />
+            </div>
+            <dl class="text-start small mb-0">
+                <dt class="text-muted">@(isRtl ? "البريد الإلكتروني" : "Email")</dt>
+                <dd class="mb-2">@Model.Email</dd>
+                <dt class="text-muted">@(isRtl ? "الهاتف" : "Phone")</dt>
+                <dd class="mb-2 sc-tabular">@(Model.Phone ?? "-")</dd>
+                <dt class="text-muted">@(isRtl ? "الصف الدراسي" : "Grade Level")</dt>
+                <dd class="mb-0">@(Model.GradeLevel ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="sc-card p-4 mb-3">
+            <h3 class="h6 fw-bold mb-3">@(isRtl ? "المجموعات المسجل بها" : "Group Enrollments")</h3>
+            @if (!Model.Enrollments.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا توجد تسجيلات حالياً." : "No enrollments yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "المجموعة" : "Group")</th>
+                                <th>@(isRtl ? "الكورس" : "Course")</th>
+                                <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                                <th>@(isRtl ? "الحالة" : "Status")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.Enrollments)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Groups" asp-action="Details" asp-route-id="@e.GroupId" class="fw-semibold text-decoration-none">@e.GroupName</a></td>
+                                    <td>@e.CourseName</td>
+                                    <td>@e.TeacherName</td>
+                                    <td><partial name="_StatusBadge" model="@e.Status.ToString()" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="sc-card p-4">
+            <h3 class="h6 fw-bold mb-3">@(isRtl ? "أولياء الأمور المرتبطون" : "Linked Parents")</h3>
+            @if (!Model.Parents.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا يوجد ولي أمر مرتبط." : "No linked parents.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "الاسم" : "Name")</th>
+                                <th>@(isRtl ? "الصلة" : "Relationship")</th>
+                                <th>@(isRtl ? "الهاتف" : "Phone")</th>
+                                <th>@(isRtl ? "البريد" : "Email")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.Parents)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@p.ParentName</td>
+                                    <td>@p.Relationship</td>
+                                    <td class="sc-tabular">@p.Phone</td>
+                                    <td>@p.Email</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

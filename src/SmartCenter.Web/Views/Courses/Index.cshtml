@@ -1,0 +1,68 @@
+@using System.Globalization
+@model CoursesIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الكورسات والمناهج" : "Courses";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الأكاديميا" : "Academics";
+    ViewData["PrimaryActionText"] = isRtl ? "إضافة كورس" : "Add Course";
+    ViewData["PrimaryActionUrl"] = "/Courses/Create";
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الكود" : "Code")</th>
+                        <th>@(isRtl ? "اسم الكورس" : "Course Name")</th>
+                        <th>@(isRtl ? "الصف" : "Grade Level")</th>
+                        <th>@(isRtl ? "المجموعات" : "Groups")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="sc-mono small">@(c.Code ?? "-")</td>
+                            <td class="fw-semibold">@c.Name</td>
+                            <td>@(c.GradeLevel ?? "-")</td>
+                            <td class="sc-tabular">@c.GroupCount</td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                @if (c.GroupCount == 0)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-sc-confirm="@(isRtl ? "حذف هذا الكورس؟" : "Delete this course?")">
+                                            @(isRtl ? "حذف" : "Delete")
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

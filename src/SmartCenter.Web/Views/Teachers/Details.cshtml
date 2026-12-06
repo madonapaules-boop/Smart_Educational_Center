@@ -1,0 +1,70 @@
+@using System.Globalization
+@model TeacherDetailDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = Model.FullName;
+    ViewData["PageTitle"] = Model.FullName;
+    ViewData["BreadcrumbParent"] = isRtl ? "المدرسون" : "Teachers";
+    ViewData["BreadcrumbParentUrl"] = "/Teachers";
+    if (User.IsInRole(RoleNames.Admin))
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تعديل" : "Edit";
+        ViewData["PrimaryActionUrl"] = $"/Teachers/Edit/{Model.Id}";
+        ViewData["PrimaryActionIcon"] = "bi-pencil";
+    }
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="sc-card p-4">
+            <h2 class="h6 fw-bold mb-3">@(isRtl ? "بيانات المدرس" : "Teacher Info")</h2>
+            <dl class="small mb-0">
+                <dt class="text-muted">@(isRtl ? "التخصص" : "Specialization")</dt>
+                <dd class="mb-2">@(Model.Specialization ?? "-")</dd>
+                <dt class="text-muted">@(isRtl ? "البريد الإلكتروني" : "Email")</dt>
+                <dd class="mb-2">@Model.Email</dd>
+                <dt class="text-muted">@(isRtl ? "الهاتف" : "Phone")</dt>
+                <dd class="mb-2 sc-tabular">@(Model.Phone ?? "-")</dd>
+                <dt class="text-muted">@(isRtl ? "الحالة" : "Status")</dt>
+                <dd class="mb-0"><partial name="_StatusBadge" model="@(Model.IsActive ? "Active" : "Closed")" /></dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="sc-card p-4">
+            <h3 class="h6 fw-bold mb-3">@(isRtl ? "المجموعات المسندة" : "Assigned Groups")</h3>
+            @if (!Model.Groups.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا توجد مجموعات مسندة." : "No assigned groups.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "المجموعة" : "Group")</th>
+                                <th>@(isRtl ? "الكورس" : "Course")</th>
+                                <th>@(isRtl ? "الطلاب / السعة" : "Enrolled / Capacity")</th>
+                                <th>@(isRtl ? "الحالة" : "Status")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var g in Model.Groups)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Groups" asp-action="Details" asp-route-id="@g.GroupId" class="fw-semibold text-decoration-none">@g.GroupName</a></td>
+                                    <td>@g.CourseName</td>
+                                    <td class="sc-tabular">@g.ActiveStudentsCount / @g.Capacity</td>
+                                    <td><partial name="_StatusBadge" model="@(g.IsActive ? "Active" : "Closed")" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

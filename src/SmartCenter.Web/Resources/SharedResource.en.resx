@@ -27,4 +27,15 @@
   <data name="InvalidLogin" xml:space="preserve"><value>Invalid email or password.</value></data>
   <data name="AccountDeactivated" xml:space="preserve"><value>This account is deactivated or deleted. Please contact administration.</value></data>
   <data name="SavedSuccess" xml:space="preserve"><value>Changes saved successfully.</value></data>
+  <data name="StudentsTitle" xml:space="preserve"><value>Students</value></data>
+  <data name="ParentsTitle" xml:space="preserve"><value>Parents</value></data>
+  <data name="TeachersTitle" xml:space="preserve"><value>Teachers</value></data>
+  <data name="AssistantsTitle" xml:space="preserve"><value>Assistants</value></data>
+  <data name="AcademicTermsTitle" xml:space="preserve"><value>Academic Terms</value></data>
+  <data name="CoursesTitle" xml:space="preserve"><value>Courses</value></data>
+  <data name="RoomsTitle" xml:space="preserve"><value>Rooms</value></data>
+  <data name="GroupsTitle" xml:space="preserve"><value>Groups &amp; Waitlists</value></data>
+  <data name="SessionsTitle" xml:space="preserve"><value>Sessions</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Weekly Calendar</value></data>
+  <data name="NoConflicts" xml:space="preserve"><value>No scheduling conflicts detected</value></data>
 </root>

@@ -1,0 +1,71 @@
+@using System.Globalization
+@model SessionMakeupViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إضافة حصة تعويضية" : "Add Makeup Session";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الحصص" : "Sessions";
+    ViewData["BreadcrumbParentUrl"] = "/Sessions";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 640px;">
+    <form asp-action="Makeup" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="OriginalSessionId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="GroupId" class="form-label">@(isRtl ? "المجموعة" : "Group") *</label>
+                <select asp-for="GroupId" class="form-select" required>
+                    <option value="">-- @(isRtl ? "اختر المجموعة" : "Select Group") --</option>
+                    @foreach (var g in Model.GroupOptions)
+                    {
+                        <option value="@g.Id">@g.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RoomId" class="form-label">@(isRtl ? "القاعة" : "Room") *</label>
+                <select asp-for="RoomId" class="form-select" required>
+                    <option value="">-- @(isRtl ? "اختر القاعة" : "Select Room") --</option>
+                    @foreach (var r in Model.RoomOptions)
+                    {
+                        <option value="@r.Id">@r.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CairoDate" class="form-label">@(isRtl ? "التاريخ" : "Date") *</label>
+                <input asp-for="CairoDate" type="date" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StartTime" class="form-label">@(isRtl ? "من" : "Start") *</label>
+                <input asp-for="StartTime" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EndTime" class="form-label">@(isRtl ? "إلى" : "End") *</label>
+                <input asp-for="EndTime" type="time" class="form-control" required />
+            </div>
+            @if (Model.OriginalSessionId.HasValue)
+            {
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input asp-for="CancelOriginalSession" class="form-check-input" />
+                        <label asp-for="CancelOriginalSession" class="form-check-label">@(isRtl ? "إلغاء الحصة الأصلية تلقائياً" : "Cancel Original Session")</label>
+                    </div>
+                </div>
+            }
+            <div class="col-12">
+                <label asp-for="Notes" class="form-label">@(isRtl ? "ملاحظات" : "Notes")</label>
+                <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ وإشعار المتأثرين" : "Create Makeup & Notify")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

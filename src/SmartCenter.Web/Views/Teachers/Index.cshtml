@@ -1,0 +1,64 @@
+@using System.Globalization
+@model TeachersIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "المدرسون" : "Teachers";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الأشخاص" : "People";
+    ViewData["PrimaryActionText"] = isRtl ? "إضافة مدرس" : "Add Teacher";
+    ViewData["PrimaryActionUrl"] = "/Teachers/Create";
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الاسم" : "Name")</th>
+                        <th>@(isRtl ? "التخصص" : "Specialization")</th>
+                        <th>@(isRtl ? "البريد الإلكتروني" : "Email")</th>
+                        <th>@(isRtl ? "الهاتف" : "Phone")</th>
+                        <th>@(isRtl ? "المجموعات النشطة" : "Active Groups")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold"><a asp-action="Details" asp-route-id="@t.Id" class="text-decoration-none">@t.FullName</a></td>
+                            <td>@(t.Specialization ?? "-")</td>
+                            <td>@t.Email</td>
+                            <td class="sc-tabular">@(t.Phone ?? "-")</td>
+                            <td class="sc-tabular">@t.ActiveGroupCount</td>
+                            <td><partial name="_StatusBadge" model="@(t.IsActive ? "Active" : "Closed")" /></td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "التفاصيل" : "Details")</a>
+                                <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

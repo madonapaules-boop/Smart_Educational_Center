@@ -1,0 +1,46 @@
+@using System.Globalization
+@model AssistantEditViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل المساعد وصلاحياته" : "Edit Assistant";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المساعدون" : "Assistants";
+    ViewData["BreadcrumbParentUrl"] = "/Assistants";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 720px;">
+    <form asp-action="Edit" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name") *</label>
+                <input asp-for="FullName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "الهاتف" : "Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">@(isRtl ? "حساب نشط" : "Active")</label></div>
+            </div>
+        </div>
+        <hr class="my-4" />
+        <h3 class="h6 fw-bold mb-3">@(isRtl ? "صلاحيات المساعد (BR-14)" : "Assistant Permissions (BR-14)")</h3>
+        <div class="row g-2">
+            <div class="col-sm-6"><div class="form-check form-switch"><input asp-for="CanTakeAttendance" class="form-check-input" /><label asp-for="CanTakeAttendance" class="form-check-label">@(isRtl ? "تسجيل الحضور والغياب" : "Can Take Attendance")</label></div></div>
+            <div class="col-sm-6"><div class="form-check form-switch"><input asp-for="CanRecordPayments" class="form-check-input" /><label asp-for="CanRecordPayments" class="form-check-label">@(isRtl ? "تسجيل المدفوعات" : "Can Record Payments")</label></div></div>
+            <div class="col-sm-6"><div class="form-check form-switch"><input asp-for="CanViewStudents" class="form-check-input" /><label asp-for="CanViewStudents" class="form-check-label">@(isRtl ? "عرض الطلاب" : "Can View Students")</label></div></div>
+            <div class="col-sm-6"><div class="form-check form-switch"><input asp-for="CanManageSchedule" class="form-check-input" /><label asp-for="CanManageSchedule" class="form-check-label">@(isRtl ? "إدارة الجداول والحصص" : "Can Manage Schedule")</label></div></div>
+            <div class="col-sm-6"><div class="form-check form-switch"><input asp-for="CanViewReports" class="form-check-input" /><label asp-for="CanViewReports" class="form-check-label">@(isRtl ? "عرض التقارير" : "Can View Reports")</label></div></div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ التعديلات" : "Save Changes")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "رجوع" : "Back")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
