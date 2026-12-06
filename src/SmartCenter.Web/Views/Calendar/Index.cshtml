@@ -1,0 +1,98 @@
+@using System.Globalization
+@model WeeklyCalendarViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الجدول الأسبوعي" : "Weekly Calendar";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = $"{Model.Calendar.WeekStartCairo:yyyy-MM-dd} — {Model.Calendar.WeekEndCairo:yyyy-MM-dd}";
+    var prevWeek = Model.Calendar.WeekStartCairo.AddDays(-7).ToString("yyyy-MM-dd");
+    var nextWeek = Model.Calendar.WeekStartCairo.AddDays(7).ToString("yyyy-MM-dd");
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex gap-2">
+            <a asp-action="Index" asp-route-weekDate="@prevWeek" asp-route-groupId="@Model.GroupId" asp-route-teacherId="@Model.TeacherId" asp-route-roomId="@Model.RoomId" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-chevron-left sc-flip-rtl" aria-hidden="true"></i>
+                @(isRtl ? "الأسبوع السابق" : "Previous Week")
+            </a>
+            <a asp-action="Index" asp-route-groupId="@Model.GroupId" asp-route-teacherId="@Model.TeacherId" asp-route-roomId="@Model.RoomId" class="btn btn-sm btn-outline-primary">
+                @(isRtl ? "الأسبوع الحالي" : "Current Week")
+            </a>
+            <a asp-action="Index" asp-route-weekDate="@nextWeek" asp-route-groupId="@Model.GroupId" asp-route-teacherId="@Model.TeacherId" asp-route-roomId="@Model.RoomId" class="btn btn-sm btn-outline-secondary">
+                @(isRtl ? "الأسبوع التالي" : "Next Week")
+                <i class="bi bi-chevron-right sc-flip-rtl" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div>
+            @if (!Model.Calendar.HasAnyConflicts)
+            {
+                <span class="sc-badge sc-badge-success">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    @(isRtl ? "لا توجد أي تعارضات في الجدول" : "No scheduling conflicts detected")
+                </span>
+            }
+            else
+            {
+                <span class="sc-badge sc-badge-danger">
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                    @(isRtl ? $"تم اكتشاف {Model.Calendar.DetectedConflicts.Count} تعارض" : $"{Model.Calendar.DetectedConflicts.Count} conflict(s) detected")
+                </span>
+            }
+        </div>
+    </div>
+
+    @if (User.IsInRole(RoleNames.Admin))
+    {
+        <form method="get" class="row g-2 mt-2 align-items-end">
+            <input type="hidden" name="weekDate" value="@Model.WeekDate.ToString("yyyy-MM-dd")" />
+            <div class="col-md-3">
+                <select name="groupId" class="form-select form-select-sm">
+                    <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                    @foreach (var g in Model.GroupOptions)
+                    {
+                        <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="teacherId" class="form-select form-select-sm">
+                    <option value="">@(isRtl ? "كل المدرسين" : "All Teachers")</option>
+                    @foreach (var t in Model.TeacherOptions)
+                    {
+                        <option value="@t.Id" selected="@(Model.TeacherId == t.Id ? "selected" : null)">@t.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="roomId" class="form-select form-select-sm">
+                    <option value="">@(isRtl ? "كل القاعات" : "All Rooms")</option>
+                    @foreach (var r in Model.RoomOptions)
+                    {
+                        <option value="@r.Id" selected="@(Model.RoomId == r.Id ? "selected" : null)">@r.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+            </div>
+        </form>
+    }
+</div>
+
+@if (Model.Calendar.HasAnyConflicts)
+{
+    <div class="alert alert-danger small">
+        <ul class="mb-0">
+            @foreach (var c in Model.Calendar.DetectedConflicts)
+            {
+                <li>@c.Details</li>
+            }
+        </ul>
+    </div>
+}
+
+<partial name="_CalendarGrid" />

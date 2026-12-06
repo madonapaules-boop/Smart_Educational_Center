@@ -6,25 +6,7 @@ namespace SmartCenter.Web.Helpers;
 
 public static class CairoTimeHelper
 {
-    private static readonly TimeZoneInfo CairoTz = ResolveCairoTimeZone();
-
-    private static TimeZoneInfo ResolveCairoTimeZone()
-    {
-        try { return TimeZoneInfo.FindSystemTimeZoneById("Egypt Standard Time"); }
-        catch
-        {
-            try { return TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo"); }
-            catch { return TimeZoneInfo.Utc; }
-        }
-    }
-
-    public static DateTime ToCairo(DateTime utcDateTime)
-    {
-        var utc = utcDateTime.Kind == DateTimeKind.Utc
-            ? utcDateTime
-            : DateTime.SpecifyKind(utcDateTime, DateTimeKind.Utc);
-        return TimeZoneInfo.ConvertTimeFromUtc(utc, CairoTz);
-    }
+    public static DateTime ToCairo(DateTime utcDateTime) => CairoTimeConverter.ToCairo(utcDateTime);
 
     public static string Format(DateTime utcDateTime, string format = "yyyy-MM-dd HH:mm")
     {

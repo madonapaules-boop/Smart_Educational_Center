@@ -1,0 +1,104 @@
+@using System.Globalization
+@model GroupsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var canCreate = User.IsInRole(RoleNames.Admin);
+    ViewData["Title"] = isRtl ? "المجموعات وقوائم الانتظار" : "Groups & Waitlists";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الأكاديميا" : "Academics";
+    if (canCreate)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إضافة مجموعة" : "Add Group";
+        ViewData["PrimaryActionUrl"] = "/Groups/Create";
+    }
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-4">
+            <select name="courseId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل الكورسات" : "All Courses")</option>
+                @foreach (var c in Model.CourseOptions)
+                {
+                    <option value="@c.Id" selected="@(Model.CourseId == c.Id ? "selected" : null)">@c.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="teacherId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المدرسين" : "All Teachers")</option>
+                @foreach (var t in Model.TeacherOptions)
+                {
+                    <option value="@t.Id" selected="@(Model.TeacherId == t.Id ? "selected" : null)">@t.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Apply")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "الكورس" : "Course")</th>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "السعة" : "Capacity")</th>
+                        <th>@(isRtl ? "الانتظار" : "Waitlist")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var g in Model.Results.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@g.Id" class="fw-semibold text-decoration-none">@g.Name</a></td>
+                            <td>@g.CourseName</td>
+                            <td>@g.TeacherName</td>
+                            <td class="sc-tabular">@g.ActiveEnrollmentsCount / @g.Capacity</td>
+                            <td class="sc-tabular">
+                                @if (g.WaitlistCount > 0)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning border">@g.WaitlistCount</span>
+                                }
+                                else
+                                {
+                                    <span>0</span>
+                                }
+                            </td>
+                            <td><partial name="_StatusBadge" model="@(g.IsActive ? "Active" : "Closed")" /></td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "إدارة المجموعة" : "Manage")</a>
+                                @if (canCreate)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

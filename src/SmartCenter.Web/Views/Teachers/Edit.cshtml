@@ -1,0 +1,44 @@
+@using System.Globalization
+@model TeacherEditViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل بيانات المدرس" : "Edit Teacher";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المدرسون" : "Teachers";
+    ViewData["BreadcrumbParentUrl"] = "/Teachers";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 680px;">
+    <form asp-action="Edit" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name") *</label>
+                <input asp-for="FullName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "الهاتف" : "Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Specialization" class="form-label">@(isRtl ? "التخصص" : "Specialization")</label>
+                <input asp-for="Specialization" class="form-control" />
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">@(isRtl ? "حساب نشط" : "Active")</label>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ التعديلات" : "Save Changes")</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">@(isRtl ? "رجوع" : "Back")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,81 @@
+@using System.Globalization
+@model AcademicTermsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الأعوام والفصول الدراسية" : "Academic Terms";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الأكاديميا" : "Academics";
+    ViewData["PrimaryActionText"] = isRtl ? "إضافة فصل دراسي" : "Add Term";
+    ViewData["PrimaryActionUrl"] = "/AcademicTerms/Create";
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الفصل الدراسي" : "Term Name")</th>
+                        <th>@(isRtl ? "العام الدراسي" : "Academic Year")</th>
+                        <th>@(isRtl ? "البداية" : "Start Date")</th>
+                        <th>@(isRtl ? "النهاية" : "End Date")</th>
+                        <th>@(isRtl ? "الجداول" : "Schedules")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@t.Name</td>
+                            <td class="sc-tabular">@t.AcademicYear</td>
+                            <td class="sc-tabular">@t.StartDate.ToString("yyyy-MM-dd")</td>
+                            <td class="sc-tabular">@t.EndDate.ToString("yyyy-MM-dd")</td>
+                            <td class="sc-tabular">@t.ScheduleCount</td>
+                            <td>
+                                @if (t.IsCurrent)
+                                {
+                                    <partial name="_StatusBadge" model="@("Active")" view-data='@new ViewDataDictionary(ViewData) { ["BadgeText"] = isRtl ? "الفصل الحالي" : "Current" }' />
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted border">@(isRtl ? "غير حالي" : "Inactive")</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    @if (!t.IsCurrent)
+                                    {
+                                        <form asp-action="SetCurrent" asp-route-id="@t.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-success">@(isRtl ? "تعيين كحالي" : "Set Current")</button>
+                                        </form>
+                                    }
+                                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

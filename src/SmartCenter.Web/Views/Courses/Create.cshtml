@@ -1,0 +1,43 @@
+@using System.Globalization
+@model CourseFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? (isRtl ? "تعديل الكورس" : "Edit Course") : (isRtl ? "إضافة كورس" : "Add Course");
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الكورسات" : "Courses";
+    ViewData["BreadcrumbParentUrl"] = "/Courses";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 640px;">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label">@(isRtl ? "اسم الكورس" : "Course Name") *</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Code" class="form-label">@(isRtl ? "الكود" : "Code")</label>
+                <input asp-for="Code" class="form-control sc-mono" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="GradeLevel" class="form-label">@(isRtl ? "الصف الدراسي" : "Grade Level")</label>
+                <input asp-for="GradeLevel" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label">@(isRtl ? "الوصف" : "Description")</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ" : "Save")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

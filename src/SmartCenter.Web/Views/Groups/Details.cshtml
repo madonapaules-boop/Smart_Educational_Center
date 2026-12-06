@@ -1,0 +1,351 @@
+@using System.Globalization
+@model GroupDetailsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var g = Model.Group;
+    ViewData["Title"] = g.Name;
+    ViewData["PageTitle"] = g.Name;
+    ViewData["BreadcrumbParent"] = isRtl ? "المجموعات" : "Groups";
+    ViewData["BreadcrumbParentUrl"] = "/Groups";
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تعديل المجموعة" : "Edit Group";
+        ViewData["PrimaryActionUrl"] = $"/Groups/Edit/{g.Id}";
+        ViewData["PrimaryActionIcon"] = "bi-pencil";
+    }
+    var pct = g.Capacity > 0 ? Math.Min(100, (int)Math.Round(g.ActiveEnrollmentsCount * 100.0 / g.Capacity)) : 0;
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="sc-card p-3 h-100">
+            <div class="small text-muted">@(isRtl ? "الكورس والمدرس" : "Course & Teacher")</div>
+            <div class="fw-bold mt-1">@g.CourseName</div>
+            <div class="small text-muted">@g.TeacherName</div>
+            @if (!string.IsNullOrWhiteSpace(g.Level))
+            {
+                <div class="small mt-1"><span class="badge bg-light text-dark border">@g.Level</span></div>
+            }
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3 h-100">
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">@(isRtl ? "الطلاب المسجلون / السعة" : "Enrolled / Capacity")</span>
+                <span class="fw-bold sc-tabular">@g.ActiveEnrollmentsCount / @g.Capacity</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar @(pct >= 100 ? "bg-danger" : "bg-primary")" style="width: @pct%"></div>
+            </div>
+            <div class="small text-muted mt-2 sc-tabular">
+                @(isRtl ? "قائمة الانتظار" : "Waitlist"): <strong>@g.Waitlist.Count</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="small text-muted mb-1">@(isRtl ? "الحالة" : "Status")</div>
+                <partial name="_StatusBadge" model="@(g.IsActive ? "Active" : "Closed")" />
+            </div>
+            <a asp-controller="Calendar" asp-action="Index" asp-route-groupId="@g.Id" class="btn btn-sm btn-outline-primary mt-2">
+                <i class="bi bi-calendar3-week me-1" aria-hidden="true"></i>
+                @(isRtl ? "عرض في التقويم الأسبوعي" : "View on Weekly Calendar")
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Weekly Schedule Slots + Auto Session Generation -->
+    <div class="col-lg-6">
+        <div class="sc-card p-4 mb-3">
+            <h2 class="h6 fw-bold mb-3">@(isRtl ? "الجدول الأسبوعي وتوليد الحصص التلقائي" : "Weekly Schedule & Auto Sessions")</h2>
+
+            @if (!g.Schedules.Any())
+            {
+                <p class="text-muted small">@(isRtl ? "لم يتم تحديد مواعيد أسبوعية بعد." : "No weekly slots configured yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "اليوم" : "Day")</th>
+                                <th>@(isRtl ? "الوقت" : "Time")</th>
+                                <th>@(isRtl ? "القاعة" : "Room")</th>
+                                <th>@(isRtl ? "الفصل" : "Term")</th>
+                                @if (Model.CanManage) { <th></th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sch in g.Schedules)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@sch.DayOfWeek</td>
+                                    <td class="sc-tabular">@sch.StartTime.ToString(@"hh\:mm") - @sch.EndTime.ToString(@"hh\:mm")</td>
+                                    <td>@sch.RoomName</td>
+                                    <td class="small text-muted">@sch.TermName</td>
+                                    @if (Model.CanManage)
+                                    {
+                                        <td class="text-end">
+                                            <form asp-action="DeleteSchedule" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="scheduleId" value="@sch.Id" />
+                                                <input type="hidden" name="groupId" value="@g.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" data-sc-confirm="@(isRtl ? "إلغاء الموعد والحصص المستقبلية؟" : "Remove slot and cancel future sessions?")">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (Model.CanManage)
+            {
+                <hr />
+                <h3 class="h6 fw-semibold mb-2">@(isRtl ? "إضافة موعد أسبوعي (مع فحص التعارضات)" : "Add Weekly Slot (Conflict-Checked)")</h3>
+                <form asp-action="AddSchedule" method="post" class="row g-2" data-sc-loading-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="groupId" value="@g.Id" />
+                    <div class="col-md-6">
+                        <label class="form-label small">@(isRtl ? "الفصل الدراسي" : "Academic Term")</label>
+                        <select name="scheduleTermId" class="form-select form-select-sm" required>
+                            @foreach (var t in Model.TermOptions)
+                            {
+                                <option value="@t.Id">@t.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">@(isRtl ? "القاعة" : "Room")</label>
+                        <select name="scheduleRoomId" class="form-select form-select-sm" required>
+                            @foreach (var r in Model.RoomOptions)
+                            {
+                                <option value="@r.Id">@r.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">@(isRtl ? "اليوم" : "Day")</label>
+                        <select name="scheduleDayOfWeek" class="form-select form-select-sm" required>
+                            @foreach (DayOfWeek d in Enum.GetValues<DayOfWeek>())
+                            {
+                                <option value="@d">@d</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">@(isRtl ? "من" : "Start")</label>
+                        <input type="time" name="scheduleStartTime" value="16:00" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">@(isRtl ? "إلى" : "End")</label>
+                        <input type="time" name="scheduleEndTime" value="18:00" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>
+                            @(isRtl ? "إضافة وتوليد الحصص" : "Add Slot & Generate Sessions")
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+
+        <!-- Upcoming Sessions -->
+        <div class="sc-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">@(isRtl ? "الحصص المجدولة" : "Sessions")</h2>
+                @if (Model.CanManage)
+                {
+                    <a asp-controller="Sessions" asp-action="Makeup" asp-route-groupId="@g.Id" class="btn btn-sm btn-outline-primary">
+                        @(isRtl ? "+ حصة تعويضية" : "+ Makeup Session")
+                    </a>
+                }
+            </div>
+            @if (!g.UpcomingSessions.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا توجد حصص مولّدة بعد." : "No sessions generated yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "التاريخ والوقت (القاهرة)" : "Cairo Date/Time")</th>
+                                <th>@(isRtl ? "القاعة" : "Room")</th>
+                                <th>@(isRtl ? "الحالة" : "Status")</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in g.UpcomingSessions)
+                            {
+                                <tr>
+                                    <td class="sc-tabular small">
+                                        @CairoTimeHelper.Format(s.StartAtUtc, "yyyy-MM-dd HH:mm")
+                                        @if (s.IsMakeup) { <span class="badge bg-info-subtle text-info ms-1">Makeup</span> }
+                                    </td>
+                                    <td class="small">@(s.RoomName ?? "-")</td>
+                                    <td><partial name="_StatusBadge" model="@s.Status.ToString()" /></td>
+                                    <td class="text-end">
+                                        <a asp-controller="Sessions" asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "إدارة" : "Open")</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Enrollments & Waitlist -->
+    <div class="col-lg-6">
+        @if (Model.CanManage)
+        {
+            <div class="sc-card p-4 mb-3">
+                <h2 class="h6 fw-bold mb-3">@(isRtl ? "تسجيل طالب في المجموعة" : "Enroll Student")</h2>
+                <form asp-action="Enroll" method="post" class="row g-2 align-items-end" data-sc-loading-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="groupId" value="@g.Id" />
+                    <div class="col-md-8">
+                        <label class="form-label small">@(isRtl ? "الطالب" : "Student")</label>
+                        <select name="enrollStudentId" class="form-select form-select-sm" required>
+                            <option value="">-- @(isRtl ? "اختر طالباً" : "Select Student") --</option>
+                            @foreach (var s in Model.StudentOptions)
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "تسجيل / انتظار" : "Enroll / Waitlist")</button>
+                    </div>
+                </form>
+            </div>
+        }
+
+        <div class="sc-card p-4 mb-3">
+            <h2 class="h6 fw-bold mb-3">@(isRtl ? "الطلاب المسجلون" : "Active Enrollments") (@g.Enrollments.Count)</h2>
+            @if (!g.Enrollments.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا يوجد طلاب مسجلون حالياً." : "No enrolled students yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "الكود" : "Code")</th>
+                                <th>@(isRtl ? "الطالب" : "Student")</th>
+                                @if (Model.CanManage) { <th class="text-end">@(isRtl ? "نقل / سحب" : "Transfer / Drop")</th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in g.Enrollments)
+                            {
+                                <tr>
+                                    <td class="sc-mono small">@e.StudentCode</td>
+                                    <td><a asp-controller="Students" asp-action="Details" asp-route-id="@e.StudentId" class="fw-semibold text-decoration-none">@e.StudentName</a></td>
+                                    @if (Model.CanManage)
+                                    {
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">
+                                                @if (Model.TransferGroupOptions.Any())
+                                                {
+                                                    <form asp-action="Transfer" method="post" class="d-inline-flex gap-1">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="enrollmentId" value="@e.EnrollmentId" />
+                                                        <input type="hidden" name="groupId" value="@g.Id" />
+                                                        <select name="targetGroupId" class="form-select form-select-sm" style="width: 140px;" required>
+                                                            <option value="">@(isRtl ? "نقل إلى..." : "Transfer to...")</option>
+                                                            @foreach (var tg in Model.TransferGroupOptions)
+                                                            {
+                                                                <option value="@tg.Id">@tg.Label</option>
+                                                            }
+                                                        </select>
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary">@(isRtl ? "نقل" : "Move")</button>
+                                                    </form>
+                                                }
+                                                <form asp-action="DropEnrollment" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="enrollmentId" value="@e.EnrollmentId" />
+                                                    <input type="hidden" name="groupId" value="@g.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-sc-confirm="@(isRtl ? "سحب الطالب وترقية التالي من قائمة الانتظار؟" : "Drop student and auto-promote waitlist?")">
+                                                        @(isRtl ? "سحب" : "Drop")
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="sc-card p-4">
+            <h2 class="h6 fw-bold mb-3">@(isRtl ? "قائمة الانتظار" : "Waitlist Queue") (@g.Waitlist.Count)</h2>
+            @if (!g.Waitlist.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "قائمة الانتظار فارغة." : "Waitlist is empty.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>@(isRtl ? "الكود" : "Code")</th>
+                                <th>@(isRtl ? "الطالب" : "Student")</th>
+                                @if (Model.CanManage) { <th class="text-end">@(isRtl ? "إجراءات" : "Actions")</th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var w in g.Waitlist)
+                            {
+                                <tr>
+                                    <td class="sc-tabular fw-bold">@w.Position</td>
+                                    <td class="sc-mono small">@w.StudentCode</td>
+                                    <td>@w.StudentName</td>
+                                    @if (Model.CanManage)
+                                    {
+                                        <td class="text-end">
+                                            <form asp-action="PromoteWaitlist" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="waitlistEntryId" value="@w.WaitlistEntryId" />
+                                                <input type="hidden" name="groupId" value="@g.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success">@(isRtl ? "ترقية" : "Promote")</button>
+                                            </form>
+                                            <form asp-action="CancelWaitlist" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="waitlistEntryId" value="@w.WaitlistEntryId" />
+                                                <input type="hidden" name="groupId" value="@g.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">@(isRtl ? "إلغاء" : "Cancel")</button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

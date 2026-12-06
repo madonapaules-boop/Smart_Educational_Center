@@ -1,0 +1,70 @@
+@using System.Globalization
+@model StudentImportViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "استيراد الطلاب من Excel" : "Import Students from Excel";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الطلاب" : "Students";
+    ViewData["BreadcrumbParentUrl"] = "/Students";
+    ViewData["SecondaryActionText"] = isRtl ? "تحميل نموذج Excel" : "Download Template";
+    ViewData["SecondaryActionUrl"] = "/Students/DownloadImportTemplate";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4 mb-4" style="max-width: 720px;">
+    <p class="small text-muted mb-3">
+        @(isRtl
+            ? "الأعمدة المطلوبة بالترتيب: FullName, Email, Phone, GradeLevel, StudentCode (اختياري), Password (اختياري)."
+            : "Columns in order: FullName, Email, Phone, GradeLevel, StudentCode (optional), Password (optional).")
+    </p>
+    <form asp-action="Import" method="post" enctype="multipart/form-data" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="sc-dropzone mb-3" data-sc-dropzone>
+            <input asp-for="ExcelFile" type="file" accept=".xlsx" class="form-control" required />
+            <span asp-validation-for="ExcelFile" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-upload me-1" aria-hidden="true"></i>
+            @(isRtl ? "بدء الاستيراد" : "Import Students")
+        </button>
+    </form>
+</div>
+
+@if (Model.Result != null)
+{
+    <div class="sc-card p-4">
+        <h3 class="h6 fw-bold mb-3">@(isRtl ? "نتائج الاستيراد" : "Import Summary")</h3>
+        <div class="d-flex flex-wrap gap-3 mb-3 sc-tabular">
+            <span class="badge bg-light text-dark border p-2">@(isRtl ? "الإجمالي" : "Total"): @Model.Result.TotalRows</span>
+            <span class="badge bg-success-subtle text-success border p-2">@(isRtl ? "تم الاستيراد" : "Imported"): @Model.Result.ImportedCount</span>
+            <span class="badge bg-danger-subtle text-danger border p-2">@(isRtl ? "تم التخطي" : "Skipped"): @Model.Result.SkippedCount</span>
+        </div>
+
+        @if (Model.Result.RowErrors.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "رقم الصف" : "Row")</th>
+                            <th>@(isRtl ? "المعرّف" : "Identifier")</th>
+                            <th>@(isRtl ? "الخطأ" : "Error")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var err in Model.Result.RowErrors)
+                        {
+                            <tr>
+                                <td class="sc-tabular">@err.RowNumber</td>
+                                <td>@err.Identifier</td>
+                                <td class="text-danger">@err.Error</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

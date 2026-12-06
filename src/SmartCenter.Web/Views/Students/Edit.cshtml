@@ -1,0 +1,59 @@
+@using System.Globalization
+@model StudentEditViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل بيانات الطالب" : "Edit Student";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الطلاب" : "Students";
+    ViewData["BreadcrumbParentUrl"] = "/Students";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 720px;">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ExistingPhotoPath" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name") *</label>
+                <input asp-for="FullName" class="form-control" required />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StudentCode" class="form-label">@(isRtl ? "كود الطالب" : "Student Code")</label>
+                <input asp-for="StudentCode" class="form-control sc-mono" />
+                <span asp-validation-for="StudentCode" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "رقم الهاتف" : "Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="GradeLevel" class="form-label">@(isRtl ? "الصف الدراسي" : "Grade Level")</label>
+                <input asp-for="GradeLevel" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="PhotoFile" class="form-label">@(isRtl ? "تحديث الصورة" : "Update Photo")</label>
+                @if (!string.IsNullOrWhiteSpace(Model.ExistingPhotoPath))
+                {
+                    <div class="mb-2"><img src="@Model.ExistingPhotoPath" alt="@Model.FullName" style="max-height: 80px;" class="rounded border p-1" /></div>
+                }
+                <div class="sc-dropzone" data-sc-dropzone>
+                    <input asp-for="PhotoFile" type="file" accept="image/*" class="form-control" />
+                </div>
+                <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ التعديلات" : "Save Changes")</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">@(isRtl ? "رجوع" : "Back")</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

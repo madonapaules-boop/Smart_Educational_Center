@@ -1,0 +1,62 @@
+@using System.Globalization
+@model StudentCreateViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إضافة طالب جديد" : "Add Student";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الطلاب" : "Students";
+    ViewData["BreadcrumbParentUrl"] = "/Students";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 720px;">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name") *</label>
+                <input asp-for="FullName" class="form-control" required />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">@(isRtl ? "البريد الإلكتروني" : "Email") *</label>
+                <input asp-for="Email" type="email" class="form-control" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "رقم الهاتف" : "Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="GradeLevel" class="form-label">@(isRtl ? "الصف الدراسي" : "Grade Level")</label>
+                <input asp-for="GradeLevel" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StudentCode" class="form-label">@(isRtl ? "كود الطالب (اختياري)" : "Student Code (Optional)")</label>
+                <input asp-for="StudentCode" class="form-control sc-mono" placeholder="SC-2026-..." />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">@(isRtl ? "كلمة المرور" : "Password") *</label>
+                <input asp-for="Password" type="password" class="form-control" required />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="PhotoFile" class="form-label">@(isRtl ? "الصورة الشخصية" : "Student Photo")</label>
+                <div class="sc-dropzone" data-sc-dropzone>
+                    <input asp-for="PhotoFile" type="file" accept="image/*" class="form-control" />
+                </div>
+                <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ الطالب" : "Save Student")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

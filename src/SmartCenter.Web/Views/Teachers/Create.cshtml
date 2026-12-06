@@ -1,0 +1,45 @@
+@using System.Globalization
+@model TeacherCreateViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "إضافة مدرس" : "Add Teacher";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المدرسون" : "Teachers";
+    ViewData["BreadcrumbParentUrl"] = "/Teachers";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 680px;">
+    <form asp-action="Create" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@(isRtl ? "الاسم الكامل" : "Full Name") *</label>
+                <input asp-for="FullName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">@(isRtl ? "البريد الإلكتروني" : "Email") *</label>
+                <input asp-for="Email" type="email" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@(isRtl ? "الهاتف" : "Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Specialization" class="form-label">@(isRtl ? "التخصص" : "Specialization")</label>
+                <input asp-for="Specialization" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">@(isRtl ? "كلمة المرور" : "Password") *</label>
+                <input asp-for="Password" type="password" class="form-control" required />
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ" : "Save")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

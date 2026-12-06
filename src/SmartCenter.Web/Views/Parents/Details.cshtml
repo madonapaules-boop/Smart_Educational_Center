@@ -1,0 +1,116 @@
+@using System.Globalization
+@model ParentDetailsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    ViewData["Title"] = Model.Parent.FullName;
+    ViewData["PageTitle"] = Model.Parent.FullName;
+    ViewData["BreadcrumbParent"] = isRtl ? "أولياء الأمور" : "Parents";
+    ViewData["BreadcrumbParentUrl"] = "/Parents";
+    if (isAdmin)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تعديل" : "Edit";
+        ViewData["PrimaryActionUrl"] = $"/Parents/Edit/{Model.Parent.Id}";
+        ViewData["PrimaryActionIcon"] = "bi-pencil";
+    }
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="sc-card p-4">
+            <h2 class="h6 fw-bold mb-3">@(isRtl ? "بيانات ولي الأمر" : "Parent Info")</h2>
+            <dl class="small mb-0">
+                <dt class="text-muted">@(isRtl ? "البريد الإلكتروني" : "Email")</dt>
+                <dd class="mb-2">@Model.Parent.Email</dd>
+                <dt class="text-muted">@(isRtl ? "الهاتف" : "Phone")</dt>
+                <dd class="mb-2 sc-tabular">@Model.Parent.Phone</dd>
+                <dt class="text-muted">@(isRtl ? "العنوان" : "Address")</dt>
+                <dd class="mb-0">@(Model.Parent.Address ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (isAdmin)
+        {
+            <div class="sc-card p-4 mb-3">
+                <h3 class="h6 fw-bold mb-3">@(isRtl ? "ربط طالب بولي الأمر" : "Link Student to Parent")</h3>
+                <form asp-action="LinkStudent" method="post" class="row g-2 align-items-end" data-sc-loading-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="parentId" value="@Model.Parent.Id" />
+                    <div class="col-md-6">
+                        <label class="form-label small">@(isRtl ? "الطالب" : "Student")</label>
+                        <select name="studentId" class="form-select form-select-sm" required>
+                            <option value="">-- @(isRtl ? "اختر طالباً" : "Select Student") --</option>
+                            @foreach (var s in Model.StudentOptions)
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">@(isRtl ? "صلة القرابة" : "Relationship")</label>
+                        <select name="relationship" class="form-select form-select-sm">
+                            <option value="Father">@(isRtl ? "الأب (Father)" : "Father")</option>
+                            <option value="Mother">@(isRtl ? "الأم (Mother)" : "Mother")</option>
+                            <option value="Guardian">@(isRtl ? "ولي أمر (Guardian)" : "Guardian")</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "ربط" : "Link")</button>
+                    </div>
+                </form>
+            </div>
+        }
+
+        <div class="sc-card p-4">
+            <h3 class="h6 fw-bold mb-3">@(isRtl ? "الأبناء المرتبطون" : "Linked Students")</h3>
+            @if (!Model.Parent.Children.Any())
+            {
+                <p class="text-muted small mb-0">@(isRtl ? "لا يوجد طلاب مرتبطون حالياً." : "No linked students yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "الكود" : "Code")</th>
+                                <th>@(isRtl ? "الطالب" : "Student")</th>
+                                <th>@(isRtl ? "الصف" : "Grade")</th>
+                                <th>@(isRtl ? "الصلة" : "Relationship")</th>
+                                @if (isAdmin) { <th class="text-end">@(isRtl ? "إجراء" : "Action")</th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Parent.Children)
+                            {
+                                <tr>
+                                    <td class="sc-mono small">@c.StudentCode</td>
+                                    <td><a asp-controller="Students" asp-action="Details" asp-route-id="@c.StudentId" class="fw-semibold text-decoration-none">@c.StudentName</a></td>
+                                    <td>@(c.GradeLevel ?? "-")</td>
+                                    <td>@c.Relationship</td>
+                                    @if (isAdmin)
+                                    {
+                                        <td class="text-end">
+                                            <form asp-action="UnlinkStudent" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="parentId" value="@Model.Parent.Id" />
+                                                <input type="hidden" name="studentId" value="@c.StudentId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" data-sc-confirm="@(isRtl ? "فك ارتباط الطالب؟" : "Unlink this student?")">
+                                                    @(isRtl ? "فك الارتباط" : "Unlink")
+                                                </button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

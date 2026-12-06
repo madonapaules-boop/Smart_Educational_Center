@@ -1,0 +1,90 @@
+@using System.Globalization
+@model SessionsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الحصص" : "Sessions";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الأكاديميا" : "Academics";
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إضافة حصة تعويضية" : "Add Makeup Session";
+        ViewData["PrimaryActionUrl"] = "/Sessions/Makeup";
+    }
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "الكل" : "All")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">@(isRtl ? "الحالة" : "Status")</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "الكل" : "All")</option>
+                @foreach (var st in Enum.GetValues<SessionStatus>())
+                {
+                    <option value="@st" selected="@(Model.Status == st ? "selected" : null)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "بحث" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "القاعة" : "Room")</th>
+                        <th>@(isRtl ? "الموعد (القاهرة)" : "Cairo Time")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@s.Id" class="fw-semibold text-decoration-none">@s.GroupName</a>
+                                @if (s.IsMakeup) { <span class="badge bg-info-subtle text-info ms-1">Makeup</span> }
+                            </td>
+                            <td>@s.TeacherName</td>
+                            <td>@(s.RoomName ?? "-")</td>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(s.StartAtUtc, "yyyy-MM-dd HH:mm") - @CairoTimeHelper.Format(s.EndAtUtc, "HH:mm")</td>
+                            <td><partial name="_StatusBadge" model="@s.Status.ToString()" /></td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "التفاصيل" : "Details")</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

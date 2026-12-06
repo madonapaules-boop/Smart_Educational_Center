@@ -1,0 +1,44 @@
+@using System.Globalization
+@model StudentQrCardDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "بطاقة الطالب QR" : "Student QR ID Card";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "الطلاب" : "Students";
+    ViewData["BreadcrumbParentUrl"] = "/Students";
+}
+
+<div class="sc-no-print">
+    <partial name="_PageHeader" />
+</div>
+
+<div class="sc-card p-4 mx-auto text-center" style="max-width: 420px;">
+    <div class="small text-muted fw-semibold mb-1">@Model.CenterName</div>
+    <h2 class="h5 fw-bold mb-3">@(isRtl ? "بطاقة الهوية الذكية للطالب" : "Smart Student ID Card")</h2>
+
+    @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+    {
+        <img src="@Model.PhotoPath" alt="@Model.FullName" class="rounded-circle object-fit-cover mb-2 border" style="width: 84px; height: 84px;" />
+    }
+
+    <div class="fw-bold fs-5">@Model.FullName</div>
+    <div class="text-muted small mb-1">@(Model.GradeLevel ?? "")</div>
+    <div class="sc-mono fw-semibold text-primary mb-3">@Model.StudentCode</div>
+
+    <div class="p-3 bg-white border rounded d-inline-block mb-3">
+        <img src="data:image/png;base64,@Model.QrPngBase64" alt="QR Code for @Model.StudentCode" style="width: 210px; height: 210px;" />
+    </div>
+
+    <div class="small text-muted sc-mono mb-3">@Model.QrToken</div>
+
+    <div class="d-flex justify-content-center gap-2 sc-no-print">
+        <a asp-action="QrImage" asp-route-id="@Model.StudentId" class="btn btn-primary btn-sm">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>
+            @(isRtl ? "تحميل PNG" : "Download PNG")
+        </a>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1" aria-hidden="true"></i>
+            @(isRtl ? "طباعة البطاقة" : "Print Card")
+        </button>
+    </div>
+</div>

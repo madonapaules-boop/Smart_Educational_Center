@@ -27,4 +27,15 @@
   <data name="InvalidLogin" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
   <data name="AccountDeactivated" xml:space="preserve"><value>هذا الحساب معطّل أو محذوف. يرجى التواصل مع الإدارة.</value></data>
   <data name="SavedSuccess" xml:space="preserve"><value>تم حفظ التغييرات بنجاح.</value></data>
+  <data name="StudentsTitle" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="ParentsTitle" xml:space="preserve"><value>أولياء الأمور</value></data>
+  <data name="TeachersTitle" xml:space="preserve"><value>المدرسون</value></data>
+  <data name="AssistantsTitle" xml:space="preserve"><value>المساعدون</value></data>
+  <data name="AcademicTermsTitle" xml:space="preserve"><value>الأعوام والفصول الدراسية</value></data>
+  <data name="CoursesTitle" xml:space="preserve"><value>الكورسات</value></data>
+  <data name="RoomsTitle" xml:space="preserve"><value>القاعات</value></data>
+  <data name="GroupsTitle" xml:space="preserve"><value>المجموعات وقوائم الانتظار</value></data>
+  <data name="SessionsTitle" xml:space="preserve"><value>الحصص</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>الجدول الأسبوعي</value></data>
+  <data name="NoConflicts" xml:space="preserve"><value>لا توجد أي تعارضات في الجدول</value></data>
 </root>

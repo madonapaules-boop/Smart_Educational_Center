@@ -1,0 +1,65 @@
+@using System.Globalization
+@model GroupFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? (isRtl ? "تعديل المجموعة" : "Edit Group") : (isRtl ? "إضافة مجموعة" : "Add Group");
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المجموعات" : "Groups";
+    ViewData["BreadcrumbParentUrl"] = "/Groups";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4" style="max-width: 700px;">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label">@(isRtl ? "اسم المجموعة" : "Group Name") *</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Capacity" class="form-label">@(isRtl ? "السعة القصوى" : "Capacity") *</label>
+                <input asp-for="Capacity" type="number" min="1" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CourseId" class="form-label">@(isRtl ? "الكورس" : "Course") *</label>
+                <select asp-for="CourseId" class="form-select" required>
+                    <option value="">-- @(isRtl ? "اختر الكورس" : "Select Course") --</option>
+                    @foreach (var c in Model.CourseOptions)
+                    {
+                        <option value="@c.Id">@c.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TeacherId" class="form-label">@(isRtl ? "المدرس" : "Teacher") *</label>
+                <select asp-for="TeacherId" class="form-select" required>
+                    <option value="">-- @(isRtl ? "اختر المدرس" : "Select Teacher") --</option>
+                    @foreach (var t in Model.TeacherOptions)
+                    {
+                        <option value="@t.Id">@t.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Level" class="form-label">@(isRtl ? "المستوى" : "Level")</label>
+                <input asp-for="Level" class="form-control" />
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">@(isRtl ? "مجموعة نشطة" : "Active Group")</label>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isRtl ? "حفظ" : "Save")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
