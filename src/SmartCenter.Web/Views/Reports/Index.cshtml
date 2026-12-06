@@ -1,0 +1,48 @@
+@using System.Globalization
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var canFinancial = (ViewData["CanViewFinancial"] as bool?) ?? false;
+    ViewData["Title"] = isRtl ? "مركز التقارير" : "Reports Center";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "تقارير شاملة مع التصدير إلى PDF و Excel" : "Financial, attendance, and performance reports with PDF & Excel export";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3">
+    @if (canFinancial)
+    {
+        <div class="col-md-4">
+            <div class="sc-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="fs-2 text-success mb-2"><i class="bi bi-cash-stack" aria-hidden="true"></i></div>
+                    <h2 class="h5 fw-bold">@(isRtl ? "التقرير المالي" : "Financial Report")</h2>
+                    <p class="text-muted small">@(isRtl ? "التحصيلات، المرتجعات، المصروفات، المتأخرات، وصافي الربح/الخسارة." : "Collections, refunds, expenses, overdue balances, and profit/loss.")</p>
+                </div>
+                <a asp-action="Financial" class="btn btn-primary btn-sm">@(isRtl ? "فتح التقرير المالي" : "Open Financial Report")</a>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-4">
+        <div class="sc-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="fs-2 text-primary mb-2"><i class="bi bi-calendar2-check" aria-hidden="true"></i></div>
+                <h2 class="h5 fw-bold">@(isRtl ? "تقرير الحضور والغياب" : "Attendance Report")</h2>
+                <p class="text-muted small">@(isRtl ? "إحصائيات الحضور والتأخير والغياب ونسبة الالتزام لكل طالب ومجموعة." : "Per-student and per-group attendance rates and counts.")</p>
+            </div>
+            <a asp-action="Attendance" class="btn btn-primary btn-sm">@(isRtl ? "فتح تقرير الحضور" : "Open Attendance Report")</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="sc-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="fs-2 text-info mb-2"><i class="bi bi-graph-up" aria-hidden="true"></i></div>
+                <h2 class="h5 fw-bold">@(isRtl ? "تقرير الأداء الأكاديمي" : "Academic Performance Report")</h2>
+                <p class="text-muted small">@(isRtl ? "متوسطات الواجبات والاختبارات والدرجات اليدوية ومستوى الخطر." : "Assignments, quizzes, manual grades averages, and risk level.")</p>
+            </div>
+            <a asp-action="Performance" class="btn btn-primary btn-sm">@(isRtl ? "فتح تقرير الأداء" : "Open Performance Report")</a>
+        </div>
+    </div>
+</div>

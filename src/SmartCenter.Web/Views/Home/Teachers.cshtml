@@ -1,0 +1,44 @@
+@using System.Globalization
+@model IReadOnlyList<PublicTeacherCardDto>
+@{
+    Layout = "_PublicLayout";
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "المدرسون" : "Teachers";
+}
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">@ViewData["Title"]</h1>
+            <p class="text-muted mb-0">@(isRtl ? "نخبة المدرسين بالسنتر" : "Our qualified center instructors")</p>
+        </div>
+        <a href="/Home/Register" class="btn btn-primary">@(isRtl ? "طلب تسجيل" : "Register Now")</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <partial name="_EmptyState" />
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var t in Model)
+            {
+                <div class="col-md-4">
+                    <div class="sc-card p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="sc-brand-mark"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+                            <div>
+                                <h2 class="h5 fw-bold mb-0">@t.FullName</h2>
+                                <small class="text-primary">@(t.Specialization ?? (isRtl ? "مدرس متخصص" : "Subject Specialist"))</small>
+                            </div>
+                        </div>
+                        <div class="small text-muted">
+                            @(isRtl ? "عدد المجموعات النشطة:" : "Active Groups:") <strong class="sc-tabular">@t.ActiveGroupsCount</strong>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

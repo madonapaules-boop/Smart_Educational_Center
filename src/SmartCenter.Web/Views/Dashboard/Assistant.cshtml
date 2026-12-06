@@ -1,0 +1,92 @@
+@using System.Globalization
+@model AssistantDashboardDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "لوحة تحكم المساعد" : "Assistant Dashboard";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "عمليات الاستقبال اليومية المتاحة حسب صلاحياتك" : "Daily front-desk operations scoped to your permissions";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "حصص اليوم" : "Today's Sessions")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.TodaySessionsCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "أقساط متأخرة" : "Overdue Installments")</div>
+            <div class="fs-3 fw-bold sc-tabular text-danger">@Model.OpenOverdueInstallmentsCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3 d-flex flex-wrap gap-2 align-items-center">
+            @if (Model.CanTakeAttendance)
+            {
+                <a href="/Attendance/QrScanner" class="btn btn-sm btn-primary"><i class="bi bi-qr-code-scan me-1"></i>@(isRtl ? "ماسح QR" : "QR Check-In")</a>
+            }
+            @if (Model.CanRecordPayments)
+            {
+                <a href="/Payments/Record" class="btn btn-sm btn-success"><i class="bi bi-cash-coin me-1"></i>@(isRtl ? "تسجيل دفعة" : "Record Payment")</a>
+            }
+            @if (Model.CanViewStudents)
+            {
+                <a href="/Students" class="btn btn-sm btn-outline-secondary"><i class="bi bi-search me-1"></i>@(isRtl ? "بحث الطلاب" : "Students")</a>
+            }
+            @if (Model.CanViewReports)
+            {
+                <a href="/Reports" class="btn btn-sm btn-outline-info"><i class="bi bi-file-earmark-bar-graph me-1"></i>@(isRtl ? "التقارير" : "Reports")</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="sc-card overflow-hidden">
+    <div class="p-3 border-bottom fw-bold">@(isRtl ? "جدول حصص اليوم" : "Today's Sessions")</div>
+    @if (!Model.TodaySessions.Any())
+    {
+        <partial name="_EmptyState" />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الوقت" : "Time")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "القاعة" : "Room")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        @if (Model.CanTakeAttendance)
+                        {
+                            <th class="text-end">@(isRtl ? "الحضور" : "Check-In")</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.TodaySessions)
+                    {
+                        <tr>
+                            <td class="sc-tabular">@CairoTimeHelper.Format(s.StartAtUtc, "HH:mm") – @CairoTimeHelper.Format(s.EndAtUtc, "HH:mm")</td>
+                            <td class="fw-semibold">@s.GroupName <small class="text-muted">(@s.CourseName)</small></td>
+                            <td>@s.TeacherName</td>
+                            <td>@(s.RoomName ?? "-")</td>
+                            <td><partial name="_StatusBadge" model="@s.Status.ToString()" /></td>
+                            @if (Model.CanTakeAttendance)
+                            {
+                                <td class="text-end">
+                                    <a href="/Attendance/QrScanner?sessionId=@s.SessionId" class="btn btn-sm btn-primary">@(isRtl ? "QR" : "QR")</a>
+                                    <a href="/Attendance/Take?sessionId=@s.SessionId" class="btn btn-sm btn-outline-secondary">@(isRtl ? "كشف" : "Sheet")</a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

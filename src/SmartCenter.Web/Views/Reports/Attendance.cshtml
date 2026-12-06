@@ -1,0 +1,80 @@
+@using System.Globalization
+@model AttendanceReportFilterViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var r = Model.Report;
+    ViewData["Title"] = isRtl ? "تقرير الحضور والغياب" : "Attendance Report";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = $"{(isRtl ? "النسبة الإجمالية:" : "Overall Rate:")} {r.OverallAttendanceRatePercent:N1}%";
+    ViewData["BreadcrumbParent"] = isRtl ? "مركز التقارير" : "Reports";
+    ViewData["BreadcrumbParentUrl"] = "/Reports";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDate" class="form-control form-control-sm" value="@r.FromDateCairo.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDate" class="form-control form-control-sm" value="@r.ToDateCairo.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(r.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">@(isRtl ? "تطبيق" : "Apply")</button>
+            <a asp-action="ExportAttendancePdf" asp-route-fromDate="@r.FromDateCairo.ToString("yyyy-MM-dd")" asp-route-toDate="@r.ToDateCairo.ToString("yyyy-MM-dd")" asp-route-groupId="@r.GroupId" class="btn btn-sm btn-outline-danger">PDF</a>
+            <a asp-action="ExportAttendanceExcel" asp-route-fromDate="@r.FromDateCairo.ToString("yyyy-MM-dd")" asp-route-toDate="@r.ToDateCairo.ToString("yyyy-MM-dd")" asp-route-groupId="@r.GroupId" class="btn btn-sm btn-outline-success">Excel</a>
+        </div>
+    </form>
+</div>
+
+@if (!r.Rows.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "حاضر" : "Present")</th>
+                        <th>@(isRtl ? "متأخر" : "Late")</th>
+                        <th>@(isRtl ? "غائب" : "Absent")</th>
+                        <th>@(isRtl ? "بعذر" : "Excused")</th>
+                        <th>@(isRtl ? "النسبة" : "Rate %")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in r.Rows)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@row.StudentName <small class="text-muted">(@row.StudentCode)</small></td>
+                            <td>@row.GroupName</td>
+                            <td class="sc-tabular">@row.PresentCount</td>
+                            <td class="sc-tabular">@row.LateCount</td>
+                            <td class="sc-tabular text-danger fw-bold">@row.AbsentCount</td>
+                            <td class="sc-tabular">@row.ExcusedCount</td>
+                            <td class="sc-tabular fw-bold">@row.AttendanceRatePercent%</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

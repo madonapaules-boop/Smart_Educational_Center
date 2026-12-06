@@ -1,0 +1,86 @@
+@using System.Globalization
+@model FinancialReportViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var r = Model.Report;
+    ViewData["Title"] = isRtl ? "التقرير المالي" : "Financial Report";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "مركز التقارير" : "Reports";
+    ViewData["BreadcrumbParentUrl"] = "/Reports";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDate" class="form-control form-control-sm" value="@r.FromDateCairo.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDate" class="form-control form-control-sm" value="@r.ToDateCairo.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label form-label-sm">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(r.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">@(isRtl ? "تطبيق" : "Apply")</button>
+            <a asp-action="ExportFinancialPdf" asp-route-fromDate="@r.FromDateCairo.ToString("yyyy-MM-dd")" asp-route-toDate="@r.ToDateCairo.ToString("yyyy-MM-dd")" asp-route-groupId="@r.GroupId" class="btn btn-sm btn-outline-danger">PDF</a>
+            <a asp-action="ExportFinancialExcel" asp-route-fromDate="@r.FromDateCairo.ToString("yyyy-MM-dd")" asp-route-toDate="@r.ToDateCairo.ToString("yyyy-MM-dd")" asp-route-groupId="@r.GroupId" class="btn btn-sm btn-outline-success">Excel</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-lg-3"><div class="sc-card p-3"><div class="small text-muted">@(isRtl ? "إجمالي التحصيل" : "Collected")</div><div class="fs-5 fw-bold sc-tabular text-success">@CurrencyHelper.Format(r.TotalCollected, r.CurrencyLabel)</div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="sc-card p-3"><div class="small text-muted">@(isRtl ? "المصروفات" : "Expenses")</div><div class="fs-5 fw-bold sc-tabular">@CurrencyHelper.Format(r.TotalExpenses, r.CurrencyLabel)</div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="sc-card p-3"><div class="small text-muted">@(isRtl ? "صافي الربح/الخسارة" : "Net P&L")</div><div class="fs-5 fw-bold sc-tabular">@CurrencyHelper.Format(r.NetProfitOrLoss, r.CurrencyLabel)</div></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="sc-card p-3"><div class="small text-muted">@(isRtl ? "المتأخرات الحالية" : "Total Overdue")</div><div class="fs-5 fw-bold sc-tabular text-danger">@CurrencyHelper.Format(r.TotalOverdue, r.CurrencyLabel)</div></div></div>
+</div>
+
+@if (!r.Payments.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "رقم الإيصال" : "Receipt #")</th>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المبلغ" : "Amount")</th>
+                        <th>@(isRtl ? "الطريقة" : "Method")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th>@(isRtl ? "التاريخ" : "Date")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in r.Payments)
+                    {
+                        <tr>
+                            <td class="sc-tabular fw-semibold">@p.ReceiptNumber</td>
+                            <td>@p.StudentName <small class="text-muted">(@p.StudentCode)</small></td>
+                            <td>@p.GroupName</td>
+                            <td class="sc-tabular fw-bold">@CurrencyHelper.Format(p.Amount, r.CurrencyLabel)</td>
+                            <td>@p.Method</td>
+                            <td><partial name="_StatusBadge" model="@p.Status.ToString()" /></td>
+                            <td class="sc-tabular small">@CairoTimeHelper.Format(p.PaidAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

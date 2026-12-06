@@ -34,7 +34,12 @@ else
                 <h2 class="h5 fw-bold mb-1">@Model.FullName</h2>
                 <div class="small text-muted">@Model.StudentCode · @Model.GradeLevel</div>
             </div>
-            <div class="fw-bold sc-tabular">@(isRtl ? "نسبة الحضور:" : "Attendance Rate:") @Model.AttendanceRatePercent%</div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div class="fw-bold sc-tabular">@(isRtl ? "نسبة الحضور:" : "Attendance Rate:") @Model.AttendanceRatePercent%</div>
+                <a asp-controller="Reports" asp-action="StudentProgressPdf" asp-route-studentId="@Model.StudentId" class="btn btn-sm btn-primary">
+                    <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>@(isRtl ? "تحميل تقرير التقدم PDF" : "Download Progress Report PDF")
+                </a>
+            </div>
         </div>
         @if (Model.ActiveGroupNames.Any())
         {

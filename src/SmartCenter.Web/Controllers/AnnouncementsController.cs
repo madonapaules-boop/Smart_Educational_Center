@@ -41,7 +41,7 @@ public class AnnouncementsController : Controller
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken ct)
     {
-        var groups = await _groupService.GetLookupOptionsAsync(ct);
+        var groups = await _groupService.GetActiveGroupOptionsAsync(ct);
         return View(new AnnouncementCreateViewModel
         {
             Audience = User.IsInRole(RoleNames.Admin) ? AnnouncementAudience.Center : AnnouncementAudience.Group,
@@ -56,7 +56,7 @@ public class AnnouncementsController : Controller
     {
         if (!ModelState.IsValid)
         {
-            model.GroupOptions = await _groupService.GetLookupOptionsAsync(ct);
+            model.GroupOptions = await _groupService.GetActiveGroupOptionsAsync(ct);
             return View(model);
         }
 
@@ -76,7 +76,7 @@ public class AnnouncementsController : Controller
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Unable to publish announcement.");
-            model.GroupOptions = await _groupService.GetLookupOptionsAsync(ct);
+            model.GroupOptions = await _groupService.GetActiveGroupOptionsAsync(ct);
             return View(model);
         }
 

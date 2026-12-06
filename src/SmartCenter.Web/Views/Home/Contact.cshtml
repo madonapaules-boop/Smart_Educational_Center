@@ -1,0 +1,31 @@
+@using System.Globalization
+@model CenterSettingsDto
+@{
+    Layout = "_PublicLayout";
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تواصل معنا" : "Contact Us";
+    ViewData["CenterName"] = Model.Name;
+}
+
+<section class="container py-5" style="max-width: 720px;">
+    <div class="sc-card p-4">
+        <h1 class="h3 fw-bold mb-3">@ViewData["Title"]</h1>
+        <p class="text-muted mb-4">@Model.Name</p>
+
+        <dl class="row mb-4">
+            <dt class="col-sm-4 text-muted">@(isRtl ? "رقم الهاتف" : "Phone")</dt>
+            <dd class="col-sm-8 sc-tabular">@(Model.ContactPhone ?? "-")</dd>
+
+            <dt class="col-sm-4 text-muted">@(isRtl ? "البريد الإلكتروني" : "Email")</dt>
+            <dd class="col-sm-8">@(Model.ContactEmail ?? "-")</dd>
+
+            <dt class="col-sm-4 text-muted">@(isRtl ? "العنوان" : "Address")</dt>
+            <dd class="col-sm-8">@(Model.Address ?? "-")</dd>
+        </dl>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/Home/Register" class="btn btn-primary">@(isRtl ? "تقديم طلب تسجيل" : "Submit Registration Request")</a>
+            <a href="/Home/Schedule" class="btn btn-outline-secondary">@(isRtl ? "الجدول العام" : "Public Schedule")</a>
+        </div>
+    </div>
+</section>

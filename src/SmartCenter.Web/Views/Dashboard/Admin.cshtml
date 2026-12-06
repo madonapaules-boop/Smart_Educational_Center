@@ -1,0 +1,139 @@
+@using System.Globalization
+@model AdminDashboardDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "لوحة تحكم الإدارة" : "Admin Dashboard";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "ملخص أداء السنتر اليومي والمالي والأكاديمي" : "Center-wide academic, operational, and financial overview";
+    ViewData["PrimaryActionText"] = isRtl ? "مركز التقارير" : "Reports Center";
+    ViewData["PrimaryActionUrl"] = "/Reports";
+    ViewData["PrimaryActionIcon"] = "bi-file-earmark-bar-graph";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "الطلاب النشطون" : "Active Students")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.ActiveStudentsCount</div>
+            <a href="/Students" class="small text-decoration-none">@(isRtl ? "عرض الطلاب ←" : "Manage Students →")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "حصص اليوم / نسبة الحضور" : "Today's Sessions / Attendance")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.TodaySessionsCount <span class="fs-6 text-muted">(@Model.OverallAttendanceRatePercent%)</span></div>
+            <a href="/Attendance" class="small text-decoration-none">@(isRtl ? "متابعة الحضور ←" : "Attendance →")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "دخل الشهر الحالي" : "Monthly Income")</div>
+            <div class="fs-3 fw-bold sc-tabular text-success">@CurrencyHelper.Format(Model.MonthlyIncome, Model.CurrencyLabel)</div>
+            <a href="/Payments" class="small text-decoration-none">@(isRtl ? "المدفوعات ←" : "Payments →")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "إجمالي المتأخرات" : "Overdue Dues")</div>
+            <div class="fs-3 fw-bold sc-tabular text-danger">@CurrencyHelper.Format(Model.OverdueTotal, Model.CurrencyLabel)</div>
+            <a href="/Subscriptions/Overdue" class="small text-decoration-none">@(isRtl ? "المتأخرات ←" : "Overdue →")</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <div class="sc-card p-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small text-muted">@(isRtl ? "المجموعات النشطة" : "Active Groups")</div>
+                <div class="fs-4 fw-bold sc-tabular">@Model.ActiveGroupsCount</div>
+            </div>
+            <a href="/Groups" class="btn btn-sm btn-outline-primary">@(isRtl ? "المجموعات" : "Groups")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="sc-card p-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small text-muted">@(isRtl ? "طلاب خطر مرتفع (AI)" : "High-Risk Students (AI)")</div>
+                <div class="fs-4 fw-bold sc-tabular text-danger">@Model.HighRiskStudentsCount</div>
+            </div>
+            <a href="/AiInsights" class="btn btn-sm btn-outline-danger">@(isRtl ? "رؤى الذكاء" : "AI Insights")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="sc-card p-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small text-muted">@(isRtl ? "طلبات التسجيل المعلقة" : "Pending Registrations")</div>
+                <div class="fs-4 fw-bold sc-tabular">@Model.PendingRegistrationsCount</div>
+            </div>
+            <a href="/RegistrationRequests" class="btn btn-sm btn-outline-secondary">@(isRtl ? "مراجعة" : "Review")</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="sc-card overflow-hidden">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">@(isRtl ? "حصص اليوم" : "Today's Sessions")</h2>
+                <a href="/Calendar" class="small text-decoration-none">@(isRtl ? "التقويم الأسبوعي" : "Weekly Calendar")</a>
+            </div>
+            @if (!Model.TodaySessions.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>@(isRtl ? "الوقت" : "Time")</th><th>@(isRtl ? "المجموعة" : "Group")</th><th>@(isRtl ? "المدرس" : "Teacher")</th><th>@(isRtl ? "الحالة" : "Status")</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.TodaySessions)
+                            {
+                                <tr>
+                                    <td class="sc-tabular">@CairoTimeHelper.Format(s.StartAtUtc, "HH:mm") – @CairoTimeHelper.Format(s.EndAtUtc, "HH:mm")</td>
+                                    <td>@s.GroupName <small class="text-muted">(@(s.RoomName ?? "-"))</small></td>
+                                    <td>@s.TeacherName</td>
+                                    <td><partial name="_StatusBadge" model="@s.Status.ToString()" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="sc-card overflow-hidden">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">@(isRtl ? "طلاب بحاجة لمتابعة (High Risk)" : "At-Risk Students")</h2>
+                <a href="/AiInsights" class="small text-decoration-none">@(isRtl ? "الكل" : "View All")</a>
+            </div>
+            @if (!Model.HighRiskAlerts.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>@(isRtl ? "الطالب" : "Student")</th><th>@(isRtl ? "المؤشر" : "Score")</th><th>@(isRtl ? "المستوى" : "Level")</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.HighRiskAlerts)
+                            {
+                                <tr>
+                                    <td>@r.StudentName <small class="text-muted">(@r.StudentCode)</small></td>
+                                    <td class="sc-tabular fw-bold">@(r.Score?.ToString() ?? "-")</td>
+                                    <td><partial name="_StatusBadge" model="@(r.Level?.ToString() ?? "Unknown")" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

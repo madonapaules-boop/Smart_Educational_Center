@@ -1,0 +1,89 @@
+@using System.Globalization
+@model ParentDashboardDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "لوحة متابعة ولي الأمر" : "Parent Dashboard";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "متابعة حضور ودرجات ومستحقات أبنائك" : "Read-only academic tracking and online tuition payment for linked children";
+    ViewData["PrimaryActionText"] = isRtl ? "الإشعارات" : "Notifications";
+    ViewData["PrimaryActionUrl"] = "/Notifications";
+    ViewData["PrimaryActionIcon"] = "bi-bell";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "الأبناء المرتبطون" : "Linked Children")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.Children.Count</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "إجمالي المتبقي" : "Total Remaining Dues")</div>
+            <div class="fs-3 fw-bold sc-tabular">@CurrencyHelper.Format(Model.Children.Sum(c => c.RemainingDues), Model.CurrencyLabel)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "إشعارات غير مقروءة" : "Unread Notifications")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.UnreadNotificationsCount</div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Children.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var child in Model.Children)
+        {
+            <div class="col-md-6">
+                <div class="sc-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h2 class="h5 fw-bold mb-0">@child.FullName</h2>
+                                <small class="text-muted sc-tabular">@child.StudentCode · @child.GradeLevel (@child.Relationship)</small>
+                            </div>
+                            <partial name="_StatusBadge" model="@(child.OverdueInstallmentsCount > 0 ? "Overdue" : "Active")" />
+                        </div>
+
+                        <div class="row g-2 text-center mb-3">
+                            <div class="col-4">
+                                <div class="p-2 rounded bg-light">
+                                    <div class="small text-muted">@(isRtl ? "الحضور" : "Attendance")</div>
+                                    <div class="fw-bold sc-tabular">@child.AttendanceRatePercent%</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded bg-light">
+                                    <div class="small text-muted">@(isRtl ? "متوسط الاختبارات" : "Quiz Avg")</div>
+                                    <div class="fw-bold sc-tabular">@(child.LatestQuizAveragePercent.HasValue ? $"{child.LatestQuizAveragePercent}%" : "-")</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded bg-light">
+                                    <div class="small text-muted">@(isRtl ? "المتبقي" : "Dues")</div>
+                                    <div class="fw-bold sc-tabular">@CurrencyHelper.Format(child.RemainingDues, Model.CurrencyLabel)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/Parent/Progress?studentId=@child.StudentId" class="btn btn-sm btn-primary">@(isRtl ? "التقدم والدرجات" : "Progress")</a>
+                        <a href="/Reports/StudentProgressPdf?studentId=@child.StudentId" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>@(isRtl ? "تقرير PDF" : "Progress PDF")
+                        </a>
+                        <a href="/Parent/Dues" class="btn btn-sm btn-outline-secondary">@(isRtl ? "الدفع أونلاين" : "Pay Dues")</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

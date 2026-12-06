@@ -1,0 +1,164 @@
+@using System.Globalization
+@model StudentDashboardDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "لوحة الطالب" : "Student Dashboard";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl ? "الحصص القادمة، الواجبات والاختبارات، وملخص الحضور والدرجات" : "Upcoming sessions, pending tasks, attendance, and grades";
+    ViewData["PrimaryActionText"] = isRtl ? "بطاقة QR الخاصة بي" : "My QR ID Card";
+    ViewData["PrimaryActionUrl"] = "/Students/MyQrCard";
+    ViewData["PrimaryActionIcon"] = "bi-qr-code";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "مجموعاتي المسجلة" : "Enrolled Groups")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.EnrolledGroupsCount</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "نسبة حضوري" : "Attendance Rate")</div>
+            <div class="fs-3 fw-bold sc-tabular text-success">@Model.AttendanceRatePercent%</div>
+            <a href="/Attendance" class="small text-decoration-none">@(isRtl ? "سجل الحضور ←" : "Attendance Log →")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "المبلغ المتبقي" : "Remaining Dues")</div>
+            <div class="fs-3 fw-bold sc-tabular">@CurrencyHelper.Format(Model.RemainingDues, Model.CurrencyLabel)</div>
+            <a href="/Payments" class="small text-decoration-none">@(isRtl ? "المدفوعات ←" : "Payments →")</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sc-card p-3">
+            <div class="small text-muted">@(isRtl ? "إشعارات غير مقروءة" : "Unread Notifications")</div>
+            <div class="fs-3 fw-bold sc-tabular">@Model.UnreadNotificationsCount</div>
+            <a href="/Notifications" class="small text-decoration-none">@(isRtl ? "الإشعارات ←" : "Notifications →")</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="sc-card overflow-hidden h-100">
+            <div class="p-3 border-bottom fw-bold">@(isRtl ? "واجبات لم تُسلّم بعد" : "Pending Assignments")</div>
+            @if (!Model.PendingAssignments.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>@(isRtl ? "الواجب" : "Title")</th><th>@(isRtl ? "المجموعة" : "Group")</th><th>@(isRtl ? "آخر موعد" : "Deadline")</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var a in Model.PendingAssignments)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@a.Title</td>
+                                    <td>@a.GroupName</td>
+                                    <td class="sc-tabular small">@CairoTimeHelper.Format(a.DueDateUtc)</td>
+                                    <td class="text-end"><a href="/Assignments/Details/@a.AssignmentId" class="btn btn-sm btn-primary">@(isRtl ? "تسليم" : "Submit")</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="sc-card overflow-hidden h-100">
+            <div class="p-3 border-bottom fw-bold">@(isRtl ? "اختبارات متاحة الآن" : "Available Online Quizzes")</div>
+            @if (!Model.AvailableQuizzes.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>@(isRtl ? "الاختبار" : "Quiz")</th><th>@(isRtl ? "المدة" : "Duration")</th><th>@(isRtl ? "المحاولات" : "Attempts")</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var q in Model.AvailableQuizzes)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@q.Title <small class="text-muted">(@q.GroupName)</small></td>
+                                    <td class="sc-tabular">@q.DurationMinutes min</td>
+                                    <td class="sc-tabular">@q.AttemptsUsed / @q.MaxAttempts</td>
+                                    <td class="text-end"><a href="/Quizzes/Details/@q.QuizId" class="btn btn-sm btn-outline-primary">@(isRtl ? "فتح" : "Open")</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="sc-card overflow-hidden">
+            <div class="p-3 border-bottom fw-bold">@(isRtl ? "حصصي القادمة" : "Upcoming Sessions")</div>
+            @if (!Model.UpcomingSessions.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>@(isRtl ? "الموعد" : "Time")</th><th>@(isRtl ? "المجموعة" : "Group")</th><th>@(isRtl ? "القاعة" : "Room")</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.UpcomingSessions)
+                            {
+                                <tr>
+                                    <td class="sc-tabular">@CairoTimeHelper.Format(s.StartAtUtc)</td>
+                                    <td>@s.GroupName <small class="text-muted">(@s.CourseName)</small></td>
+                                    <td>@(s.RoomName ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="sc-card overflow-hidden">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">@(isRtl ? "أحدث الدرجات" : "Recent Grades")</h2>
+                <a href="/Gradebook" class="small text-decoration-none">@(isRtl ? "سجل الدرجات" : "Gradebook")</a>
+            </div>
+            @if (!Model.RecentGrades.Any())
+            {
+                <partial name="_EmptyState" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>@(isRtl ? "التقييم" : "Assessment")</th><th>@(isRtl ? "المجموعة" : "Group")</th><th class="text-end">@(isRtl ? "الدرجة" : "Score")</th></tr></thead>
+                        <tbody>
+                            @foreach (var g in Model.RecentGrades)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-light text-dark border me-1">@g.SourceType</span>@g.Title</td>
+                                    <td>@g.GroupName</td>
+                                    <td class="text-end sc-tabular fw-bold">@g.Score.ToString("N2") / @g.MaxScore.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

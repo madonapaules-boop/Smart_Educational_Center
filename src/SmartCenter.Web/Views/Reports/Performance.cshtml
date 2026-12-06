@@ -1,0 +1,87 @@
+@using System.Globalization
+@model PerformanceReportViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var r = Model.Report;
+    ViewData["Title"] = isRtl ? "تقرير الأداء الأكاديمي" : "Academic Performance Report";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = r.GroupOverallAveragePercent.HasValue
+        ? $"{(isRtl ? "المتوسط العام:" : "Overall Average:")} {r.GroupOverallAveragePercent:N1}%"
+        : null;
+    ViewData["BreadcrumbParent"] = isRtl ? "مركز التقارير" : "Reports";
+    ViewData["BreadcrumbParentUrl"] = "/Reports";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label form-label-sm">@(isRtl ? "المجموعة" : "Group")</label>
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات" : "All Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(r.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">@(isRtl ? "تطبيق" : "Apply")</button>
+            <a asp-action="ExportPerformancePdf" asp-route-groupId="@r.GroupId" class="btn btn-sm btn-outline-danger">PDF</a>
+            <a asp-action="ExportPerformanceExcel" asp-route-groupId="@r.GroupId" class="btn btn-sm btn-outline-success">Excel</a>
+        </div>
+    </form>
+</div>
+
+@if (!r.Rows.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "الواجبات" : "Assignments %")</th>
+                        <th>@(isRtl ? "الاختبارات" : "Quizzes %")</th>
+                        <th>@(isRtl ? "يدوي" : "Manual %")</th>
+                        <th>@(isRtl ? "المتوسط العام" : "Overall %")</th>
+                        <th>@(isRtl ? "مستوى الخطر" : "Risk")</th>
+                        <th class="text-end">@(isRtl ? "تقرير الطالب" : "PDF")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in r.Rows)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@row.StudentName <small class="text-muted">(@row.StudentCode)</small></td>
+                            <td>@row.GroupName</td>
+                            <td class="sc-tabular">@(row.AssignmentAveragePercent.HasValue ? $"{row.AssignmentAveragePercent}%" : "-")</td>
+                            <td class="sc-tabular">@(row.QuizAveragePercent.HasValue ? $"{row.QuizAveragePercent}%" : "-")</td>
+                            <td class="sc-tabular">@(row.ManualAveragePercent.HasValue ? $"{row.ManualAveragePercent}%" : "-")</td>
+                            <td class="sc-tabular fw-bold">@(row.OverallAveragePercent.HasValue ? $"{row.OverallAveragePercent}%" : "-")</td>
+                            <td>
+                                @if (row.LatestRiskLevel.HasValue)
+                                {
+                                    <partial name="_StatusBadge" model="@row.LatestRiskLevel.Value.ToString()" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="StudentProgressPdf" asp-route-studentId="@row.StudentId" class="btn btn-sm btn-outline-danger">PDF</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

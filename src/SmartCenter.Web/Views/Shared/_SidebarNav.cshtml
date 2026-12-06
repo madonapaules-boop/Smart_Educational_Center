@@ -103,6 +103,7 @@ else if (isTeacher)
         <li><a class="sc-nav-link @Active("Questions")" href="/Questions"><i class="bi bi-bank" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "بنك الأسئلة" : "Question Bank")</span></a></li>
         <li><a class="sc-nav-link @Active("Quizzes")" href="/Quizzes"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "الاختبارات والتحليلات" : "Quizzes & Analytics")</span></a></li>
         <li><a class="sc-nav-link @Active("Gradebook")" href="/Gradebook"><i class="bi bi-table" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "سجل الدرجات" : "Gradebook")</span></a></li>
+        <li><a class="sc-nav-link @Active("Reports")" href="/Reports"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "التقارير" : "Reports")</span></a></li>
         <li><a class="sc-nav-link @Active("AiInsights")" href="/AiInsights"><i class="bi bi-stars" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مؤشر الخطر للطلاب" : "AI Risk Insights")</span></a></li>
         <li><a class="sc-nav-link @Active("Announcements")" href="/Announcements"><i class="bi bi-megaphone" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "إعلانات المجموعات" : "Announcements")</span></a></li>
     </ul>
@@ -113,6 +114,7 @@ else if (isAssistant)
     var canViewStudents = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanViewStudents);
     var canPayments = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanRecordPayments);
     var canSchedule = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanManageSchedule);
+    var canReports = await Ownership.HasAssistantPermissionAsync(AssistantPermissions.CanViewReports);
 
     <div class="sc-nav-section-label">@(isRtl ? "التشغيل اليومي" : "Operations")</div>
     <ul class="sc-nav-list">
@@ -134,6 +136,10 @@ else if (isAssistant)
         {
             <li><a class="sc-nav-link @Active("Payments")" href="/Payments"><i class="bi bi-cash-coin" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "تحصيل المدفوعات" : "Fee Collection")</span></a></li>
             <li><a class="sc-nav-link @Active("Subscriptions")" href="/Subscriptions"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "المتأخرات والأقساط" : "Overdue Dues")</span></a></li>
+        }
+        @if (canReports)
+        {
+            <li><a class="sc-nav-link @Active("Reports")" href="/Reports"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><span class="sc-nav-label">@(isRtl ? "مركز التقارير" : "Reports Center")</span></a></li>
         }
     </ul>
 }

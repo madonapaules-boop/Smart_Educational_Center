@@ -93,6 +93,12 @@ builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 builder.Services.AddScoped<IParentPortalService, ParentPortalService>();
 builder.Services.AddScoped<IOnlinePaymentService, OnlinePaymentService>();
 
+// 6g. Dashboards, Reports, Public Website & Backup Services (T3.2)
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IPublicSiteService, PublicSiteService>();
+builder.Services.AddScoped<IBackupService, BackupService>();
+
 builder.Services.AddScoped<ICenterSettingsService, CenterSettingsService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<IRegistrationRequestService, RegistrationRequestService>();
