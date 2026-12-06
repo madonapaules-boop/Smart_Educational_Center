@@ -1,0 +1,45 @@
+@using System.Globalization
+@model QuestionFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تعديل السؤال" : "Edit Question";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "بنك الأسئلة" : "Question Bank";
+    ViewData["BreadcrumbParentUrl"] = "/Questions";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form asp-action="Edit" method="post" data-sc-loading-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_QuestionForm" model="Model" />
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const typeSel = document.getElementById("scQuestionTypeSelect");
+            const optBox = document.getElementById("scOptionsSection");
+            const rows = document.querySelectorAll(".sc-option-row");
+            if (!typeSel || !optBox) return;
+
+            function syncType() {
+                const val = typeSel.value;
+                if (val === "Written") {
+                    optBox.classList.add("d-none");
+                } else {
+                    optBox.classList.remove("d-none");
+                    rows.forEach((r, idx) => {
+                        r.classList.toggle("d-none", val === "TrueFalse" && idx >= 2);
+                    });
+                }
+            }
+            typeSel.addEventListener("change", syncType);
+            syncType();
+        })();
+    </script>
+}

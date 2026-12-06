@@ -1,0 +1,131 @@
+@using System.Globalization
+@model StudentGradebookViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "سجل درجات الطالب" : "Student Gradebook";
+    ViewData["PageTitle"] = Model.Gradebook != null ? $"{Model.Gradebook.StudentName} ({Model.Gradebook.StudentCode})" : ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "سجل الدرجات" : "Gradebook";
+    ViewData["BreadcrumbParentUrl"] = "/Gradebook";
+}
+
+<partial name="_PageHeader" />
+
+@if (Model.CanChooseStudent)
+{
+    <div class="sc-card p-3 mb-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">@(isRtl ? "اختر الطالب" : "Select Student")</label>
+                <select name="studentId" class="form-select form-select-sm" data-sc-auto-submit>
+                    @foreach (var s in Model.StudentOptions)
+                    {
+                        <option value="@s.Id" selected="@(Model.StudentId == s.Id ? "selected" : null)">@s.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "عرض" : "View")</button>
+            </div>
+        </form>
+    </div>
+}
+
+@if (Model.Gradebook == null)
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    var gb = Model.Gradebook;
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            @{
+                ViewData["StatLabel"] = isRtl ? "المجموع التراكمي" : "Overall Earned";
+                ViewData["StatValue"] = $"{gb.OverallEarned:N2} / {gb.OverallPossible:N2}";
+                ViewData["StatMeta"] = $"{gb.OverallPercentage:N1}%";
+                ViewData["StatIcon"] = "bi-award";
+                ViewData["StatVariant"] = "primary";
+            }
+            <partial name="_StatCard" />
+        </div>
+        <div class="col-md-4">
+            @{
+                ViewData["StatLabel"] = isRtl ? "المجموعات النشطة" : "Active Groups";
+                ViewData["StatValue"] = gb.Groups.Count;
+                ViewData["StatMeta"] = gb.StudentCode;
+                ViewData["StatIcon"] = "bi-collection";
+                ViewData["StatVariant"] = "info";
+            }
+            <partial name="_StatCard" />
+        </div>
+    </div>
+
+    @if (!gb.Groups.Any())
+    {
+        <partial name="_EmptyState" />
+    }
+    else
+    {
+        @foreach (var grp in gb.Groups)
+        {
+            <div class="sc-card overflow-hidden mb-3">
+                <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h6 fw-bold mb-0">@grp.GroupName</h2>
+                        <small class="text-muted">@grp.CourseName • @grp.TeacherName</small>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border sc-tabular fw-bold">
+                        @grp.EarnedTotal.ToString("N2") / @grp.PossibleTotal.ToString("N2") (@grp.Percentage.ToString("N1")%)
+                    </span>
+                </div>
+
+                @if (!grp.Entries.Any())
+                {
+                    <div class="p-3 text-muted small">@(isRtl ? "لا توجد تقييمات مسجلة في هذه المجموعة بعد." : "No assessments recorded in this group yet.")</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>@(isRtl ? "التقييم" : "Assessment")</th>
+                                    <th>@(isRtl ? "النوع" : "Kind")</th>
+                                    <th>@(isRtl ? "الحالة" : "Status")</th>
+                                    <th>@(isRtl ? "الدرجة" : "Score")</th>
+                                    <th>@(isRtl ? "التاريخ" : "Date")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var e in grp.Entries)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(e.DetailUrl))
+                                            {
+                                                <a href="@e.DetailUrl" class="fw-semibold text-decoration-none">@e.Title</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="fw-semibold">@e.Title</span>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(e.Notes))
+                                            {
+                                                <div class="small text-muted">@e.Notes</div>
+                                            }
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border">@e.Kind</span></td>
+                                        <td><partial name="_StatusBadge" model="@e.Status" /></td>
+                                        <td class="sc-tabular fw-bold">@(e.Score.HasValue ? $"{e.Score.Value:N2} / {e.MaxScore:N2}" : $"- / {e.MaxScore:N2}")</td>
+                                        <td class="sc-tabular small">@(e.DateUtc.HasValue ? CairoTimeHelper.Format(e.DateUtc.Value) : "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    }
+}

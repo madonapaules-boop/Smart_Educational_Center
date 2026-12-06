@@ -1,0 +1,191 @@
+@using System.Globalization
+@model GroupGradebookViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "سجل الدرجات (المجموعة)" : "Group Gradebook";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "التقييم" : "Assessment";
+    ViewData["PrimaryActionText"] = isRtl ? "عرض سجل طالب" : "Student Gradebook";
+    ViewData["PrimaryActionUrl"] = "/Gradebook/Student";
+    ViewData["PrimaryActionIcon"] = "bi-person-lines-fill";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold mb-1">@(isRtl ? "اختر المجموعة" : "Select Group")</label>
+            <select name="groupId" class="form-select form-select-sm" data-sc-auto-submit>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "عرض" : "Load")</button>
+        </div>
+    </form>
+</div>
+
+@if (Model.Gradebook == null)
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    var gb = Model.Gradebook;
+
+    <div class="sc-card overflow-hidden mb-3">
+        <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="h5 fw-bold mb-0">@gb.GroupName</h2>
+                <small class="text-muted">@gb.CourseName • @gb.TeacherName</small>
+            </div>
+            <span class="badge bg-light text-dark border sc-tabular">@gb.Rows.Count @(isRtl ? "طالب" : "students") • @gb.Columns.Count @(isRtl ? "تقييم" : "items")</span>
+        </div>
+
+        @if (!gb.Rows.Any())
+        {
+            <partial name="_EmptyState" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "الطالب" : "Student")</th>
+                            @foreach (var col in gb.Columns)
+                            {
+                                <th class="text-center">
+                                    <div class="small fw-semibold">@col.Title</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">@col.Kind (@col.MaxScore.ToString("0.##"))</div>
+                                </th>
+                            }
+                            <th class="text-end">@(isRtl ? "الإجمالي" : "Overall")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in gb.Rows)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-action="Student" asp-route-studentId="@row.StudentId" class="fw-semibold text-decoration-none">@row.StudentName</a>
+                                    <div class="small text-muted sc-tabular">@row.StudentCode</div>
+                                </td>
+                                @foreach (var col in gb.Columns)
+                                {
+                                    row.Cells.TryGetValue(col.Key, out var cell);
+                                    <td class="text-center sc-tabular">
+                                        @if (cell?.Score != null)
+                                        {
+                                            if (!string.IsNullOrWhiteSpace(cell.DetailUrl))
+                                            {
+                                                <a href="@cell.DetailUrl" class="fw-semibold text-decoration-none">@cell.Score.Value.ToString("0.##") / @cell.MaxScore.ToString("0.##")</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="fw-semibold">@cell.Score.Value.ToString("0.##") / @cell.MaxScore.ToString("0.##")</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">-</span>
+                                        }
+                                    </td>
+                                }
+                                <td class="text-end sc-tabular fw-bold">
+                                    @row.EarnedTotal.ToString("0.##") / @row.PossibleTotal.ToString("0.##")
+                                    <span class="badge bg-primary-subtle text-primary border ms-1">@row.OverallPercentage.ToString("N1")%</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="sc-card p-4 mb-3">
+        <h3 class="h6 fw-bold mb-3">@(isRtl ? "إضافة درجة يدوية (تقييم شفهي / شهري / نشاط)" : "Add Manual Grade Entry")</h3>
+        <form asp-action="CreateManual" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="GroupId" value="@gb.GroupId" />
+            <div class="col-md-3">
+                <label class="form-label small mb-1">@(isRtl ? "الطالب" : "Student")</label>
+                <select name="StudentId" class="form-select form-select-sm" required>
+                    <option value="">@(isRtl ? "-- اختر الطالب --" : "-- Select Student --")</option>
+                    @foreach (var s in Model.StudentOptions)
+                    {
+                        <option value="@s.Id">@s.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small mb-1">@(isRtl ? "عنوان التقييم" : "Title")</label>
+                <input type="text" name="Title" class="form-control form-control-sm" placeholder="@(isRtl ? "تقييم شهري" : "Monthly Evaluation")" required />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small mb-1">@(isRtl ? "الدرجة" : "Score")</label>
+                <input type="number" name="Score" step="0.25" min="0" class="form-control form-control-sm sc-tabular" required />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small mb-1">@(isRtl ? "العظمى" : "Max")</label>
+                <input type="number" name="MaxScore" value="50" step="0.5" min="0.5" class="form-control form-control-sm sc-tabular" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small mb-1">@(isRtl ? "ملاحظات" : "Notes")</label>
+                <input type="text" name="Notes" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "حفظ الدرجة" : "Add Grade")</button>
+            </div>
+        </form>
+    </div>
+
+    @if (gb.ManualGrades.Any())
+    {
+        <div class="sc-card p-4">
+            <h3 class="h6 fw-bold mb-3">@(isRtl ? "الدرجات اليدوية المسجلة" : "Recorded Manual Grades")</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@(isRtl ? "الطالب" : "Student")</th>
+                            <th>@(isRtl ? "العنوان" : "Title")</th>
+                            <th>@(isRtl ? "الدرجة" : "Score")</th>
+                            <th>@(isRtl ? "ملاحظات" : "Notes")</th>
+                            <th class="text-end">@(isRtl ? "إجراءات" : "Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mg in gb.ManualGrades)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@mg.StudentName <small class="text-muted">(@mg.StudentCode)</small></td>
+                                <td>@mg.Title</td>
+                                <td class="sc-tabular fw-bold">@mg.Score.ToString("N2") / @mg.MaxScore.ToString("N2")</td>
+                                <td class="small text-muted">@mg.Notes</td>
+                                <td class="text-end">
+                                    <a asp-action="EditManual" asp-route-id="@mg.Id" class="btn btn-sm btn-outline-primary">@(isRtl ? "تعديل" : "Edit")</a>
+                                    <form asp-action="DeleteManual" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@mg.Id" />
+                                        <input type="hidden" name="groupId" value="@gb.GroupId" />
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-sc-confirm="@(isRtl ? $"حذف درجة '{mg.Title}' للطالب {mg.StudentName}؟" : $"Delete '{mg.Title}' for {mg.StudentName}?")">
+                                            @(isRtl ? "حذف" : "Delete")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

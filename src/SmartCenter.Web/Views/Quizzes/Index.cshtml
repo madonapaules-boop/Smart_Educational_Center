@@ -1,0 +1,128 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model QuizzesIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "الاختبارات والامتحانات" : "Quizzes & Exams";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "التقييم" : "Assessment";
+
+    if (Model.CanManage)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "إنشاء اختبار" : "Create Quiz";
+        ViewData["PrimaryActionUrl"] = "/Quizzes/Create";
+        ViewData["PrimaryActionIcon"] = "bi-plus-lg";
+    }
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-5">
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات المتاحة" : "All Accessible Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        @if (Model.CanManage)
+        {
+            <div class="col-md-4">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">@(isRtl ? "كل الحالات" : "All Statuses")</option>
+                    @foreach (var st in Enum.GetValues<QuizStatus>())
+                    {
+                        <option value="@st" selected="@(Model.Status == st ? "selected" : null)">@st</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Apply")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الاختبار" : "Quiz / Exam")</th>
+                        <th>@(isRtl ? "المجموعة" : "Group")</th>
+                        <th>@(isRtl ? "المدة / الدرجة" : "Duration / Points")</th>
+                        <th>@(isRtl ? "فترة الإتاحة (القاهرة)" : "Availability (Cairo)")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var q in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@q.Id" class="fw-semibold text-decoration-none">@q.Title</a>
+                                <div class="small text-muted">
+                                    <span class="badge bg-light text-dark border">@q.Type</span>
+                                    <span class="sc-tabular ms-1">@q.QuestionCount @(isRtl ? "سؤال" : "Q")</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div>@q.GroupName</div>
+                                <small class="text-muted">@q.CourseName</small>
+                            </td>
+                            <td class="sc-tabular">
+                                <div>@q.DurationMinutes @(isRtl ? "دقيقة" : "min")</div>
+                                <small class="text-muted">@q.TotalPoints.ToString("N2") @(isRtl ? "درجة" : "pts")</small>
+                            </td>
+                            <td class="sc-tabular small">
+                                <div>@CairoTimeHelper.Format(q.StartAtUtc)</div>
+                                <div class="text-muted">→ @CairoTimeHelper.Format(q.EndAtUtc)</div>
+                            </td>
+                            <td>
+                                <partial name="_StatusBadge" model="@q.Status.ToString()" />
+                                @if (Model.IsStudent && q.MyBestScore.HasValue)
+                                {
+                                    <div class="small fw-bold sc-tabular mt-1">@q.MyBestScore.Value.ToString("N2") / @q.TotalPoints.ToString("N2")</div>
+                                }
+                                else if (Model.CanManage)
+                                {
+                                    <div class="small text-muted sc-tabular mt-1">@q.AttemptCount @(isRtl ? "محاولة" : "attempts")</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@q.Id" class="btn btn-sm btn-outline-primary">
+                                    @(Model.IsStudent ? (isRtl ? "عرض / بدء" : "Open") : (isRtl ? "إدارة الأسئلة والمحاولات" : "Builder & Attempts"))
+                                </a>
+                                @if (Model.CanManage)
+                                {
+                                    <a asp-action="Analytics" asp-route-id="@q.Id" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top"><partial name="_Pagination" /></div>
+    </div>
+}

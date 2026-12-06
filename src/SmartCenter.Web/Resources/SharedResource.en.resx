@@ -38,4 +38,8 @@
   <data name="SessionsTitle" xml:space="preserve"><value>Sessions</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Weekly Calendar</value></data>
   <data name="NoConflicts" xml:space="preserve"><value>No scheduling conflicts detected</value></data>
+  <data name="QuestionBankTitle" xml:space="preserve"><value>Question Bank</value></data>
+  <data name="QuizzesTitle" xml:space="preserve"><value>Quizzes &amp; Exams</value></data>
+  <data name="GradebookTitle" xml:space="preserve"><value>Gradebook</value></data>
+  <data name="ExamAnalyticsTitle" xml:space="preserve"><value>Exam Analytics</value></data>
 </root>

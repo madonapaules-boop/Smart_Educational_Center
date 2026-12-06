@@ -1,0 +1,104 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model AttemptResultDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = $"{Model.QuizTitle} — {(isRtl ? "نتيجة المحاولة" : "Attempt Result")}";
+    ViewData["PageTitle"] = Model.QuizTitle;
+    ViewData["PageSubtitle"] = $"{Model.StudentName} ({Model.StudentCode}) • {Model.GroupName} • {(isRtl ? "محاولة" : "Attempt")} #{Model.AttemptNumber}";
+    ViewData["BreadcrumbParent"] = isRtl ? "الاختبارات" : "Quizzes";
+    ViewData["BreadcrumbParentUrl"] = $"/Quizzes/Details/{Model.QuizId}";
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        @{
+            ViewData["StatLabel"] = isRtl ? "الدرجة المحققة" : "Total Score";
+            ViewData["StatValue"] = Model.TotalScore.HasValue ? $"{Model.TotalScore.Value:N2} / {Model.TotalPoints:N2}" : "-";
+            ViewData["StatMeta"] = Model.Percentage.HasValue ? $"{Model.Percentage.Value:N1}%" : (isRtl ? "بانتظار التصحيح" : "Pending");
+            ViewData["StatIcon"] = "bi-award";
+            ViewData["StatVariant"] = "primary";
+        }
+        <partial name="_StatCard" />
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3 h-100 d-flex flex-column justify-content-center">
+            <small class="text-muted mb-1">@(isRtl ? "حالة المحاولة" : "Attempt Status")</small>
+            <div>
+                <partial name="_StatusBadge" model="@Model.Status.ToString()" />
+                @if (Model.PendingWrittenCount > 0)
+                {
+                    <span class="badge bg-warning-subtle text-warning border ms-1">
+                        @Model.PendingWrittenCount @(isRtl ? "سؤال مقالي قيد التصحيح" : "written pending manual grade")
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sc-card p-3 h-100 d-flex flex-column justify-content-center sc-tabular small">
+            <div><span class="text-muted">@(isRtl ? "بدأت:" : "Started:")</span> <strong>@CairoTimeHelper.Format(Model.StartedAtUtc)</strong></div>
+            <div><span class="text-muted">@(isRtl ? "سُلّمت:" : "Submitted:")</span> <strong>@(Model.SubmittedAtUtc.HasValue ? CairoTimeHelper.Format(Model.SubmittedAtUtc.Value) : "-")</strong></div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.CanReviewAnswers)
+{
+    <div class="alert alert-info">
+        <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
+        @(isRtl ? "ستتوفر مراجعة الإجابات النموذجية فور انتهاء المدرس من تصحيح الأسئلة المقالية." : "Full answer review becomes available once the teacher finishes grading the written answers.")
+    </div>
+}
+
+@foreach (var ans in Model.Answers)
+{
+    var borderClass = ans.IsPendingManualGrade
+        ? "border-warning"
+        : (ans.IsCorrect == true ? "border-success" : "border-danger");
+
+    <div class="sc-card p-4 mb-3 border-start border-4 @borderClass">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="fw-bold sc-tabular">@(isRtl ? $"سؤال {ans.Order}" : $"Question {ans.Order}") • @ans.TopicName <span class="badge bg-light text-dark border ms-1">@ans.Type</span></span>
+            @if (ans.IsPendingManualGrade)
+            {
+                <span class="badge bg-warning-subtle text-warning border">@(isRtl ? "بانتظار التصحيح اليدوي" : "Pending Manual Grade") (@ans.MaxPoints.ToString("N2"))</span>
+            }
+            else
+            {
+                <span class="badge @(ans.IsCorrect == true ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger") border sc-tabular">
+                    @(ans.AwardedPoints?.ToString("N2") ?? "0.00") / @ans.MaxPoints.ToString("N2")
+                </span>
+            }
+        </div>
+
+        <p class="fw-semibold mb-3" style="white-space: pre-wrap;">@ans.QuestionText</p>
+
+        @if (ans.Type == QuestionType.Written)
+        {
+            <div class="border rounded p-3 bg-light mb-2">
+                <small class="text-muted d-block mb-1">@(isRtl ? "إجابة الطالب:" : "Student Answer:")</small>
+                <div style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(ans.TextAnswer) ? (isRtl ? "(بدون إجابة)" : "(No answer)") : ans.TextAnswer)</div>
+            </div>
+        }
+        else
+        {
+            <div class="mb-2">
+                <div><span class="text-muted small">@(isRtl ? "إجابتك:" : "Selected:")</span> <strong>@(ans.SelectedOptionText ?? (isRtl ? "(لم تُختر إجابة)" : "(Unanswered)"))</strong></div>
+                @if (Model.CanReviewAnswers && ans.CorrectOptionText != null)
+                {
+                    <div class="text-success"><span class="small">@(isRtl ? "الإجابة الصحيحة:" : "Correct Answer:")</span> <strong>@ans.CorrectOptionText</strong></div>
+                }
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(ans.Feedback))
+        {
+            <div class="alert alert-light border mt-2 mb-0 small">
+                <strong>@(isRtl ? "ملاحظات المدرس:" : "Teacher Feedback:")</strong> @ans.Feedback
+            </div>
+        }
+    </div>
+}

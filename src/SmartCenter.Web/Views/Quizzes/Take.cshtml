@@ -1,0 +1,208 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model QuizTakeDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = Model.QuizTitle;
+    ViewData["PageTitle"] = Model.QuizTitle;
+    ViewData["PageSubtitle"] = $"{Model.GroupName} • {Model.CourseName} • {(isRtl ? "محاولة" : "Attempt")} #{Model.AttemptNumber}/{Model.MaxAttempts}";
+    ViewData["BreadcrumbParent"] = isRtl ? "الاختبارات" : "Quizzes";
+    ViewData["BreadcrumbParentUrl"] = "/Quizzes";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3 sticky-top" style="top: 64px; z-index: 10;">
+    <div class="d-flex align-items-center gap-2">
+        <span class="sc-timer-pill badge bg-primary-subtle text-primary border px-3 py-2 fs-6">
+            <i class="bi bi-alarm me-1" aria-hidden="true"></i>
+            <span data-sc-quiz-timer class="sc-tabular fw-bold">--:--</span>
+        </span>
+        <span class="small text-muted sc-tabular">@Model.TotalPoints.ToString("N2") @(isRtl ? "درجة" : "pts")</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <span id="scAutosaveStatus" class="small text-muted">
+            <i class="bi bi-cloud-check me-1" aria-hidden="true"></i>
+            @(isRtl ? "الحفظ التلقائي مفعّل" : "Autosave active")
+        </span>
+
+        <button type="button" id="scManualSubmitBtn" class="btn btn-success btn-sm">
+            <i class="bi bi-send-check me-1" aria-hidden="true"></i>@(isRtl ? "إنهاء وتسليم الاختبار" : "Submit Quiz")
+        </button>
+    </div>
+</div>
+
+<form id="scQuizSubmitForm" asp-action="Submit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="AttemptId" value="@Model.AttemptId" />
+    <input type="hidden" name="IsTimeout" id="scIsTimeoutInput" value="false" />
+    <input type="hidden" name="RowVersionBase64" value="@Model.RowVersionBase64" />
+
+    @for (var i = 0; i < Model.Questions.Count; i++)
+    {
+        var q = Model.Questions[i];
+        <div class="sc-card p-4 mb-3 sc-question-card" data-question-id="@q.QuestionId" data-question-type="@q.Type">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <span class="badge bg-light text-dark border sc-tabular">@(isRtl ? $"سؤال {q.Order}" : $"Question {q.Order}") • @q.TopicName</span>
+                <span class="badge bg-primary-subtle text-primary border sc-tabular">@q.Points.ToString("N2") @(isRtl ? "درجة" : "pts")</span>
+            </div>
+
+            <p class="fw-semibold fs-6 mb-3" style="white-space: pre-wrap;">@q.Text</p>
+
+            @if (q.Type == QuestionType.Written)
+            {
+                <textarea class="form-control sc-written-input"
+                          rows="4"
+                          data-question-id="@q.QuestionId"
+                          placeholder="@(isRtl ? "اكتب إجابتك هنا (تُحفظ تلقائياً)..." : "Write your answer here (autosaved)...")">@q.TextAnswer</textarea>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var opt in q.Options)
+                    {
+                        var radioId = $"q_{q.QuestionId}_opt_{opt.Id}";
+                        <label class="border rounded p-3 d-flex align-items-center gap-2" style="cursor: pointer;" for="@radioId">
+                            <input class="form-check-input mt-0 sc-option-radio"
+                                   type="radio"
+                                   id="@radioId"
+                                   name="q_radio_@q.QuestionId"
+                                   value="@opt.Id"
+                                   data-question-id="@q.QuestionId"
+                                   checked="@(q.SelectedOptionId == opt.Id ? "checked" : null)" />
+                            <span>@opt.Text</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+    }
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const attemptId = @Model.AttemptId;
+            const deadlineIso = "@Model.DeadlineUtc.ToString("O")";
+            const isRtl = @(isRtl ? "true" : "false");
+            const form = document.getElementById("scQuizSubmitForm");
+            const timerEl = document.querySelector("[data-sc-quiz-timer]");
+            const statusEl = document.getElementById("scAutosaveStatus");
+            const isTimeoutInput = document.getElementById("scIsTimeoutInput");
+            const manualSubmitBtn = document.getElementById("scManualSubmitBtn");
+            const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+            const antiForgeryToken = tokenInput ? tokenInput.value : "";
+
+            let isSubmitting = false;
+            const pendingTimers = {};
+
+            function setStatus(text, isError) {
+                if (!statusEl) return;
+                statusEl.className = "small " + (isError ? "text-danger fw-semibold" : "text-success");
+                statusEl.textContent = text;
+            }
+
+            async function autosave(questionId, selectedOptionId, textAnswer) {
+                if (isSubmitting) return;
+                setStatus(isRtl ? "جاري الحفظ..." : "Saving...", false);
+                try {
+                    const res = await fetch("/Quizzes/Autosave", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": antiForgeryToken
+                        },
+                        body: JSON.stringify({
+                            attemptId: attemptId,
+                            questionId: questionId,
+                            selectedOptionId: selectedOptionId,
+                            textAnswer: textAnswer
+                        })
+                    });
+
+                    if (!res.ok) {
+                        setStatus(isRtl ? "تعذر الحفظ التلقائي" : "Autosave failed", true);
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if ((data.expired || data.alreadySubmitted) && data.redirectUrl) {
+                        isSubmitting = true;
+                        window.location.href = data.redirectUrl;
+                        return;
+                    }
+
+                    if (data.saved) {
+                        const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                        setStatus((isRtl ? "تم الحفظ تلقائياً " : "Autosaved at ") + timeLabel, false);
+                    }
+                } catch {
+                    setStatus(isRtl ? "انقطع الاتصال مؤقتاً" : "Network pause", true);
+                }
+            }
+
+            document.querySelectorAll(".sc-option-radio").forEach(function (radio) {
+                radio.addEventListener("change", function () {
+                    const qid = parseInt(radio.getAttribute("data-question-id"), 10);
+                    const oid = parseInt(radio.value, 10);
+                    autosave(qid, oid, null);
+                });
+            });
+
+            document.querySelectorAll(".sc-written-input").forEach(function (textarea) {
+                const qid = parseInt(textarea.getAttribute("data-question-id"), 10);
+                textarea.addEventListener("input", function () {
+                    clearTimeout(pendingTimers[qid]);
+                    pendingTimers[qid] = setTimeout(function () {
+                        autosave(qid, null, textarea.value);
+                    }, 900);
+                });
+                textarea.addEventListener("blur", function () {
+                    clearTimeout(pendingTimers[qid]);
+                    autosave(qid, null, textarea.value);
+                });
+            });
+
+            function submitFinal(isTimeout) {
+                if (isSubmitting) return;
+                isSubmitting = true;
+                if (manualSubmitBtn) manualSubmitBtn.disabled = true;
+                if (isTimeoutInput) isTimeoutInput.value = isTimeout ? "true" : "false";
+                form.submit();
+            }
+
+            if (manualSubmitBtn) {
+                manualSubmitBtn.addEventListener("click", function () {
+                    const msg = isRtl ? "هل أنت متأكد من إنهاء وتسليم الاختبار الآن؟" : "Submit this quiz attempt now?";
+                    if (window.confirm(msg)) {
+                        submitFinal(false);
+                    }
+                });
+            }
+
+            const deadlineMs = new Date(deadlineIso).getTime();
+            const timerPill = timerEl ? timerEl.closest(".sc-timer-pill") : null;
+
+            function tick() {
+                const remaining = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                if (timerEl) {
+                    timerEl.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+                }
+                if (timerPill && remaining <= 300) {
+                    timerPill.classList.remove("bg-primary-subtle", "text-primary");
+                    timerPill.classList.add("bg-danger-subtle", "text-danger");
+                }
+                if (remaining <= 0) {
+                    clearInterval(timerHandle);
+                    submitFinal(true);
+                }
+            }
+
+            tick();
+            const timerHandle = setInterval(tick, 1000);
+        })();
+    </script>
+}
