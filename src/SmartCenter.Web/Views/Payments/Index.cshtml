@@ -1,0 +1,129 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model PaymentsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CenterCurrency"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "المدفوعات والإيصالات" : "Payments & Receipts";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المالية" : "Finance";
+
+    if (Model.CanRecordPayments)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تسجيل دفعة" : "Record Payment";
+        ViewData["PrimaryActionUrl"] = Model.SubscriptionId.HasValue
+            ? $"/Payments/Record?subscriptionId={Model.SubscriptionId}"
+            : "/Payments/Record";
+        ViewData["PrimaryActionIcon"] = "bi-cash-coin";
+    }
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        @if (Model.SubscriptionId.HasValue)
+        {
+            <input type="hidden" name="subscriptionId" value="@Model.SubscriptionId" />
+        }
+        <div class="col-md-4">
+            <select name="method" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل طرق الدفع" : "All Methods")</option>
+                @foreach (var m in Enum.GetValues<PaymentMethod>())
+                {
+                    <option value="@m" selected="@(Model.Method == m ? "selected" : null)">@m</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل الحالات" : "All Statuses")</option>
+                @foreach (var st in Enum.GetValues<PaymentStatus>())
+                {
+                    <option value="@st" selected="@(Model.Status == st ? "selected" : null)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "رقم الإيصال" : "Receipt No.")</th>
+                        <th>@(isRtl ? "الطالب / المجموعة" : "Student / Group")</th>
+                        <th>@(isRtl ? "المبلغ" : "Amount")</th>
+                        <th>@(isRtl ? "الطريقة" : "Method")</th>
+                        <th>@(isRtl ? "التاريخ (القاهرة)" : "Date (Cairo)")</th>
+                        <th>@(isRtl ? "الحالة" : "Status")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="sc-tabular fw-semibold">@(p.ReceiptNumber ?? $"#{p.Id}")</td>
+                            <td>
+                                <div class="fw-semibold">@p.StudentName <span class="text-muted small sc-tabular">(@p.StudentCode)</span></div>
+                                <div class="small text-muted">@p.GroupName</div>
+                            </td>
+                            <td class="sc-tabular fw-bold">@CurrencyHelper.Format(p.Amount, currency)</td>
+                            <td>@p.Method</td>
+                            <td class="sc-tabular small">@CairoTimeHelper.Format(p.PaidAt)</td>
+                            <td><partial name="_StatusBadge" model="@p.Status.ToString()" /></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/Subscriptions/Details/@p.SubscriptionId" class="btn btn-sm btn-outline-secondary">
+                                        @(isRtl ? "الاشتراك" : "Subscription")
+                                    </a>
+                                    @if (p.Status == PaymentStatus.Completed)
+                                    {
+                                        <a href="/Payments/Receipt/@p.Id" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                                            PDF
+                                        </a>
+                                        @if (Model.CanRefund)
+                                        {
+                                            <form method="post" asp-action="Refund" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@p.Id" />
+                                                <input type="hidden" name="rowVersionBase64" value="@p.RowVersionBase64" />
+                                                <input type="hidden" name="reason" value="Admin refund" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@(isRtl ? "تأكيد استرداد الدفعة؟" : "Confirm refunding this payment?")');">
+                                                    @(isRtl ? "استرداد" : "Refund")
+                                                </button>
+                                            </form>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

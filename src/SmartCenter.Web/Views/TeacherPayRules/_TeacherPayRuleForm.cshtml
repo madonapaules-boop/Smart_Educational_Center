@@ -1,0 +1,46 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model TeacherPayRuleFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="TeacherId" class="form-label fw-semibold">@(isRtl ? "المدرس" : "Teacher")</label>
+        <select asp-for="TeacherId" class="form-select">
+            <option value="0">@(isRtl ? "-- اختر المدرس --" : "-- Select Teacher --")</option>
+            @foreach (var t in Model.TeacherOptions)
+            {
+                <option value="@t.Id">@t.Label</option>
+            }
+        </select>
+        <span asp-validation-for="TeacherId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="GroupId" class="form-label fw-semibold">@(isRtl ? "المجموعة (اختياري)" : "Group (Optional)")</label>
+        <select asp-for="GroupId" class="form-select">
+            <option value="">@(isRtl ? "كل مجموعات المدرس" : "All Teacher Groups")</option>
+            @foreach (var g in Model.GroupOptions)
+            {
+                <option value="@g.Id">@g.Label</option>
+            }
+        </select>
+        <span asp-validation-for="GroupId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Type" class="form-label fw-semibold">@(isRtl ? "نوع الحساب" : "Pay Type")</label>
+        <select asp-for="Type" asp-items="Html.GetEnumSelectList<TeacherPayType>()" class="form-select"></select>
+        <span asp-validation-for="Type" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Value" class="form-label fw-semibold">@(isRtl ? "القيمة (نسبة % أو مبلغ)" : "Value (% or Amount)")</label>
+        <input asp-for="Value" type="number" step="0.01" min="0.01" class="form-control sc-tabular" />
+        <span asp-validation-for="Value" class="text-danger small"></span>
+    </div>
+</div>

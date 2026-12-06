@@ -1,0 +1,102 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model TeacherPayRulesIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var currency = ViewData["CenterCurrency"] as string ?? "EGP";
+    ViewData["Title"] = isRtl ? "قواعد مستحقات المدرسين" : "Teacher Revenue-Share Rules";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المالية" : "Finance";
+    ViewData["PrimaryActionText"] = isRtl ? "قاعدة جديدة" : "New Pay Rule";
+    ViewData["PrimaryActionUrl"] = "/TeacherPayRules/Create";
+    ViewData["PrimaryActionIcon"] = "bi-plus-lg";
+    ViewData["SecondaryActionText"] = isRtl ? "تقرير المستحقات" : "Payout Report";
+    ViewData["SecondaryActionUrl"] = "/TeacherPayRules/PayoutReport";
+    ViewData["SecondaryActionIcon"] = "bi-file-earmark-spreadsheet";
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-5">
+            <select name="teacherId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المدرسين" : "All Teachers")</option>
+                @foreach (var t in Model.TeacherOptions)
+                {
+                    <option value="@t.Id" selected="@(Model.TeacherId == t.Id ? "selected" : null)">@t.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="type" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل الأنواع" : "All Types")</option>
+                @foreach (var tp in Enum.GetValues<TeacherPayType>())
+                {
+                    <option value="@tp" selected="@(Model.Type == tp ? "selected" : null)">@tp</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "النطاق (المجموعة)" : "Group Scope")</th>
+                        <th>@(isRtl ? "النوع" : "Pay Type")</th>
+                        <th>@(isRtl ? "القيمة / النسبة" : "Value / Rate")</th>
+                        <th class="text-end">@(isRtl ? "الإجراءات" : "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.TeacherName</td>
+                            <td>@(r.GroupName ?? (isRtl ? "كل مجموعات المدرس" : "All Teacher Groups"))</td>
+                            <td>@r.Type</td>
+                            <td class="sc-tabular fw-bold">
+                                @(r.Type == TeacherPayType.Percentage ? $"{r.Value:0.##}%" : CurrencyHelper.Format(r.Value, currency))
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/TeacherPayRules/Edit/@r.Id" class="btn btn-sm btn-outline-secondary">@(isRtl ? "تعديل" : "Edit")</a>
+                                    <form method="post" asp-action="Delete" asp-route-id="@r.Id" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@(isRtl ? "تأكيد حذف القاعدة؟" : "Confirm deleting this rule?")');">
+                                            @(isRtl ? "حذف" : "Delete")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}

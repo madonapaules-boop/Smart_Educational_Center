@@ -1,0 +1,89 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model TeacherPayoutReportViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var rpt = Model.Report;
+    ViewData["Title"] = isRtl ? "تقرير مستحقات المدرسين" : "Teacher Payout Report";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "قواعد مستحقات المدرسين" : "Teacher Pay Rules";
+    ViewData["BreadcrumbParentUrl"] = "/TeacherPayRules";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">@(isRtl ? "من تاريخ" : "From Date")</label>
+            <input type="date" name="fromDateCairo" value="@Model.FromDateCairo.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">@(isRtl ? "إلى تاريخ" : "To Date")</label>
+            <input type="date" name="toDateCairo" value="@Model.ToDateCairo.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">@(isRtl ? "المدرس" : "Teacher")</label>
+            <select name="teacherId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المدرسين" : "All Teachers")</option>
+                @foreach (var t in Model.TeacherOptions)
+                {
+                    <option value="@t.Id" selected="@(Model.TeacherId == t.Id ? "selected" : null)">@t.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">@(isRtl ? "عرض التقرير" : "Generate")</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "إجمالي مستحقات المدرسين" : "Total Teacher Payouts",
+            ["StatValue"] = CurrencyHelper.Format(rpt.TotalPayout, rpt.CurrencyLabel),
+            ["StatIcon"] = "bi-cash-stack",
+            ["StatVariant"] = "primary"
+        })' />
+    </div>
+</div>
+
+@if (!rpt.Rows.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "المدرس" : "Teacher")</th>
+                        <th>@(isRtl ? "النطاق" : "Scope")</th>
+                        <th>@(isRtl ? "القاعدة" : "Rule")</th>
+                        <th>@(isRtl ? "إيرادات محصلة" : "Collected Revenue")</th>
+                        <th>@(isRtl ? "الحصص المنعقدة" : "Held Sessions")</th>
+                        <th class="text-end">@(isRtl ? "المستحق" : "Computed Payout")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rpt.Rows)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@row.TeacherName</td>
+                            <td>@row.GroupScopeLabel</td>
+                            <td class="sc-tabular">
+                                @row.Type (@(row.Type == TeacherPayType.Percentage ? $"{row.RuleValue:0.##}%" : CurrencyHelper.Format(row.RuleValue, rpt.CurrencyLabel)))
+                            </td>
+                            <td class="sc-tabular">@CurrencyHelper.Format(row.CollectedRevenue, rpt.CurrencyLabel)</td>
+                            <td class="sc-tabular">@row.HeldSessionCount</td>
+                            <td class="text-end sc-tabular fw-bold text-primary">@CurrencyHelper.Format(row.ComputedPayout, rpt.CurrencyLabel)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

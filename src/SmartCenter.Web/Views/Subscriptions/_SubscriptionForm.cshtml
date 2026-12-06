@@ -1,0 +1,109 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model SubscriptionFormViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isEdit = Model.Id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="StudentId" class="form-label fw-semibold">@(isRtl ? "الطالب" : "Student")</label>
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="StudentId" />
+            <select asp-for="StudentId" class="form-select" disabled="disabled">
+                @foreach (var st in Model.StudentOptions)
+                {
+                    <option value="@st.Id">@st.Label</option>
+                }
+            </select>
+        }
+        else
+        {
+            <select asp-for="StudentId" class="form-select">
+                <option value="0">@(isRtl ? "-- اختر الطالب --" : "-- Select Student --")</option>
+                @foreach (var st in Model.StudentOptions)
+                {
+                    <option value="@st.Id">@st.Label</option>
+                }
+            </select>
+        }
+        <span asp-validation-for="StudentId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="GroupId" class="form-label fw-semibold">@(isRtl ? "المجموعة" : "Group")</label>
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="GroupId" />
+            <select asp-for="GroupId" class="form-select" disabled="disabled">
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id">@g.Label</option>
+                }
+            </select>
+        }
+        else
+        {
+            <select asp-for="GroupId" class="form-select">
+                <option value="0">@(isRtl ? "-- اختر المجموعة --" : "-- Select Group --")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id">@g.Label</option>
+                }
+            </select>
+        }
+        <span asp-validation-for="GroupId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PlanId" class="form-label fw-semibold">@(isRtl ? "خطة الاشتراك" : "Subscription Plan")</label>
+        <select asp-for="PlanId" class="form-select">
+            <option value="0">@(isRtl ? "-- اختر الخطة --" : "-- Select Plan --")</option>
+            @foreach (var p in Model.PlanOptions)
+            {
+                <option value="@p.Id">@p.Label</option>
+            }
+        </select>
+        <span asp-validation-for="PlanId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="DiscountType" class="form-label fw-semibold">@(isRtl ? "نوع الخصم" : "Discount Type")</label>
+        <select asp-for="DiscountType" class="form-select">
+            <option value="">@(isRtl ? "بدون خصم" : "None")</option>
+            @foreach (var dt in Enum.GetValues<DiscountType>())
+            {
+                <option value="@dt">@dt</option>
+            }
+        </select>
+        <span asp-validation-for="DiscountType" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="DiscountValue" class="form-label fw-semibold">@(isRtl ? "قيمة الخصم" : "Discount Value")</label>
+        <input asp-for="DiscountValue" type="number" step="0.01" min="0" class="form-control sc-tabular" />
+        <span asp-validation-for="DiscountValue" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="ScholarshipType" class="form-label fw-semibold">@(isRtl ? "نوع المنحة" : "Scholarship Type")</label>
+        <select asp-for="ScholarshipType" class="form-select">
+            <option value="">@(isRtl ? "بدون منحة" : "None")</option>
+            @foreach (var dt in Enum.GetValues<DiscountType>())
+            {
+                <option value="@dt">@dt</option>
+            }
+        </select>
+        <span asp-validation-for="ScholarshipType" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="ScholarshipValue" class="form-label fw-semibold">@(isRtl ? "قيمة المنحة" : "Scholarship Value")</label>
+        <input asp-for="ScholarshipValue" type="number" step="0.01" min="0" class="form-control sc-tabular" />
+        <span asp-validation-for="ScholarshipValue" class="text-danger small"></span>
+    </div>
+</div>

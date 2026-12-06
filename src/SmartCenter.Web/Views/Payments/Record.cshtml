@@ -1,0 +1,90 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model PaymentRecordViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "تسجيل دفعة مالية" : "Record Payment";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["BreadcrumbParent"] = isRtl ? "المدفوعات" : "Payments";
+    ViewData["BreadcrumbParentUrl"] = "/Payments";
+}
+
+<partial name="_PageHeader" />
+
+<div class="sc-card p-4">
+    <form method="get" class="row g-2 align-items-end mb-4 pb-3 border-bottom">
+        <div class="col-md-9">
+            <label class="form-label fw-semibold">@(isRtl ? "اختر الاشتراك المستحق" : "Select Payable Subscription")</label>
+            <select name="subscriptionId" class="form-select">
+                <option value="0">@(isRtl ? "-- اختر اشتراك --" : "-- Select Subscription --")</option>
+                @foreach (var opt in Model.PayableSubscriptions)
+                {
+                    <option value="@opt.Id" selected="@(Model.SubscriptionId == opt.Id ? "selected" : null)">@opt.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-outline-primary w-100">
+                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
+                @(isRtl ? "تحميل الرصيد" : "Load Balance")
+            </button>
+        </div>
+    </form>
+
+    @if (Model.SelectedSubscription != null)
+    {
+        var sub = Model.SelectedSubscription;
+        <div class="alert alert-info d-flex flex-wrap gap-4 align-items-center mb-4">
+            <div><strong>@(isRtl ? "الطالب:" : "Student:")</strong> @sub.StudentName</div>
+            <div><strong>@(isRtl ? "المجموعة:" : "Group:")</strong> @sub.GroupName</div>
+            <div class="sc-tabular"><strong>@(isRtl ? "الصافي:" : "Net:")</strong> @CurrencyHelper.Format(sub.NetAmount, sub.CurrencyLabel)</div>
+            <div class="sc-tabular"><strong>@(isRtl ? "المدفوع:" : "Paid:")</strong> @CurrencyHelper.Format(sub.PaidAmount, sub.CurrencyLabel)</div>
+            <div class="sc-tabular text-danger"><strong>@(isRtl ? "المتبقي:" : "Remaining:")</strong> @CurrencyHelper.Format(sub.RemainingAmount, sub.CurrencyLabel)</div>
+        </div>
+    }
+
+    <form method="post" asp-action="Record">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="SubscriptionId" />
+        <input type="hidden" asp-for="InstallmentId" />
+        <input type="hidden" asp-for="SubscriptionRowVersionBase64" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Amount" class="form-label fw-semibold">@(isRtl ? "المبلغ المدفوع" : "Payment Amount")</label>
+                <input asp-for="Amount" type="number" step="0.01" min="0.01" class="form-control sc-tabular" />
+                <span asp-validation-for="Amount" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Method" class="form-label fw-semibold">@(isRtl ? "طريقة الدفع" : "Payment Method")</label>
+                <select asp-for="Method" class="form-select">
+                    <option value="@PaymentMethod.Cash">@(isRtl ? "نقدي (Cash)" : "Cash")</option>
+                    <option value="@PaymentMethod.Transfer">@(isRtl ? "تحويل بنكي (Transfer)" : "Bank Transfer")</option>
+                    <option value="@PaymentMethod.Wallet">@(isRtl ? "محفظة إلكترونية (Wallet)" : "Mobile Wallet")</option>
+                </select>
+                <span asp-validation-for="Method" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Notes" class="form-label fw-semibold">@(isRtl ? "ملاحظات" : "Notes")</label>
+                <input asp-for="Notes" class="form-control" />
+                <span asp-validation-for="Notes" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success" @(Model.SubscriptionId <= 0 ? "disabled" : null)>
+                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                @(isRtl ? "تأكيد التحصيل وإصدار الإيصال" : "Confirm Payment & Issue Receipt")
+            </button>
+            <a href="/Payments" class="btn btn-outline-secondary">@(isRtl ? "إلغاء" : "Cancel")</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

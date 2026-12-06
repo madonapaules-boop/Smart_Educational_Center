@@ -1,0 +1,252 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model SubscriptionDetailsViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var s = Model.Subscription;
+    ViewData["Title"] = $"{s.StudentName} - {s.GroupName}";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = $"{s.PlanName} ({s.BillingMode}) | {s.StudentCode}";
+    ViewData["BreadcrumbParent"] = isRtl ? "الاشتراكات" : "Subscriptions";
+    ViewData["BreadcrumbParentUrl"] = "/Subscriptions";
+
+    if (Model.CanRecordPayments && s.RemainingAmount > 0 && s.Status != SubscriptionStatus.Cancelled)
+    {
+        ViewData["PrimaryActionText"] = isRtl ? "تسجيل دفعة" : "Record Payment";
+        ViewData["PrimaryActionUrl"] = $"/Payments/Record?subscriptionId={s.Id}";
+        ViewData["PrimaryActionIcon"] = "bi-cash-coin";
+    }
+    if (Model.IsAdmin && s.Status != SubscriptionStatus.Cancelled)
+    {
+        ViewData["SecondaryActionText"] = isRtl ? "تعديل الخصم/الخطة" : "Edit Plan / Discount";
+        ViewData["SecondaryActionUrl"] = $"/Subscriptions/Edit/{s.Id}";
+        ViewData["SecondaryActionIcon"] = "bi-pencil";
+    }
+}
+
+<partial name="_PageHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "الصافي المطلوب" : "Net Amount",
+            ["StatValue"] = CurrencyHelper.Format(s.NetAmount, s.CurrencyLabel),
+            ["StatMeta"] = $"{(isRtl ? "الخطة:" : "Plan:")} {CurrencyHelper.Format(s.PlanAmount, s.CurrencyLabel)}",
+            ["StatIcon"] = "bi-receipt",
+            ["StatVariant"] = "primary"
+        })' />
+    </div>
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "إجمالي المدفوع" : "Total Paid",
+            ["StatValue"] = CurrencyHelper.Format(s.PaidAmount, s.CurrencyLabel),
+            ["StatIcon"] = "bi-check2-circle",
+            ["StatVariant"] = "success"
+        })' />
+    </div>
+    <div class="col-md-3">
+        <partial name="_StatCard" view-data='@(new ViewDataDictionary(ViewData) {
+            ["StatLabel"] = isRtl ? "المتبقي" : "Remaining Balance",
+            ["StatValue"] = CurrencyHelper.Format(s.RemainingAmount, s.CurrencyLabel),
+            ["StatIcon"] = "bi-hourglass-split",
+            ["StatVariant"] = s.RemainingAmount > 0 ? "danger" : "info"
+        })' />
+    </div>
+    <div class="col-md-3">
+        <div class="sc-card p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="small text-muted mb-2">@(isRtl ? "حالة الاشتراك" : "Subscription Status")</div>
+                <partial name="_StatusBadge" model="@s.Status.ToString()" />
+            </div>
+            @if (s.DiscountType.HasValue || s.ScholarshipType.HasValue)
+            {
+                <div class="small text-muted mt-2">
+                    @if (s.DiscountType.HasValue)
+                    {
+                        <div>@(isRtl ? "خصم:" : "Discount:") @s.DiscountValue @s.DiscountType</div>
+                    }
+                    @if (s.ScholarshipType.HasValue)
+                    {
+                        <div>@(isRtl ? "منحة:" : "Scholarship:") @s.ScholarshipValue @s.ScholarshipType</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.CanRecordPayments && s.Status == SubscriptionStatus.Overdue)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+            @(isRtl ? "يوجد رصيد متأخر السداد لهذا الاشتراك." : "This subscription has an overdue balance.")
+        </div>
+        <form method="post" asp-action="SendOverdueReminders" class="m-0">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="subscriptionId" value="@s.Id" />
+            <input type="hidden" name="returnTo" value="Details" />
+            <button type="submit" class="btn btn-sm btn-warning">
+                <i class="bi bi-bell me-1" aria-hidden="true"></i>
+                @(isRtl ? "إرسال تذكير بالمتأخرات" : "Send Overdue Reminder")
+            </button>
+        </form>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="sc-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">@(isRtl ? "جدول الأقساط" : "Installment Schedule")</h2>
+            </div>
+
+            @if (!s.Installments.Any())
+            {
+                <p class="text-muted small mb-3">@(isRtl ? "لا توجد أقساط مجدولة بعد." : "No installments scheduled yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "تاريخ الاستحقاق" : "Due Date")</th>
+                                <th>@(isRtl ? "القيمة" : "Amount")</th>
+                                <th>@(isRtl ? "المدفوع" : "Paid")</th>
+                                <th>@(isRtl ? "الحالة" : "Status")</th>
+                                <th class="text-end"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var inst in s.Installments)
+                            {
+                                <tr>
+                                    <td class="sc-tabular">@CairoTimeHelper.Format(inst.DueDate, "yyyy-MM-dd")</td>
+                                    <td class="sc-tabular">@CurrencyHelper.Format(inst.Amount, s.CurrencyLabel)</td>
+                                    <td class="sc-tabular">@CurrencyHelper.Format(inst.PaidAmount, s.CurrencyLabel)</td>
+                                    <td><partial name="_StatusBadge" model="@inst.Status.ToString()" /></td>
+                                    <td class="text-end">
+                                        @if (Model.CanRecordPayments && inst.RemainingAmount > 0 && s.Status != SubscriptionStatus.Cancelled)
+                                        {
+                                            <a href="/Payments/Record?subscriptionId=@s.Id&installmentId=@inst.Id" class="btn btn-sm btn-outline-success">
+                                                @(isRtl ? "سداد" : "Pay")
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (Model.IsAdmin && s.Status != SubscriptionStatus.Cancelled && s.NetAmount > 0)
+            {
+                <hr />
+                <h3 class="h6 fw-semibold mb-2">@(isRtl ? "توليد / إعادة جدولة الأقساط" : "Generate Installment Schedule")</h3>
+                <form method="post" asp-action="GenerateInstallments" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="SubscriptionId" value="@Model.GenerateInstallments.SubscriptionId" />
+                    <input type="hidden" name="RowVersionBase64" value="@s.RowVersionBase64" />
+                    <div class="col-md-3">
+                        <label class="form-label small">@(isRtl ? "العدد" : "Count")</label>
+                        <input type="number" name="Count" value="@Model.GenerateInstallments.Count" min="1" max="24" class="form-control form-control-sm sc-tabular" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small">@(isRtl ? "أول استحقاق" : "First Due Date")</label>
+                        <input type="date" name="FirstDueDateCairo" value="@Model.GenerateInstallments.FirstDueDateCairo.ToString("yyyy-MM-dd")" class="form-control form-control-sm sc-tabular" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">@(isRtl ? "الفاصل (أيام)" : "Interval Days")</label>
+                        <input type="number" name="IntervalDays" value="@Model.GenerateInstallments.IntervalDays" min="1" max="365" class="form-control form-control-sm sc-tabular" />
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>
+                            @(isRtl ? "توليد الأقساط" : "Generate Schedule")
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="sc-card p-3 h-100">
+            <h2 class="h5 fw-bold mb-3">@(isRtl ? "المدفوعات والإيصالات" : "Payments & Receipts")</h2>
+
+            @if (!s.Payments.Any())
+            {
+                <p class="text-muted small">@(isRtl ? "لم تُسجل مدفوعات بعد." : "No payments recorded yet.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isRtl ? "الإيصال / التاريخ" : "Receipt / Date")</th>
+                                <th>@(isRtl ? "المبلغ" : "Amount")</th>
+                                <th>@(isRtl ? "الطريقة" : "Method")</th>
+                                <th>@(isRtl ? "الحالة" : "Status")</th>
+                                <th class="text-end">@(isRtl ? "إجراءات" : "Actions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in s.Payments)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold sc-tabular">@(p.ReceiptNumber ?? $"#{p.Id}")</div>
+                                        <div class="small text-muted sc-tabular">@CairoTimeHelper.Format(p.PaidAt)</div>
+                                    </td>
+                                    <td class="sc-tabular fw-semibold">@CurrencyHelper.Format(p.Amount, s.CurrencyLabel)</td>
+                                    <td>@p.Method</td>
+                                    <td><partial name="_StatusBadge" model="@p.Status.ToString()" /></td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            @if (p.Status == PaymentStatus.Completed)
+                                            {
+                                                <a href="/Payments/Receipt/@p.Id" class="btn btn-sm btn-outline-primary" target="_blank">
+                                                    <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                                                    PDF
+                                                </a>
+                                                @if (Model.IsAdmin)
+                                                {
+                                                    <form method="post" asp-controller="Payments" asp-action="Refund" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@p.Id" />
+                                                        <input type="hidden" name="subscriptionId" value="@s.Id" />
+                                                        <input type="hidden" name="rowVersionBase64" value="@p.RowVersionBase64" />
+                                                        <input type="hidden" name="reason" value="Admin refund from subscription details" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@(isRtl ? "تأكيد استرداد هذه الدفعة؟" : "Confirm refund of this payment?")');">
+                                                            @(isRtl ? "استرداد" : "Refund")
+                                                        </button>
+                                                    </form>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (Model.IsAdmin && s.Status != SubscriptionStatus.Cancelled)
+            {
+                <hr />
+                <form method="post" asp-action="Cancel" asp-route-id="@s.Id">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="rowVersionBase64" value="@s.RowVersionBase64" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@(isRtl ? "تأكيد إلغاء هذا الاشتراك؟" : "Confirm cancelling this subscription?")');">
+                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                        @(isRtl ? "إلغاء الاشتراك" : "Cancel Subscription")
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

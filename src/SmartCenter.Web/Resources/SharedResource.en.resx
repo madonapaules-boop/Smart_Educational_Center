@@ -42,4 +42,13 @@
   <data name="QuizzesTitle" xml:space="preserve"><value>Quizzes &amp; Exams</value></data>
   <data name="GradebookTitle" xml:space="preserve"><value>Gradebook</value></data>
   <data name="ExamAnalyticsTitle" xml:space="preserve"><value>Exam Analytics</value></data>
+  <data name="PlansTitle" xml:space="preserve"><value>Subscription Plans</value></data>
+  <data name="SubscriptionsTitle" xml:space="preserve"><value>Subscriptions &amp; Installments</value></data>
+  <data name="PaymentsTitle" xml:space="preserve"><value>Payments &amp; Receipts</value></data>
+  <data name="OverdueTitle" xml:space="preserve"><value>Overdue Dues &amp; Reminders</value></data>
+  <data name="ExpensesTitle" xml:space="preserve"><value>Expenses</value></data>
+  <data name="ProfitLossTitle" xml:space="preserve"><value>Profit &amp; Loss Summary</value></data>
+  <data name="TeacherPayRulesTitle" xml:space="preserve"><value>Teacher Revenue-Share Rules</value></data>
+  <data name="PayoutReportTitle" xml:space="preserve"><value>Teacher Payout Report</value></data>
+  <data name="ReceiptPdf" xml:space="preserve"><value>Receipt PDF</value></data>
 </root>
