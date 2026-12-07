@@ -24,6 +24,18 @@ public static class CurrencyHelper
 
 public static class UploadValidationHelper
 {
+    private static readonly HashSet<string> DisallowedContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "application/x-msdownload",
+        "application/x-dosexec",
+        "application/x-sh",
+        "application/javascript",
+        "text/javascript",
+        "text/html",
+        "application/xhtml+xml",
+        "image/svg+xml"
+    };
+
     public static async Task<(bool Ok, string? RelativePath, string? Error)> SaveValidatedFileAsync(
         IFormFile file,
         string webRootPath,
@@ -38,13 +50,17 @@ public static class UploadValidationHelper
         if (file.Length > options.MaxFileSizeBytes)
             return (false, null, $"File exceeds maximum size of {options.MaxFileSizeBytes / (1024 * 1024)} MB.");
 
-        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var ext = Path.GetExtension(file.FileName ?? string.Empty).ToLowerInvariant();
         var allowed = imageOnly ? options.AllowedImageExtensions : options.AllowedDocumentExtensions;
 
         if (string.IsNullOrWhiteSpace(ext) || !allowed.Contains(ext, StringComparer.OrdinalIgnoreCase))
             return (false, null, "File extension is not allowed.");
 
-        if (imageOnly && !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        var normalizedMime = (file.ContentType ?? string.Empty).Split(';')[0].Trim();
+        if (string.IsNullOrWhiteSpace(normalizedMime) || DisallowedContentTypes.Contains(normalizedMime))
+            return (false, null, "File content type is not allowed.");
+
+        if (imageOnly && !normalizedMime.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
             return (false, null, "Invalid image content type.");
 
         var folder = Path.Combine(webRootPath, "uploads", category);

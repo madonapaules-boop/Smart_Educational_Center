@@ -200,5 +200,9 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult AccessDenied() => View("~/Views/Shared/Error403.cshtml");
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View("~/Views/Shared/Error403.cshtml");
+    }
 }

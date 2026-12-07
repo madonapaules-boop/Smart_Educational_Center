@@ -108,6 +108,27 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 entry.Entity.CreatedAt = now;
             }
         }
+
+        if (string.Equals(Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal))
+        {
+            foreach (var entry in ChangeTracker.Entries()
+                .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified))
+            {
+                var rvProp = entry.Metadata.FindProperty("RowVersion");
+                if (rvProp != null && rvProp.ClrType == typeof(byte[]))
+                {
+                    var current = entry.Property("RowVersion").CurrentValue as byte[];
+                    if (entry.State == EntityState.Added && (current == null || current.Length == 0))
+                    {
+                        entry.Property("RowVersion").CurrentValue = Guid.NewGuid().ToByteArray()[..8];
+                    }
+                    else if (entry.State == EntityState.Modified)
+                    {
+                        entry.Property("RowVersion").CurrentValue = Guid.NewGuid().ToByteArray()[..8];
+                    }
+                }
+            }
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -127,6 +148,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         {
             prop.SetPrecision(18);
             prop.SetScale(2);
+        }
+
+        if (string.Equals(Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal))
+        {
+            // SQLite has no native rowversion column generator; ApplicationDbContext populates RowVersion in ApplyConventions().
+            foreach (var prop in builder.Model.GetEntityTypes()
+                .SelectMany(t => t.GetProperties())
+                .Where(p => p.Name == "RowVersion" && p.ClrType == typeof(byte[])))
+            {
+                prop.ValueGenerated = Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.Never;
+            }
         }
 
         // ApplicationUser unique email (D-09)

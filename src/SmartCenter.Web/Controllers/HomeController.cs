@@ -86,7 +86,8 @@ public class HomeController : Controller
     [HttpGet]
     public IActionResult Error() => View("~/Views/Shared/Error500.cshtml");
 
-    [HttpGet]
+    [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
     public new IActionResult StatusCode(int code) => code switch
     {
         403 => View("~/Views/Shared/Error403.cshtml"),

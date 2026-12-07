@@ -77,11 +77,11 @@ public class ParentController : Controller
         }
         catch (UnauthorizedAccessException)
         {
-            return View("~/Views/Shared/Error403.cshtml");
+            return StatusCode(403);
         }
         catch (KeyNotFoundException)
         {
-            return View("~/Views/Shared/Error404.cshtml");
+            return StatusCode(404);
         }
     }
 

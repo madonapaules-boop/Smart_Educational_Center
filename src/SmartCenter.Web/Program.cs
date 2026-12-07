@@ -156,9 +156,16 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
-    if ((await db.Database.GetPendingMigrationsAsync()).Any())
+    if (db.Database.GetMigrations().Any())
     {
-        await db.Database.MigrateAsync();
+        if ((await db.Database.GetPendingMigrationsAsync()).Any())
+        {
+            await db.Database.MigrateAsync();
+        }
+    }
+    else
+    {
+        await db.Database.EnsureCreatedAsync();
     }
 
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
@@ -186,3 +193,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+public partial class Program { }
