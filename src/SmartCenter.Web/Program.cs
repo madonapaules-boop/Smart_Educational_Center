@@ -81,7 +81,11 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IOwnershipService, OwnershipService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IAiService, AiServiceStub>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<ILocalAiProvider, LocalAiProvider>();
+builder.Services.AddScoped<IAdvancedAiProvider, GeminiAiProvider>();
+builder.Services.AddScoped<IAiService, AiService>();
+builder.Services.AddScoped<IAiInsightsService, AiInsightsService>();
 builder.Services.AddScoped<IEmailSender, MailKitEmailSender>();
 
 // 6f. Notifications, Parent Portal & Online Payment Services (T3.1)

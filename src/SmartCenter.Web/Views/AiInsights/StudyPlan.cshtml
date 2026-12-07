@@ -1,0 +1,41 @@
+@using System.Globalization
+@model StudyPlanDto
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "خطة المذاكرة الذكية" : "My Personalized Study Plan";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl
+        ? "مرتبة من الموضوعات الأضعف إلى الأقوى بناءً على نتائجك"
+        : "Prioritized from weakest to strongest topics based on your graded attempts";
+    ViewData["BreadcrumbParent"] = isRtl ? "مساري الدراسي" : "My Learning";
+}
+
+<partial name="_PageHeader" />
+
+<div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+    <partial name="_StatusBadge" model="@Model.Mode.ToString()" />
+    <span class="small">
+        @(isRtl
+            ? "ابدأ بالموضوعات ذات الأولوية العالية أولاً لرفع معدلك في الاختبارات القادمة."
+            : "Focus on the highest-hour topics first to strengthen your weakest areas.")
+    </span>
+</div>
+
+<div class="row g-3">
+    @foreach (var item in Model.Items)
+    {
+        var variant = item.AccuracyPercent < 50m ? "danger" : item.AccuracyPercent < 75m ? "warning" : "success";
+        <div class="col-md-6">
+            <div class="sc-card p-3 h-100 border-start border-4 border-@variant">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h5 fw-bold mb-0">@item.TopicName</h2>
+                    <span class="badge bg-@variant sc-tabular">@item.SuggestedWeeklyHours @(isRtl ? "ساعات/أسبوع" : "hrs/week")</span>
+                </div>
+                <div class="small fw-semibold text-@variant sc-tabular mb-2">
+                    @(isRtl ? "نسبة الدقة:" : "Accuracy:") @item.AccuracyPercent.ToString("0.#")%
+                </div>
+                <p class="small text-muted mb-0">@item.Reason</p>
+            </div>
+        </div>
+    }
+</div>

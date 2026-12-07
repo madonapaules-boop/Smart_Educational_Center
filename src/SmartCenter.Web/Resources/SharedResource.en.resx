@@ -51,4 +51,8 @@
   <data name="TeacherPayRulesTitle" xml:space="preserve"><value>Teacher Revenue-Share Rules</value></data>
   <data name="PayoutReportTitle" xml:space="preserve"><value>Teacher Payout Report</value></data>
   <data name="ReceiptPdf" xml:space="preserve"><value>Receipt PDF</value></data>
+  <data name="AiInsightsTitle" xml:space="preserve"><value>AI Insights &amp; Risk Score</value></data>
+  <data name="AiQuestionGeneratorTitle" xml:space="preserve"><value>AI Draft Question Generator</value></data>
+  <data name="AiStudyPlanTitle" xml:space="preserve"><value>Personalized Study Plan</value></data>
+  <data name="AiSummarizeLecture" xml:space="preserve"><value>Summarize with AI</value></data>
 </root>
