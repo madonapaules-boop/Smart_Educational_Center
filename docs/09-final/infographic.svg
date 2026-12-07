@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1650" viewBox="0 0 1200 1650">
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; }
+    </style>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="1650" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1200" height="220" fill="url(#hdr)"/>
+  <rect x="60" y="34" width="290" height="34" rx="17" fill="#2563EB"/>
+  <text x="205" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">DEPI TRACK: FULL STACK .NET</text>
+  <text x="60" y="112" font-size="38" font-weight="800" fill="#FFFFFF">Smart Educational Center Platform</text>
+  <text x="60" y="150" font-size="18" fill="#CBD5E1">The Complete Operating System for Egyptian Tutoring Centers</text>
+  <text x="60" y="182" font-size="14" fill="#93C5FD">Management + Teaching Loop + Parent Portal + Offline-First Explainable AI (Arabic RTL / English LTR)</text>
+
+  <!-- Problem vs Solution Banner -->
+  <rect x="50" y="250" width="535" height="185" rx="14" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="76" y="288" font-size="19" font-weight="700" fill="#991B1B">The Problem (Fragmented Manual Operations)</text>
+  <text x="76" y="320" font-size="14.5" fill="#7F1D1D">• Paper door attendance &amp; disconnected Excel grade sheets</text>
+  <text x="76" y="348" font-size="14.5" fill="#7F1D1D">• Manual fee notebooks &amp; hours spent reconciling month-end dues</text>
+  <text x="76" y="376" font-size="14.5" fill="#7F1D1D">• Delayed detection of struggling students &amp; late parent updates</text>
+  <text x="76" y="404" font-size="14.5" fill="#7F1D1D">• Local tools lack learning loop; global SaaS lacks Arabic/EGP fit</text>
+
+  <rect x="615" y="250" width="535" height="185" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="641" y="288" font-size="19" font-weight="700" fill="#065F46">Our Solution (One Unified 3-Tier Platform)</text>
+  <text x="641" y="320" font-size="14.5" fill="#064E3B">• 5 Role Portals: Admin, Teacher, Assistant, Student, Parent</text>
+  <text x="641" y="348" font-size="14.5" fill="#064E3B">• Browser QR Check-In + Conflict-Free Scheduling + Auto Alerts</text>
+  <text x="641" y="376" font-size="14.5" fill="#064E3B">• Full Loop: Lectures → Assignments → Timed Quizzes → Gradebook</text>
+  <text x="641" y="404" font-size="14.5" fill="#064E3B">• Installments, PDF Receipts, Paymob Sandbox + Local AI Risk Score</text>
+
+  <!-- 5 Roles Section -->
+  <text x="50" y="485" font-size="22" font-weight="800" fill="#0F172A">5 Role-Based Experiences (Record-Level Isolation)</text>
+
+  <rect x="50" y="508" width="208" height="150" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="50" y="508" width="208" height="8" rx="4" fill="#1D4ED8"/>
+  <text x="154" y="546" text-anchor="middle" font-size="17" font-weight="700" fill="#1E3A8A">Admin / Owner</text>
+  <text x="154" y="576" text-anchor="middle" font-size="13" fill="#475569">Center Branding &amp; Terms</text>
+  <text x="154" y="598" text-anchor="middle" font-size="13" fill="#475569">Users, Finance &amp; Payouts</text>
+  <text x="154" y="620" text-anchor="middle" font-size="13" fill="#475569">Reports, Audit &amp; Backup</text>
+
+  <rect x="273" y="508" width="208" height="150" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="273" y="508" width="208" height="8" rx="4" fill="#059669"/>
+  <text x="377" y="546" text-anchor="middle" font-size="17" font-weight="700" fill="#065F46">Teacher</text>
+  <text x="377" y="576" text-anchor="middle" font-size="13" fill="#475569">Own Groups &amp; Attendance</text>
+  <text x="377" y="598" text-anchor="middle" font-size="13" fill="#475569">Lectures (+AI Summary)</text>
+  <text x="377" y="620" text-anchor="middle" font-size="13" fill="#475569">Question Bank &amp; Quizzes</text>
+
+  <rect x="496" y="508" width="208" height="150" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="496" y="508" width="208" height="8" rx="4" fill="#D97706"/>
+  <text x="600" y="546" text-anchor="middle" font-size="17" font-weight="700" fill="#92400E">Assistant</text>
+  <text x="600" y="576" text-anchor="middle" font-size="13" fill="#475569">Configurable Permissions</text>
+  <text x="600" y="598" text-anchor="middle" font-size="13" fill="#475569">QR Door Check-In</text>
+  <text x="600" y="620" text-anchor="middle" font-size="13" fill="#475569">Cash / Wallet Collection</text>
+
+  <rect x="719" y="508" width="208" height="150" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="719" y="508" width="208" height="8" rx="4" fill="#7C3AED"/>
+  <text x="823" y="546" text-anchor="middle" font-size="17" font-weight="700" fill="#5B21B6">Student</text>
+  <text x="823" y="576" text-anchor="middle" font-size="13" fill="#475569">QR Card &amp; Schedule</text>
+  <text x="823" y="598" text-anchor="middle" font-size="13" fill="#475569">Timed Quiz Autosave</text>
+  <text x="823" y="620" text-anchor="middle" font-size="13" fill="#475569">AI Study Plan &amp; Grades</text>
+
+  <rect x="942" y="508" width="208" height="150" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="942" y="508" width="208" height="8" rx="4" fill="#0D9488"/>
+  <text x="1046" y="546" text-anchor="middle" font-size="17" font-weight="700" fill="#115E59">Parent</text>
+  <text x="1046" y="576" text-anchor="middle" font-size="13" fill="#475569">Own Children Progress</text>
+  <text x="1046" y="598" text-anchor="middle" font-size="13" fill="#475569">Absence &amp; Due Alerts</text>
+  <text x="1046" y="620" text-anchor="middle" font-size="13" fill="#475569">Online Pay &amp; PDF Receipts</text>
+
+  <!-- Explainable AI & Tech Architecture -->
+  <rect x="50" y="695" width="535" height="310" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="76" y="735" font-size="20" font-weight="800" fill="#5B21B6">Explainable Offline-First AI (Local + Gemini)</text>
+  <text x="76" y="766" font-size="14" fill="#475569">Default Local mode requires zero API key &amp; sends zero student PII:</text>
+
+  <rect x="76" y="786" width="483" height="38" rx="8" fill="#F5F3FF"/>
+  <text x="92" y="810" font-size="14" font-weight="700" fill="#4C1D95">Attendance Rate (30%)</text>
+  <text x="542" y="810" text-anchor="end" font-size="13" fill="#6D28D9">Absences &amp; Lates over last N=8 sessions</text>
+
+  <rect x="76" y="834" width="483" height="38" rx="8" fill="#F5F3FF"/>
+  <text x="92" y="858" font-size="14" font-weight="700" fill="#4C1D95">Grade Trend (30%)</text>
+  <text x="542" y="858" text-anchor="end" font-size="13" fill="#6D28D9">Last 3 grades vs prior average</text>
+
+  <rect x="76" y="882" width="483" height="38" rx="8" fill="#F5F3FF"/>
+  <text x="92" y="906" font-size="14" font-weight="700" fill="#4C1D95">Missed Assignments (20%)</text>
+  <text x="542" y="906" text-anchor="end" font-size="13" fill="#6D28D9">Past-deadline unsubmitted ratio</text>
+
+  <rect x="76" y="930" width="483" height="38" rx="8" fill="#F5F3FF"/>
+  <text x="92" y="954" font-size="14" font-weight="700" fill="#4C1D95">Overdue Payments (20%)</text>
+  <text x="542" y="954" text-anchor="end" font-size="13" fill="#6D28D9">Unpaid overdue / NetAmount</text>
+
+  <rect x="615" y="695" width="535" height="310" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="641" y="735" font-size="20" font-weight="800" fill="#0F172A">3-Tier .NET Architecture &amp; Stack</text>
+
+  <rect x="641" y="758" width="483" height="62" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="658" y="784" font-size="15" font-weight="700" fill="#1E40AF">SmartCenter.Web (ASP.NET Core MVC .NET 10)</text>
+  <text x="658" y="806" font-size="13" fill="#1E3A8A">Bootstrap 5 RTL/LTR · Razor · .ar/.en Resources · Identity Policies</text>
+
+  <rect x="641" y="832" width="483" height="62" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="658" y="858" font-size="15" font-weight="700" fill="#065F46">SmartCenter.BLL (Services &amp; Shared Contracts)</text>
+  <text x="658" y="880" font-size="13" fill="#064E3B">MailKit · QuestPDF · ClosedXML · QRCoder · Paymob/Mock · Local AI</text>
+
+  <rect x="641" y="906" width="483" height="62" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="658" y="932" font-size="15" font-weight="700" fill="#334155">SmartCenter.DAL (EF Core + SQL Server)</text>
+  <text x="658" y="954" font-size="13" fill="#475569">39 Domain Entities · 24 Enums · Restrict FKs · RowVersion · CenterId=1</text>
+
+  <!-- 3 Phases & Key Metrics -->
+  <text x="50" y="1055" font-size="22" font-weight="800" fill="#0F172A">Engineering Delivery &amp; Measured QA Highlights</text>
+
+  <rect x="50" y="1080" width="350" height="145" rx="12" fill="#1E3A8A"/>
+  <text x="74" y="1116" font-size="18" font-weight="700" fill="#FFFFFF">Phase 1: Plan &amp; Design</text>
+  <text x="74" y="1146" font-size="13.5" fill="#DBEAFE">• Proposal, Gantt, Risks &amp; 5 KPIs</text>
+  <text x="74" y="1170" font-size="13.5" fill="#DBEAFE">• 8-Competitor Literature Review</text>
+  <text x="74" y="1194" font-size="13.5" fill="#DBEAFE">• 58 Stories, 20 Use Cases, ERD &amp; RTL Kit</text>
+
+  <rect x="425" y="1080" width="350" height="145" rx="12" fill="#065F46"/>
+  <text x="449" y="1116" font-size="18" font-weight="700" fill="#FFFFFF">Phase 2: Core Modules</text>
+  <text x="449" y="1146" font-size="13.5" fill="#D1FAE5">• Foundation, RBAC, Audit &amp; Seeder</text>
+  <text x="449" y="1170" font-size="13.5" fill="#D1FAE5">• Academic Scheduling &amp; Conflict Check</text>
+  <text x="449" y="1194" font-size="13.5" fill="#D1FAE5">• QR Attendance, Quizzes &amp; Finance PDF</text>
+
+  <rect x="800" y="1080" width="350" height="145" rx="12" fill="#5B21B6"/>
+  <text x="824" y="1116" font-size="18" font-weight="700" fill="#FFFFFF">Phase 3: Smart &amp; QA</text>
+  <text x="824" y="1146" font-size="13.5" fill="#EDE9FE">• Parent Portal, MailKit &amp; Paymob Sandbox</text>
+  <text x="824" y="1170" font-size="13.5" fill="#EDE9FE">• 5 Dashboards, PDF/Excel Reports, AI</text>
+  <text x="824" y="1194" font-size="13.5" fill="#EDE9FE">• Security, Integration &amp; Load QA Docs</text>
+
+  <!-- KPI Strip -->
+  <rect x="50" y="1255" width="260" height="130" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="180" y="1305" text-anchor="middle" font-size="34" font-weight="800" fill="#1D4ED8">54 FRs</text>
+  <text x="180" y="1335" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">11 Integrated Modules</text>
+  <text x="180" y="1358" text-anchor="middle" font-size="12" fill="#64748B">MoSCoW Prioritized</text>
+
+  <rect x="330" y="1255" width="260" height="130" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="460" y="1305" text-anchor="middle" font-size="34" font-weight="800" fill="#059669">25.1 ms</text>
+  <text x="460" y="1335" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">Measured Local p95 Latency</text>
+  <text x="460" y="1358" text-anchor="middle" font-size="12" fill="#64748B">NFR1 Target: &lt; 2,000 ms (105 reqs)</text>
+
+  <rect x="610" y="1255" width="260" height="130" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="740" y="1305" text-anchor="middle" font-size="34" font-weight="800" fill="#7C3AED">100% Offline</text>
+  <text x="740" y="1335" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">Local AI &amp; Mock Gateway</text>
+  <text x="740" y="1358" text-anchor="middle" font-size="12" fill="#64748B">Zero API Key / Zero PII Exposed</text>
+
+  <rect x="890" y="1255" width="260" height="130" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="1020" y="1305" text-anchor="middle" font-size="34" font-weight="800" fill="#0D9488">15 Cards</text>
+  <text x="1020" y="1335" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">5-Member Parallel Team</text>
+  <text x="1020" y="1358" text-anchor="middle" font-size="12" fill="#64748B">3 Phases · Shared BLL Contracts</text>
+
+  <!-- Footer -->
+  <rect x="0" y="1560" width="1200" height="90" fill="#0F172A"/>
+  <text x="60" y="1600" font-size="16" font-weight="700" fill="#FFFFFF">Digital Egypt Pioneers Initiative (DEPI) — Full Stack .NET Graduation Project</text>
+  <text x="60" y="1626" font-size="13" fill="#94A3B8">Repository: github.com/madonapaules-boop/Smart_Educational_Center · Academic Demonstration Project</text>
+</svg>
