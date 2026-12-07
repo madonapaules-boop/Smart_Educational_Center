@@ -1,0 +1,181 @@
+@using System.Globalization
+@using SmartCenter.DAL.Enums
+@model AiInsightsIndexViewModel
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = isRtl ? "رؤى الذكاء الاصطناعي ومؤشر الخطر" : "AI Insights & Risk Score";
+    ViewData["PageTitle"] = ViewData["Title"];
+    ViewData["PageSubtitle"] = isRtl
+        ? "نموذج ذكاء اصطناعي أولي يعمل محلياً بدون مفتاح API مع تفسير واضح للأسباب"
+        : "Offline-first AI prototype with transparent risk reasons (works with no API key)";
+    ViewData["BreadcrumbParent"] = isRtl ? "الذكاء الاصطناعي" : "AI";
+    ViewData["PrimaryActionText"] = isRtl ? "توليد أسئلة بالذكاء" : "AI Question Generator";
+    ViewData["PrimaryActionUrl"] = "/AiInsights/GenerateQuestions";
+    ViewData["PrimaryActionIcon"] = "bi-stars";
+
+    ViewData["SearchQuery"] = Model.Search;
+    ViewData["PageSize"] = Model.Results.PageSize;
+    ViewData["PageNumber"] = Model.Results.PageNumber;
+    ViewData["TotalCount"] = Model.Results.TotalCount;
+    ViewData["TotalPages"] = Model.Results.TotalPages;
+}
+
+<partial name="_PageHeader" />
+
+<div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+        <partial name="_StatusBadge" model="@Model.ConfiguredMode.ToString()" />
+        <span class="small">
+            @(isRtl
+                ? "الحساب المحلي (Local) يحلل الحضور والدرجات والواجبات والمدفوعات دون إرسال أي بيانات شخصية."
+                : "Local mode scores attendance, grade trend, missed assignments, and overdue dues with zero PII sent externally.")
+        </span>
+    </div>
+
+    <form method="post" asp-action="RefreshAll" class="m-0">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="groupId" value="@Model.GroupId" />
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+            @(isRtl ? "تحديث مؤشرات الخطر" : "Recompute Risk Scores")
+        </button>
+    </form>
+</div>
+
+<div class="sc-card p-3 mb-3">
+    <partial name="_DataTableToolbar" />
+    <form method="get" class="row g-2 mt-2 align-items-end">
+        <input type="hidden" name="search" value="@Model.Search" />
+        <div class="col-md-5">
+            <select name="groupId" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل المجموعات المتاحة" : "All Accessible Groups")</option>
+                @foreach (var g in Model.GroupOptions)
+                {
+                    <option value="@g.Id" selected="@(Model.GroupId == g.Id ? "selected" : null)">@g.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="level" class="form-select form-select-sm">
+                <option value="">@(isRtl ? "كل مستويات الخطر" : "All Risk Levels")</option>
+                @foreach (var lv in Enum.GetValues<RiskLevel>())
+                {
+                    <option value="@lv" selected="@(Model.Level == lv ? "selected" : null)">@lv</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">@(isRtl ? "تصفية" : "Filter")</button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Results.Items.Any())
+{
+    <partial name="_EmptyState" />
+}
+else
+{
+    <div class="sc-card overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "الطالب" : "Student")</th>
+                        <th>@(isRtl ? "الدرجة (0-100)" : "Risk Score")</th>
+                        <th>@(isRtl ? "المستوى" : "Level")</th>
+                        <th>@(isRtl ? "الأسباب المفسرة" : "Explainable Reasons")</th>
+                        <th>@(isRtl ? "آخر تحديث" : "Computed")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.StudentName</div>
+                                <div class="small text-muted sc-tabular">@item.StudentCode</div>
+                            </td>
+                            <td class="sc-tabular fw-bold fs-6">
+                                @(item.Score.HasValue ? $"{item.Score.Value}/100" : "-")
+                            </td>
+                            <td>
+                                @if (item.Level.HasValue)
+                                {
+                                    <partial name="_StatusBadge" model="@item.Level.Value.ToString()" />
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark border">@(isRtl ? "بيانات غير كافية" : "Not enough data")</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Reasons.Any())
+                                {
+                                    <ul class="mb-0 ps-3 small">
+                                        @foreach (var reason in item.Reasons)
+                                        {
+                                            <li>@reason</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">@(isRtl ? "اضغط تحديث لحساب المؤشر" : "Click Recompute to evaluate")</span>
+                                }
+                            </td>
+                            <td class="small sc-tabular text-muted">
+                                @(item.ComputedAtUtc.HasValue ? CairoTimeHelper.Format(item.ComputedAtUtc.Value) : "-")
+                                <div><partial name="_StatusBadge" model="@item.Mode.ToString()" /></div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_Pagination" />
+        </div>
+    </div>
+}
+
+@if (Model.IsAdmin && Model.RecentLogs.Any())
+{
+    <div class="sc-card p-3">
+        <h2 class="h6 fw-bold mb-3">
+            <i class="bi bi-activity me-1" aria-hidden="true"></i>
+            @(isRtl ? "سجل طلبات الذكاء الاصطناعي (AiRequestLog)" : "Recent AI Request Logs")
+        </h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@(isRtl ? "العملية" : "Type")</th>
+                        <th>@(isRtl ? "الوضع" : "Mode")</th>
+                        <th>@(isRtl ? "الحالة" : "Success")</th>
+                        <th>@(isRtl ? "المدة (ms)" : "Duration")</th>
+                        <th>@(isRtl ? "ملاحظات / Fallback" : "Notes")</th>
+                        <th>@(isRtl ? "التوقيت" : "Time")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.RecentLogs)
+                    {
+                        <tr>
+                            <td>@log.Type</td>
+                            <td><partial name="_StatusBadge" model="@log.Mode.ToString()" /></td>
+                            <td>
+                                <span class="badge @(log.Success ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning")">
+                                    @(log.Success ? "OK" : "Fallback")
+                                </span>
+                            </td>
+                            <td class="sc-tabular">@log.DurationMs ms</td>
+                            <td class="small text-muted">@(log.ErrorMessage ?? "-")</td>
+                            <td class="small sc-tabular">@CairoTimeHelper.Format(log.CreatedAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

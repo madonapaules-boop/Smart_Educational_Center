@@ -1,0 +1,13 @@
+@using System.Globalization
+@model int?
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var url = Model.HasValue && Model.Value > 0
+        ? $"/AiInsights/GenerateQuestions?topicId={Model.Value}"
+        : "/AiInsights/GenerateQuestions";
+}
+
+<a href="@url" class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-stars me-1" aria-hidden="true"></i>
+    @(isRtl ? "توليد أسئلة بالذكاء الاصطناعي" : "Generate Questions (AI)")
+</a>

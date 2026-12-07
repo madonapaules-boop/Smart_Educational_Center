@@ -51,4 +51,8 @@
   <data name="TeacherPayRulesTitle" xml:space="preserve"><value>قواعد مستحقات المدرسين</value></data>
   <data name="PayoutReportTitle" xml:space="preserve"><value>تقرير مستحقات المدرسين</value></data>
   <data name="ReceiptPdf" xml:space="preserve"><value>إيصال PDF</value></data>
+  <data name="AiInsightsTitle" xml:space="preserve"><value>رؤى الذكاء الاصطناعي ومؤشر الخطر</value></data>
+  <data name="AiQuestionGeneratorTitle" xml:space="preserve"><value>توليد الأسئلة بالذكاء الاصطناعي</value></data>
+  <data name="AiStudyPlanTitle" xml:space="preserve"><value>خطة المذاكرة الذكية</value></data>
+  <data name="AiSummarizeLecture" xml:space="preserve"><value>تلخيص المحاضرة بالذكاء الاصطناعي</value></data>
 </root>

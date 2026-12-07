@@ -49,7 +49,7 @@
         <div class="border rounded p-3 bg-light" style="white-space: pre-wrap;">@Model.TextContent</div>
     }
 
-    @* TODO(T3.3): add AI Summarize button partial calling IAiService.SummarizeLectureAsync *@
+    <partial name="_AiSummaryPartial" model="Model" />
 
     @if (canManage)
     {
