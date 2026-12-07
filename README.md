@@ -5,88 +5,99 @@
 
 ---
 
-## Overview
+## 1. Overview & Key Capabilities
 
-**Smart Educational Center Management Platform** is a single-center ASP.NET Core MVC web application built to replace fragmented paper registers, Excel gradebooks, fee notebooks, and informal WhatsApp groups in small and medium Egyptian tutoring centers (*Sanater*).
+**Smart Educational Center Management Platform** is an Arabic-first (RTL default) and English (LTR) ASP.NET Core MVC web application built to run a single Egyptian tutoring center (*Center*) end-to-end:
 
-### Roles
-1. **Admin / Owner (`Admin`):** Full center setup, people management, registration approvals, assistant permissions, finance, reports, AI insights, audit log, and backup export.
-2. **Teacher (`Teacher`):** Own groups, attendance, lectures (+ AI summary), assignments & grading, question bank, online quizzes/exams (+ AI draft generation), gradebook, and announcements.
-3. **Assistant (`Assistant`):** Operational door workflows restricted by admin-configured permissions (QR/manual attendance, fee collection, student search, schedule).
-4. **Student (`Student`):** Personal schedule, group lectures, assignment submissions, timed online quizzes, grades, attendance, dues/payments, AI study plan, and notifications.
-5. **Parent (`Parent`):** Read-only progress tracking for linked children only (attendance, grades, teacher notes), downloadable progress report PDF, and online dues payment.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Web / UI** | ASP.NET Core MVC (C#), Razor Views, Bootstrap 5 RTL (Arabic default + English LTR), Vanilla JS |
-| **Business Logic** | 3-tier BLL Services with shared Interfaces & Dependency Injection |
-| **Data Access** | Entity Framework Core + SQL Server (Code-First Migrations) |
-| **Authentication** | ASP.NET Identity (Cookie Auth + Role & Policy/Ownership Authorization) |
-| **Integrations & Libraries** | `MailKit` (SMTP), `QuestPDF` Community (PDFs), `ClosedXML` (Excel), `QRCoder` (QR IDs), Paymob Sandbox + Mock Adapter |
-| **AI Layer (`IAiService`)** | Offline-first **Local** mode (explainable Risk Score, extractive summary, MCQ generator, study plan) + optional **Advanced** LLM mode (no PII sent externally) |
-| **Testing** | xUnit, Moq / NSubstitute, EF Core InMemory / SQLite |
+- **5 Role-Based Portals:** `Admin`, `Teacher`, `Assistant` (configurable permissions), `Student`, and `Parent` (read-only child progress + online dues payment).
+- **Academic & Scheduling Engine:** Terms, courses, rooms, groups with capacity & waitlists, weekly schedules with automatic session generation, and `IConflictChecker` (teacher/room/student overlap prevention).
+- **Attendance & Learning Loop:** Manual + browser-camera QR check-in, automatic parent absence alerts, group-scoped lectures, assignments with `IsLate` tracking, topic-tagged question bank, timed online quizzes (autosave + auto-submit + auto/manual grading), analytics, and gradebook.
+- **Finance & Online Payments:** Monthly/term/per-session plans, discounts/scholarships, installments, cash/transfer/wallet payments, QuestPDF receipts, expenses & P&L, teacher revenue-share payouts, and Paymob Sandbox + offline Mock payment gateway with HMAC-verified idempotent webhooks.
+- **Communication & Reporting:** In-app notifications, MailKit SMTP email, announcements, one-click `wa.me` WhatsApp links, student feedback survey, role dashboards, PDF/Excel report exports, parent progress report PDF, public website, and admin backup export.
+- **Offline-First Explainable AI (`IAiService`):** Default `Local` mode (zero API key, zero internet, zero PII sent externally) computes an explainable 0–100 `Risk Score` with reasons, extractive lecture summaries, draft MCQ/True-False questions, and weak-topic study plans, with optional `Advanced` (Gemini) fallback.
 
 ---
 
-## Repository Structure
+## 2. System Requirements
 
-```text
-SmartCenter/
-├─ .github/
-│  ├─ ISSUE_TEMPLATE/          # Task card & schema-change issue templates
-│  └─ PULL_REQUEST_TEMPLATE.md # Standard PR checklist
-├─ docs/
-│  ├─ 01-planning/             # T1.1: Proposal, plan, Gantt chart, matrix, risks, KPIs
-│  ├─ 02-literature-review.md  # T1.1: Competitor study (+ T3.5 lecturer feedback)
-│  ├─ 03-requirements/         # T1.2: Stakeholder analysis, user stories, use cases, traceability
-│  ├─ 04-analysis/             # T1.3: Use case, DFD, sequence, activity, state diagrams
-│  ├─ 05-design/               # T1.4: Architecture, ERD, schema, security & AI design
-│  ├─ 06-ui-ux/                # T1.5: Wireframes, mockups, UI/UX guidelines
-│  ├─ 07-implementation/       # T2.x & T3.x implementation notes
-│  ├─ 08-testing/              # T3.4: Test plan, security tests, UAT, bug log
-│  └─ 09-final/                # T3.5: User manuals, technical docs, slides, infographic
-├─ src/                        # Solution & 3-tier projects (DAL / BLL / Web / Tests) [Pending baseline import]
-├─ CONTRIBUTING.md             # Branching, commit conventions, coding standards, DoD
-├─ README.md                   # This file (skeleton; finalized in T3.5)
-└─ SMART_CENTER_PROJECT_CONTEXT.md  # Single source of truth for team & AI assistants
-```
+- **.NET SDK:** `.NET 10.0 SDK` (`10.0.x` or later)
+- **Database:** Microsoft SQL Server (`LocalDB` `(localdb)\MSSQLLocalDB` for local dev, or SQL Server 2019+/Express)
+- **EF Core CLI:** `dotnet-ef` (`dotnet tool install --global dotnet-ef`)
+- **Browser:** Modern Microsoft Edge or Google Chrome (for RTL/LTR UI and browser-camera QR scanning)
 
 ---
 
-## Configuration & Secrets
+## 3. Installation & Quick Start (Local Demo)
 
-Never commit secrets to the repository. Locally, configure secrets using `dotnet user-secrets` (and via the hosting panel in production). Expected secret key names:
-
-- `ConnectionStrings:DefaultConnection`
-- `Smtp:Host` / `Smtp:User` / `Smtp:Password`
-- `Paymob:ApiKey` / `Paymob:HmacSecret`
-- `AI:ApiKey` *(optional; `AI:Mode` defaults to `Local` and requires no API key)*
-
----
-
-## Baseline & Run Guide *(Skeleton — Finalized in T3.5)*
-
-> **Current Status (Phase 1 / T1.1):** Planning, literature review, and repository governance are established. The teammate's single-center baseline zip is pending import into `src/` before build and test verification can run.
-
-Once the baseline solution is imported into `src/`:
+### Step 1: Clone the Repository
 ```powershell
-# Restore, build, apply migrations, and run tests
-dotnet restore src/<Solution>.sln
-dotnet build src/<Solution>.sln
-dotnet ef database update --project src/<Project>.DAL --startup-project src/<Project>.Web
-dotnet test src/<Solution>.sln
+git clone https://github.com/madonapaules-boop/Smart_Educational_Center.git
+cd Smart_Educational_Center
+```
+
+### Step 2: Restore, Build & Apply Database Migrations
+```powershell
+dotnet restore src/SmartCenter.sln
+dotnet build src/SmartCenter.sln --no-restore
+dotnet ef migrations add SchemaV1 --project src/SmartCenter.DAL --startup-project src/SmartCenter.Web
+dotnet ef database update --project src/SmartCenter.DAL --startup-project src/SmartCenter.Web
+```
+*(If a migration already exists in `src/SmartCenter.DAL/Migrations/`, skip `migrations add` and run `dotnet ef database update` directly.)*
+
+### Step 3: Configuration & Secrets (Optional for Offline Demo)
+The app runs out-of-the-box in `Development` using `LocalDB`, `AI:Mode = Local`, and `Paymob:UseMock = true` with **zero external keys**.  
+For custom SMTP, Paymob Sandbox, or Gemini `Advanced` AI, use `dotnet user-secrets` (never commit secrets):
+
+```powershell
+dotnet user-secrets init --project src/SmartCenter.Web
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your-sql-connection>" --project src/SmartCenter.Web
+dotnet user-secrets set "Smtp:Host" "<smtp-host>" --project src/SmartCenter.Web
+dotnet user-secrets set "Smtp:User" "<smtp-user>" --project src/SmartCenter.Web
+dotnet user-secrets set "Smtp:Password" "<smtp-password>" --project src/SmartCenter.Web
+dotnet user-secrets set "Paymob:ApiKey" "<paymob-api-key>" --project src/SmartCenter.Web
+dotnet user-secrets set "Paymob:HmacSecret" "<paymob-hmac-secret>" --project src/SmartCenter.Web
+dotnet user-secrets set "AI:ApiKey" "<gemini-api-key>" --project src/SmartCenter.Web
+```
+
+### Step 4: Run the Application
+```powershell
+dotnet run --project src/SmartCenter.Web
+```
+In `Development`, `DbSeeder` automatically seeds `CenterId = 1`, all 5 roles, 2 academic terms, groups, sessions, attendance, quizzes, installments, and demo accounts.
+
+---
+
+## 4. Demo Accounts (Development Only)
+
+All seeded demo accounts use the password **`Demo@12345`**:
+
+| Role | Email | Notes |
+|---|---|---|
+| **Admin** | `admin@smartcenter.local` | Full center access, settings, users, finance, audit log, backup |
+| **Teacher 1** | `teacher1@smartcenter.local` | Math group, attendance, lectures, question bank, quizzes |
+| **Teacher 2** | `teacher2@smartcenter.local` | Physics group |
+| **Assistant** | `assistant1@smartcenter.local` | `CanTakeAttendance`, `CanRecordPayments`, `CanViewStudents` |
+| **Parent 1** | `parent1@smartcenter.local` | Linked to `student1` & `student2` |
+| **Parent 2** | `parent2@smartcenter.local` | Linked to `student3` (at-risk/overdue demo) & `student4` |
+| **Student 1** | `student1@smartcenter.local` | Good standing (high attendance, graded homework/quiz, paid) |
+| **Student 3** | `student3@smartcenter.local` | Struggling demo (absences, low quiz score, missed homework, overdue due) |
+
+**Hosted Demo Link:** *[Pending shared host deployment — see [Deployment Guide](docs/09-final/deployment-guide.md)]*
+
+---
+
+## 5. Running the Automated Test Suite
+
+```powershell
+dotnet test src/SmartCenter.sln
 ```
 
 ---
 
-## Project Phases (3 Phases × 5 Tasks)
+## 6. Documentation & Repository Structure
 
-1. **Phase 1 — Plan and Design (`T1.1`–`T1.5`):** Planning & baseline, requirements, analysis diagrams, architecture/DB design, RTL UI kit.
-2. **Phase 2 — Build the Core (`T2.1`–`T2.5`):** Foundation/schema (`T2.1` merges first), people & academic structure, attendance/content/assignments, assessment engine, finance core.
-3. **Phase 3 — Smart Layer, Portals, QA & Delivery (`T3.1`–`T3.5`):** Notifications/parent portal/online payment, dashboards/reports/public site, AI module, QA/security testing, final delivery.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branching, coding standards, and PR rules, and [SMART_CENTER_PROJECT_CONTEXT.md](SMART_CENTER_PROJECT_CONTEXT.md) for the complete project specification.
+- **Final Delivery Package:** [docs/09-final/](docs/09-final/README.md) ([User Manual](docs/09-final/user-manual.md), [Technical Docs](docs/09-final/technical-documentation.md), [Deployment Guide](docs/09-final/deployment-guide.md), [Presentation PDF](docs/09-final/presentation.pdf), [DEPI Infographic](docs/09-final/infographic.png))
+- **Planning & Literature Review (`T1.1`):** [docs/01-planning/](docs/01-planning/), [docs/02-literature-review.md](docs/02-literature-review.md)
+- **Requirements, Analysis & Design (`T1.2`–`T1.4`):** [docs/03-requirements/](docs/03-requirements/), [docs/04-analysis/](docs/04-analysis/), [docs/05-design/](docs/05-design/)
+- **UI/UX & QA (`T1.5`, `T3.4`):** [docs/06-ui-ux/](docs/06-ui-ux/), [docs/08-testing/](docs/08-testing/README.md)
+- **Contribution Guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
