@@ -65,10 +65,8 @@ public class PublicSiteService : IPublicSiteService
 
     public async Task<IReadOnlyList<PublicScheduleRowDto>> GetScheduleAsync(CancellationToken ct = default)
     {
-        return await _db.GroupSchedules.AsNoTracking()
+        var rows = await _db.GroupSchedules.AsNoTracking()
             .Where(gs => gs.IsActive && gs.Group.IsActive)
-            .OrderBy(gs => gs.DayOfWeek)
-            .ThenBy(gs => gs.StartTime)
             .Select(gs => new PublicScheduleRowDto(
                 gs.Group.Name,
                 gs.Group.Course.Name,
@@ -79,6 +77,11 @@ public class PublicSiteService : IPublicSiteService
                 gs.EndTime,
                 gs.Group.Level))
             .ToListAsync(ct);
+
+        return rows
+            .OrderBy(gs => gs.DayOfWeek)
+            .ThenBy(gs => gs.StartTime)
+            .ToList();
     }
 
     public async Task<CenterSettingsDto> GetContactAsync(CancellationToken ct = default)

@@ -133,7 +133,7 @@ public class RegistrationRequestService : IRegistrationRequestService
         if (await _userManager.FindByEmailAsync(request.Email) != null)
             return ServiceResult<string>.Validation("A user with this email already exists.");
 
-        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        await using var tx = await TransactionHelper.BeginIfRelationalAsync(_db, ct);
 
         var user = new ApplicationUser
         {
@@ -201,7 +201,7 @@ public class RegistrationRequestService : IRegistrationRequestService
             new { Status = RegistrationStatus.Pending }, new { Status = RegistrationStatus.Approved, Role = assignedRole.ToString() });
 
         await _db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        if (tx != null) await tx.CommitAsync(ct);
 
         var token = await _userManager.GeneratePasswordResetTokenAsync(user);
         var link = string.IsNullOrWhiteSpace(resetUrlTemplate)

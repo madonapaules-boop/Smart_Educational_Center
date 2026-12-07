@@ -50,20 +50,22 @@ public class UserManagementService : IUserManagementService
                     from r in rj.DefaultIfEmpty()
                     join a in _db.Assistants.AsNoTracking() on u.Id equals a.UserId into aj
                     from a in aj.DefaultIfEmpty()
-                    select new UserListItemDto(
+                    select new
+                    {
                         u.Id,
                         u.FullName,
-                        u.Email ?? string.Empty,
-                        r != null ? (r.Name ?? string.Empty) : string.Empty,
+                        Email = u.Email ?? string.Empty,
+                        RoleName = r != null ? (r.Name ?? string.Empty) : string.Empty,
                         u.IsActive,
                         u.IsDeleted,
                         u.CreatedAt,
-                        a != null ? a.Id : null,
-                        a != null && a.CanTakeAttendance,
-                        a != null && a.CanRecordPayments,
-                        a != null && a.CanViewStudents,
-                        a != null && a.CanManageSchedule,
-                        a != null && a.CanViewReports);
+                        AssistantId = a != null ? (int?)a.Id : null,
+                        CanTakeAttendance = a != null && a.CanTakeAttendance,
+                        CanRecordPayments = a != null && a.CanRecordPayments,
+                        CanViewStudents = a != null && a.CanViewStudents,
+                        CanManageSchedule = a != null && a.CanManageSchedule,
+                        CanViewReports = a != null && a.CanViewReports
+                    };
 
         if (!includeDeleted)
         {
@@ -86,6 +88,20 @@ public class UserManagementService : IUserManagementService
             .OrderByDescending(x => x.CreatedAt)
             .Skip((page - 1) * size)
             .Take(size)
+            .Select(x => new UserListItemDto(
+                x.Id,
+                x.FullName,
+                x.Email,
+                x.RoleName,
+                x.IsActive,
+                x.IsDeleted,
+                x.CreatedAt,
+                x.AssistantId,
+                x.CanTakeAttendance,
+                x.CanRecordPayments,
+                x.CanViewStudents,
+                x.CanManageSchedule,
+                x.CanViewReports))
             .ToListAsync(ct);
 
         return new PagedResult<UserListItemDto>
@@ -112,7 +128,7 @@ public class UserManagementService : IUserManagementService
         var oldActive = user.IsActive;
         user.IsActive = isActive;
 
-        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        await using var tx = await TransactionHelper.BeginIfRelationalAsync(_db, ct);
         var update = await _userManager.UpdateAsync(user);
         if (!update.Succeeded)
             return ServiceResult.Validation(string.Join("; ", update.Errors.Select(e => e.Description)));
@@ -121,7 +137,7 @@ public class UserManagementService : IUserManagementService
             new { IsActive = oldActive }, new { IsActive = isActive });
 
         await _db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        if (tx != null) await tx.CommitAsync(ct);
         return ServiceResult.Success();
     }
 

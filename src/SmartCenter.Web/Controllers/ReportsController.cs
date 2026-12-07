@@ -37,7 +37,7 @@ public class ReportsController : Controller
         if (User.IsInRole(RoleNames.Assistant)
             && !await _ownership.HasAssistantPermissionAsync(AssistantPermissions.CanViewReports, ct))
         {
-            return View("~/Views/Shared/Error403.cshtml");
+            return StatusCode(403);
         }
 
         ViewData["CanViewFinancial"] = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Assistant);
@@ -189,11 +189,11 @@ public class ReportsController : Controller
         }
         catch (UnauthorizedAccessException)
         {
-            return View("~/Views/Shared/Error403.cshtml");
+            return StatusCode(403);
         }
         catch (KeyNotFoundException)
         {
-            return View("~/Views/Shared/Error404.cshtml");
+            return StatusCode(404);
         }
     }
 }

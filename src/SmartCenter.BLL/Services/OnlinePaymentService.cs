@@ -151,7 +151,7 @@ public class OnlinePaymentService : IOnlinePaymentService
         var now = DateTime.UtcNow;
         var emailTargets = new List<(string Email, string Name)>();
 
-        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        await using var tx = await TransactionHelper.BeginIfRelationalAsync(_db, ct);
 
         if (parsed.IsPaid)
         {
@@ -228,7 +228,7 @@ public class OnlinePaymentService : IOnlinePaymentService
         }
 
         await _db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        if (tx != null) await tx.CommitAsync(ct);
 
         if (parsed.IsPaid)
         {
