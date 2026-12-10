@@ -67,6 +67,7 @@ public class QuestionFormViewModel
     public int CorrectOptionIndex { get; set; }
     public List<QuestionOptionInputViewModel> Options { get; set; } = new();
     public IReadOnlyList<LookupOptionDto> TopicOptions { get; set; } = Array.Empty<LookupOptionDto>();
+    public IReadOnlyList<LookupOptionDto> CourseOptions { get; set; } = Array.Empty<LookupOptionDto>();
 }
 
 public class QuizzesIndexViewModel

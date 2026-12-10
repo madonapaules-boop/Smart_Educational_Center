@@ -100,10 +100,42 @@ public class QuestionsController : Controller
         return RedirectToAction(nameof(Index), new { courseId });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateTopicJson([FromBody] TopicFormViewModel model, CancellationToken ct = default)
+    {
+        if (!ModelState.IsValid || model.CourseId <= 0 || string.IsNullOrWhiteSpace(model.Name))
+        {
+            return BadRequest(new { message = "يرجى اختيار الكورس وإدخال اسم الموضوع." });
+        }
+
+        var result = await _bank.CreateTopicAsync(new TopicFormDto
+        {
+            CourseId = model.CourseId,
+            Name = model.Name
+        }, ct);
+
+        if (!result.Succeeded)
+        {
+            return result.FailureKind switch
+            {
+                FailureKind.Forbidden => StatusCode(403, new { message = result.ErrorMessage ?? "غير مصرح." }),
+                FailureKind.NotFound => NotFound(new { message = result.ErrorMessage ?? "الكورس غير موجود." }),
+                _ => BadRequest(new { message = result.ErrorMessage ?? "تعذر إضافة الموضوع." })
+            };
+        }
+
+        var courses = await _bank.GetCourseOptionsAsync(ct);
+        var courseName = courses.FirstOrDefault(c => c.Id == model.CourseId)?.Label;
+        var label = string.IsNullOrWhiteSpace(courseName) ? model.Name.Trim() : $"{courseName} — {model.Name.Trim()}";
+        return Json(new { id = result.Data, label });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Create(int? topicId = null, CancellationToken ct = default)
     {
         var topics = await _bank.GetTopicOptionsAsync(null, ct);
+        var courses = await _bank.GetCourseOptionsAsync(ct);
         return View(new QuestionFormViewModel
         {
             TopicId = topicId ?? (topics.FirstOrDefault()?.Id ?? 0),
@@ -112,7 +144,8 @@ public class QuestionsController : Controller
             Points = 1m,
             CorrectOptionIndex = 0,
             Options = BuildDefaultOptions(4),
-            TopicOptions = topics
+            TopicOptions = topics,
+            CourseOptions = courses
         });
     }
 
@@ -123,6 +156,7 @@ public class QuestionsController : Controller
         if (!ModelState.IsValid)
         {
             model.TopicOptions = await _bank.GetTopicOptionsAsync(null, ct);
+            model.CourseOptions = await _bank.GetCourseOptionsAsync(ct);
             if (model.Options.Count < 4) model.Options.AddRange(BuildDefaultOptions(4 - model.Options.Count, model.Options.Count));
             return View(model);
         }
@@ -136,6 +170,7 @@ public class QuestionsController : Controller
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Unable to create question.");
             model.TopicOptions = await _bank.GetTopicOptionsAsync(null, ct);
+            model.CourseOptions = await _bank.GetCourseOptionsAsync(ct);
             return View(model);
         }
 
@@ -174,7 +209,8 @@ public class QuestionsController : Controller
             Points = q.Points,
             CorrectOptionIndex = correctIdx,
             Options = options,
-            TopicOptions = await _bank.GetTopicOptionsAsync(null, ct)
+            TopicOptions = await _bank.GetTopicOptionsAsync(null, ct),
+            CourseOptions = await _bank.GetCourseOptionsAsync(ct)
         });
     }
 
@@ -185,6 +221,7 @@ public class QuestionsController : Controller
         if (!ModelState.IsValid)
         {
             model.TopicOptions = await _bank.GetTopicOptionsAsync(null, ct);
+            model.CourseOptions = await _bank.GetCourseOptionsAsync(ct);
             return View(model);
         }
 
@@ -196,6 +233,7 @@ public class QuestionsController : Controller
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Unable to update question.");
             model.TopicOptions = await _bank.GetTopicOptionsAsync(null, ct);
+            model.CourseOptions = await _bank.GetCourseOptionsAsync(ct);
             return View(model);
         }
 
