@@ -156,7 +156,12 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
-    if (db.Database.GetMigrations().Any())
+    var isSqliteTestHost = string.Equals(
+        db.Database.ProviderName,
+        "Microsoft.EntityFrameworkCore.Sqlite",
+        StringComparison.OrdinalIgnoreCase);
+
+    if (!isSqliteTestHost && db.Database.GetMigrations().Any())
     {
         if ((await db.Database.GetPendingMigrationsAsync()).Any())
         {
