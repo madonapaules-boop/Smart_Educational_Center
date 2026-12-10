@@ -1,0 +1,99 @@
+@using System.Globalization
+@using System.Security.Claims
+@using SmartCenter.Web.Constants
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var activeRole = ViewData["ActiveRoleTheme"] as string
+        ?? (User?.IsInRole("Student") == true ? "Student"
+        : User?.IsInRole("Teacher") == true ? "Teacher"
+        : User?.IsInRole("Assistant") == true ? "Assistant"
+        : User?.IsInRole("Parent") == true ? "Parent"
+        : "Admin");
+
+    var rawFullName = User?.FindFirstValue(ClaimTypesExtra.FullName);
+    var accountOwnerName = !string.IsNullOrWhiteSpace(rawFullName)
+        ? rawFullName.Trim()
+        : (User?.Identity?.Name?.Split('@')[0] ?? (isRtl ? "بك" : "Friend"));
+
+    var hero = activeRole switch
+    {
+        "Student" => (
+            TitleAr: $"مرحباً بك يا {accountOwnerName}!",
+            TitleEn: $"Welcome back, {accountOwnerName}!",
+            SubAr: "جاهز لرحلة علمية جديدة اليوم؟",
+            SubEn: "Ready for a new learning journey today?",
+            CtaAr: "متابعة الدرس",
+            CtaEn: "Continue Learning",
+            CtaUrl: "/Lectures",
+            Icon: "bi-mortarboard-fill"
+        ),
+        "Teacher" => (
+            TitleAr: $"أهلاً بك، {accountOwnerName}!",
+            TitleEn: $"Welcome back, {accountOwnerName}!",
+            SubAr: "مجموعاتك وحصص اليوم ومهام التصحيح جاهزة لك",
+            SubEn: "Your groups, today's sessions, and grading tasks are ready",
+            CtaAr: "مجموعاتي الدراسية",
+            CtaEn: "My Study Groups",
+            CtaUrl: "/Groups",
+            Icon: "bi-person-workspace"
+        ),
+        "Assistant" => (
+            TitleAr: $"مرحباً بك، {accountOwnerName}!",
+            TitleEn: $"Welcome, {accountOwnerName}!",
+            SubAr: "تنظيم الحضور والمدفوعات ومساعدة الطلاب بكفاءة اليوم",
+            SubEn: "Coordinate attendance, payments, and student check-ins today",
+            CtaAr: "الجدول الأسبوعي",
+            CtaEn: "Weekly Schedule",
+            CtaUrl: "/Schedule",
+            Icon: "bi-headset"
+        ),
+        "Parent" => (
+            TitleAr: $"أهلاً بك، {accountOwnerName}!",
+            TitleEn: $"Welcome, {accountOwnerName}!",
+            SubAr: "تابع حضور ودرجات ومستحقات أبنائك في مكان واحد",
+            SubEn: "Follow your children's attendance, grades, and dues in one place",
+            CtaAr: "بوابة متابعة الأبناء",
+            CtaEn: "Children Portal",
+            CtaUrl: "/Parent/Dashboard",
+            Icon: "bi-people-fill"
+        ),
+        _ => (
+            TitleAr: $"مرحباً بك، {accountOwnerName}!",
+            TitleEn: $"Welcome, {accountOwnerName}!",
+            SubAr: "متابعة شاملة للحضور والمصروفات والنتائج اليومية",
+            SubEn: "Complete visibility over attendance, revenue, and academic progress",
+            CtaAr: "عرض التقارير",
+            CtaEn: "View Reports",
+            CtaUrl: "/Reports",
+            Icon: "bi-shield-check"
+        )
+    };
+}
+
+<section class="sc-welcome-hero" aria-label="@(isRtl ? hero.TitleAr : hero.TitleEn)">
+    <div class="sc-welcome-hero-art">
+        <div class="sc-welcome-illustration" aria-hidden="true">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="28" fill="var(--sc-primary-soft)" />
+                <path d="M20 44C20 37.3726 25.3726 32 32 32C38.6274 32 44 37.3726 44 44" fill="var(--sc-primary)" />
+                <circle cx="32" cy="24" r="9" fill="#fed7aa" stroke="var(--sc-primary)" stroke-width="2" />
+                <path d="M23 23C23 17.8 27 14 32 14C37 14 41 17.8 41 23" fill="var(--sc-primary)" />
+                <rect x="22" y="38" width="20" height="14" rx="2.5" fill="#ffffff" stroke="var(--sc-primary)" stroke-width="2" />
+                <path d="M32 38V52" stroke="var(--sc-primary)" stroke-width="1.8" />
+                <circle cx="49" cy="18" r="3" fill="#f59e0b" />
+                <path d="M15 20L17 22L20 18" stroke="var(--sc-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+        <div>
+            <h2 class="sc-welcome-title">@(isRtl ? hero.TitleAr : hero.TitleEn)</h2>
+            <p class="sc-welcome-subtitle">@(isRtl ? hero.SubAr : hero.SubEn)</p>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="@hero.CtaUrl" class="btn btn-primary rounded-pill px-4">
+            <i class="bi @hero.Icon me-1" aria-hidden="true"></i>
+            @(isRtl ? hero.CtaAr : hero.CtaEn)
+        </a>
+    </div>
+</section>

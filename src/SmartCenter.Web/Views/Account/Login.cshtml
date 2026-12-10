@@ -4,6 +4,27 @@
     Layout = "_AuthLayout";
     var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = isRtl ? "تسجيل الدخول" : "Sign In";
+    var role = Model.SelectedRole ?? ViewData["SelectedRole"] as string;
+    var roleInfo = role?.ToLowerInvariant() switch
+    {
+        "student" => (Icon: "bi-mortarboard-fill", TitleAr: "دخول حساب الطالب", TitleEn: "Student Portal Sign In", Key: "Student"),
+        "teacher" => (Icon: "bi-person-workspace", TitleAr: "دخول حساب المعلم", TitleEn: "Teacher Portal Sign In", Key: "Teacher"),
+        "assistant" => (Icon: "bi-headset", TitleAr: "دخول حساب المساعد", TitleEn: "Assistant Portal Sign In", Key: "Assistant"),
+        "parent" => (Icon: "bi-people-fill", TitleAr: "دخول حساب ولي الأمر", TitleEn: "Parent Portal Sign In", Key: "Parent"),
+        "admin" => (Icon: "bi-shield-check", TitleAr: "دخول الإدارة", TitleEn: "Admin Portal Sign In", Key: "Admin"),
+        _ => (Icon: "", TitleAr: "", TitleEn: "", Key: "")
+    };
+}
+
+@if (!string.IsNullOrEmpty(roleInfo.Key))
+{
+    <div class="sc-auth-role-banner">
+        <span class="sc-auth-role-icon"><i class="bi @roleInfo.Icon" aria-hidden="true"></i></span>
+        <div>
+            <div class="fw-bold">@(isRtl ? roleInfo.TitleAr : roleInfo.TitleEn)</div>
+            <div class="small opacity-75">@(isRtl ? "تم تخصيص البوابة بلون حسابك" : "Portal theme matched to your account")</div>
+        </div>
+    </div>
 }
 
 <h1 class="h4 fw-bold mb-1">@ViewData["Title"]</h1>
@@ -12,6 +33,7 @@
 <form asp-action="Login" method="post" data-sc-loading-form>
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="ReturnUrl" />
+    <input type="hidden" asp-for="SelectedRole" />
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
     <div class="mb-3">

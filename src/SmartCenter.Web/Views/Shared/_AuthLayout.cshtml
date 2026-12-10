@@ -11,6 +11,12 @@
     var pageTitle = ViewData["Title"] as string ?? centerName;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
     var targetCulture = isRtl ? "en" : "ar";
+    var roleTheme = (ViewData["SelectedRole"] as string)
+        ?? Context.Request.Query["role"].FirstOrDefault();
+    var validRoles = new[] { "Student", "Teacher", "Assistant", "Parent", "Admin" };
+    var bodyRoleAttr = validRoles.Contains(roleTheme, StringComparer.OrdinalIgnoreCase)
+        ? validRoles.First(r => string.Equals(r, roleTheme, StringComparison.OrdinalIgnoreCase))
+        : null;
 }
 <!DOCTYPE html>
 <html lang="@lang" dir="@dir">
@@ -36,7 +42,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
+<body data-sc-role="@(bodyRoleAttr ?? "")">
     <main class="sc-auth-shell">
         <div class="w-100 d-flex justify-content-between align-items-center mb-3" style="max-width: 440px;">
             <a href="/" class="text-decoration-none fw-bold text-body d-flex align-items-center gap-2">

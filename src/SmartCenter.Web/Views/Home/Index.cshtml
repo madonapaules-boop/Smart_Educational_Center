@@ -7,38 +7,126 @@
     ViewData["CenterName"] = Model.Center.Name;
 }
 
-<section class="container py-5">
-    <div class="sc-card p-5 text-center mb-4">
-        <h1 class="display-6 fw-bold mb-3">@Model.Center.Name</h1>
-        <p class="lead text-muted mx-auto mb-4" style="max-width: 720px;">
-            @(isRtl
-                ? "منصة متكاملة لإدارة السنتر التعليمي: المجموعات، الحضور بالباركود، الواجبات والاختبارات الإلكترونية، الاشتراكات، وبوابة ولي الأمر."
-                : "Complete educational center operating system: groups, QR attendance, assignments, online quizzes, billing, and parent follow-up.")
-        </p>
-        <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
-            <a href="/Home/Register" class="btn btn-primary btn-lg">@(isRtl ? "تقديم طلب تسجيل" : "Submit Registration Request")</a>
-            <a href="/Home/Courses" class="btn btn-outline-primary btn-lg">@(isRtl ? "تصفح الكورسات" : "Browse Courses")</a>
-            <a href="/Account/Login" class="btn btn-outline-secondary btn-lg">@(isRtl ? "تسجيل الدخول" : "Sign In")</a>
+<section class="sc-portal-stage">
+    <div class="sc-portal-card">
+        <div class="sc-portal-body text-center">
+            <div class="d-flex flex-column align-items-center mb-3">
+                <span class="sc-portal-emblem mb-2" aria-hidden="true">
+                    <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 33C8 33 15 30 24 34C33 30 40 33 40 33V16C40 16 33 13 24 17C15 13 8 16 8 16V33Z" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+                        <path d="M24 17V34" stroke="white" stroke-width="2.2"/>
+                        <circle cx="24" cy="10" r="2.2" fill="#93c5fd"/>
+                        <ellipse cx="24" cy="10" rx="9" ry="3.2" transform="rotate(28 24 10)" stroke="#bfdbfe" stroke-width="1.6"/>
+                        <ellipse cx="24" cy="10" rx="9" ry="3.2" transform="rotate(-28 24 10)" stroke="#bfdbfe" stroke-width="1.6"/>
+                    </svg>
+                </span>
+                <span class="small fw-bold text-muted">@Model.Center.Name</span>
+            </div>
+
+            <h1 class="h2 fw-bold mb-2">
+                @(isRtl ? "مرحباً بك في منصة سنتر التعليمية" : $"Welcome to {Model.Center.Name}")
+            </h1>
+            <p class="text-muted mb-4">
+                @(isRtl ? "من فضلك اختر نوع حسابك للمتابعة" : "Please choose your account type to continue")
+            </p>
+
+            <div class="row g-3 row-cols-2 row-cols-md-4 justify-content-center mb-2">
+                <div class="col">
+                    <div class="sc-role-portal-card sc-role-student">
+                        <div class="sc-role-portal-top">
+                            <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+                        </div>
+                        <div class="sc-role-portal-bottom">
+                            <h2 class="sc-role-portal-title">@(isRtl ? "حساب طالب" : "Student Account")</h2>
+                            <div class="sc-role-portal-actions">
+                                <a href="/Account/Login?role=Student">@(isRtl ? "دخول" : "Login")</a>
+                                <span class="sc-role-portal-sep">|</span>
+                                <a href="/Home/Register?role=Student">@(isRtl ? "تسجيل" : "Register")</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="sc-role-portal-card sc-role-teacher">
+                        <div class="sc-role-portal-top">
+                            <i class="bi bi-person-workspace" aria-hidden="true"></i>
+                        </div>
+                        <div class="sc-role-portal-bottom">
+                            <h2 class="sc-role-portal-title">@(isRtl ? "حساب معلم" : "Teacher Account")</h2>
+                            <div class="sc-role-portal-actions">
+                                <a href="/Account/Login?role=Teacher">@(isRtl ? "دخول" : "Login")</a>
+                                <span class="sc-role-portal-sep">|</span>
+                                <a href="/Home/Register?role=Teacher">@(isRtl ? "تسجيل" : "Register")</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="sc-role-portal-card sc-role-assistant">
+                        <div class="sc-role-portal-top">
+                            <i class="bi bi-headset" aria-hidden="true"></i>
+                        </div>
+                        <div class="sc-role-portal-bottom">
+                            <h2 class="sc-role-portal-title">@(isRtl ? "حساب مساعد" : "Assistant Account")</h2>
+                            <div class="sc-role-portal-actions">
+                                <a href="/Account/Login?role=Assistant">@(isRtl ? "دخول" : "Login")</a>
+                                <span class="sc-role-portal-sep">|</span>
+                                <a href="/Home/Register?role=Assistant">@(isRtl ? "تسجيل" : "Register")</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="sc-role-portal-card sc-role-parent">
+                        <div class="sc-role-portal-top">
+                            <i class="bi bi-people-fill" aria-hidden="true"></i>
+                        </div>
+                        <div class="sc-role-portal-bottom">
+                            <h2 class="sc-role-portal-title">@(isRtl ? "حساب ولي الأمر" : "Parent Account")</h2>
+                            <div class="sc-role-portal-actions">
+                                <a href="/Account/Login?role=Parent">@(isRtl ? "دخول" : "Login")</a>
+                                <span class="sc-role-portal-sep">|</span>
+                                <a href="/Home/Register?role=Parent">@(isRtl ? "تسجيل" : "Register")</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="row g-3 justify-content-center mt-2">
-            <div class="col-4 col-md-3">
-                <div class="p-3 rounded bg-light">
-                    <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveCoursesCount</div>
-                    <div class="small text-muted">@(isRtl ? "كورس متاح" : "Courses")</div>
-                </div>
+        <div class="sc-portal-footer-bar">
+            <a href="/Home/Contact">@(isRtl ? "تواصل معنا" : "Contact Us")</a>
+            <span class="text-muted">•</span>
+            <a href="/Home/Courses">@(isRtl ? "عن السنتر والكورسات" : "About & Courses")</a>
+            <span class="text-muted">•</span>
+            <a href="/Account/Login?role=Admin">
+                <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>@(isRtl ? "دخول الإدارة" : "Admin Portal")
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-3 justify-content-center mb-4">
+        <div class="col-4 col-md-3">
+            <div class="sc-card p-3 text-center">
+                <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveCoursesCount</div>
+                <div class="small text-muted">@(isRtl ? "كورس متاح" : "Courses")</div>
             </div>
-            <div class="col-4 col-md-3">
-                <div class="p-3 rounded bg-light">
-                    <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveTeachersCount</div>
-                    <div class="small text-muted">@(isRtl ? "مدرس متخصص" : "Teachers")</div>
-                </div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="sc-card p-3 text-center">
+                <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveTeachersCount</div>
+                <div class="small text-muted">@(isRtl ? "مدرس متخصص" : "Teachers")</div>
             </div>
-            <div class="col-4 col-md-3">
-                <div class="p-3 rounded bg-light">
-                    <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveGroupsCount</div>
-                    <div class="small text-muted">@(isRtl ? "مجموعة نشطة" : "Active Groups")</div>
-                </div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="sc-card p-3 text-center">
+                <div class="fs-3 fw-bold sc-tabular text-primary">@Model.ActiveGroupsCount</div>
+                <div class="small text-muted">@(isRtl ? "مجموعة نشطة" : "Active Groups")</div>
             </div>
         </div>
     </div>
@@ -73,7 +161,7 @@
                         </div>
                         <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small">
                             <span class="text-muted">@(isRtl ? "مجموعات متاحة:" : "Active Groups:") <strong class="sc-tabular">@c.ActiveGroupsCount</strong></span>
-                            <a href="/Home/Register" class="text-decoration-none fw-semibold">@(isRtl ? "سجّل الآن" : "Register")</a>
+                            <a href="/Home/Register?role=Student" class="text-decoration-none fw-semibold">@(isRtl ? "سجّل الآن" : "Register")</a>
                         </div>
                     </div>
                 </div>

@@ -61,12 +61,18 @@ public class HomeController : Controller
     }
 
     [HttpGet]
-    public IActionResult Register() => View(new PublicRegisterRequestViewModel());
+    public IActionResult Register(SmartCenter.DAL.Enums.RoleName? role = null)
+    {
+        var selectedRole = role ?? SmartCenter.DAL.Enums.RoleName.Student;
+        ViewData["SelectedRole"] = selectedRole.ToString();
+        return View(new PublicRegisterRequestViewModel { RequestedRole = selectedRole });
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(PublicRegisterRequestViewModel model, CancellationToken ct = default)
     {
+        ViewData["SelectedRole"] = model.RequestedRole.ToString();
         if (!ModelState.IsValid)
             return View(model);
 

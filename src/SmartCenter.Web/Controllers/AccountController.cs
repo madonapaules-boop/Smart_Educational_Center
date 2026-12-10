@@ -38,12 +38,13 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public IActionResult Login(string? returnUrl = null, string? role = null)
     {
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Dashboard");
 
-        return View(new LoginViewModel { ReturnUrl = returnUrl });
+        ViewData["SelectedRole"] = role;
+        return View(new LoginViewModel { ReturnUrl = returnUrl, SelectedRole = role });
     }
 
     [AllowAnonymous]
@@ -51,6 +52,7 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
+        ViewData["SelectedRole"] = model.SelectedRole;
         if (!ModelState.IsValid)
             return View(model);
 

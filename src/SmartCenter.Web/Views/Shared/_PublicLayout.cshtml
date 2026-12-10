@@ -13,6 +13,12 @@
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
     var targetCulture = isRtl ? "en" : "ar";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var roleTheme = (ViewData["SelectedRole"] as string)
+        ?? Context.Request.Query["role"].FirstOrDefault();
+    var validRoles = new[] { "Student", "Teacher", "Assistant", "Parent", "Admin" };
+    var bodyRoleAttr = validRoles.Contains(roleTheme, StringComparer.OrdinalIgnoreCase)
+        ? validRoles.First(r => string.Equals(r, roleTheme, StringComparison.OrdinalIgnoreCase))
+        : null;
 }
 <!DOCTYPE html>
 <html lang="@lang" dir="@dir">
@@ -38,7 +44,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-sc-role="@(bodyRoleAttr ?? "")">
     <a class="sc-skip-link" href="#main-content">
         @(isRtl ? "تخطي إلى المحتوى" : "Skip to content")
     </a>

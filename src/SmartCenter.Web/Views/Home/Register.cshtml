@@ -4,11 +4,25 @@
     Layout = "_PublicLayout";
     var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = isRtl ? "طلب تسجيل جديد" : "Registration Request";
+    var roleInfo = Model.RequestedRole switch
+    {
+        RoleName.Student => (Icon: "bi-mortarboard-fill", TitleAr: "تسجيل حساب طالب جديد", TitleEn: "New Student Registration"),
+        RoleName.Teacher => (Icon: "bi-person-workspace", TitleAr: "تسجيل حساب معلم جديد", TitleEn: "New Teacher Registration"),
+        RoleName.Assistant => (Icon: "bi-headset", TitleAr: "تسجيل حساب مساعد جديد", TitleEn: "New Assistant Registration"),
+        RoleName.Parent => (Icon: "bi-people-fill", TitleAr: "تسجيل حساب ولي أمر جديد", TitleEn: "New Parent Registration"),
+        _ => (Icon: "bi-person-plus-fill", TitleAr: "طلب تسجيل جديد", TitleEn: "Registration Request")
+    };
 }
 
 <section class="container py-5" style="max-width: 620px;">
     <div class="sc-card p-4">
-        <h1 class="h4 fw-bold mb-3">@ViewData["Title"]</h1>
+        <div class="sc-auth-role-banner">
+            <span class="sc-auth-role-icon"><i class="bi @roleInfo.Icon" aria-hidden="true"></i></span>
+            <div>
+                <h1 class="h5 fw-bold mb-0">@(isRtl ? roleInfo.TitleAr : roleInfo.TitleEn)</h1>
+                <div class="small opacity-75">@(isRtl ? "سيتم مراجعة الطلب وتفعيله من إدارة السنتر" : "Your request will be reviewed by center management")</div>
+            </div>
+        </div>
         <form asp-action="Register" method="post" data-sc-loading-form>
             @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
@@ -35,8 +49,9 @@
                 <label asp-for="RequestedRole" class="form-label">@(isRtl ? "نوع الحساب" : "Account Type")</label>
                 <select asp-for="RequestedRole" class="form-select">
                     <option value="@RoleName.Student">@(isRtl ? "طالب" : "Student")</option>
+                    <option value="@RoleName.Teacher">@(isRtl ? "معلم / مدرس" : "Teacher")</option>
+                    <option value="@RoleName.Assistant">@(isRtl ? "مساعد" : "Assistant")</option>
                     <option value="@RoleName.Parent">@(isRtl ? "ولي أمر" : "Parent")</option>
-                    <option value="@RoleName.Teacher">@(isRtl ? "مدرس" : "Teacher")</option>
                 </select>
             </div>
 

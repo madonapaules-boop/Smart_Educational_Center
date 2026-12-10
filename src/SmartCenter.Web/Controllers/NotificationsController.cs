@@ -41,18 +41,37 @@ public class NotificationsController : Controller
     [HttpGet]
     public async Task<IActionResult> UnreadCount(CancellationToken ct)
     {
-        var count = string.IsNullOrEmpty(_currentUser.UserId)
-            ? 0
-            : await _notifications.GetUnreadCountAsync(_currentUser.UserId, ct);
-        return Json(new { count });
+        var userId = _currentUser.UserId;
+        if (string.IsNullOrEmpty(userId))
+            return Json(new { count = 0, items = Array.Empty<object>() });
+
+        var unreadPage = await _notifications.GetPagedForUserAsync(userId, unreadOnly: true, 1, 5, ct);
+        var items = unreadPage.Items.Select(n => new
+        {
+            id = n.Id,
+            title = n.Title,
+            message = n.Message,
+            linkUrl = string.IsNullOrWhiteSpace(n.LinkUrl) ? "/Notifications" : n.LinkUrl,
+            createdAt = Helpers.CairoTimeHelper.Format(n.CreatedAt)
+        });
+
+        return Json(new { count = unreadPage.TotalCount, items });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkRead(int id, CancellationToken ct)
     {
-        if (!string.IsNullOrEmpty(_currentUser.UserId))
-            await _notifications.MarkAsReadAsync(id, _currentUser.UserId, ct);
+        var userId = _currentUser.UserId;
+        if (!string.IsNullOrEmpty(userId))
+            await _notifications.MarkAsReadAsync(id, userId, ct);
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+        {
+            var count = string.IsNullOrEmpty(userId) ? 0 : await _notifications.GetUnreadCountAsync(userId, ct);
+            return Json(new { count });
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -60,8 +79,15 @@ public class NotificationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkAllRead(CancellationToken ct)
     {
-        if (!string.IsNullOrEmpty(_currentUser.UserId))
-            await _notifications.MarkAllAsReadAsync(_currentUser.UserId, ct);
+        var userId = _currentUser.UserId;
+        if (!string.IsNullOrEmpty(userId))
+            await _notifications.MarkAllAsReadAsync(userId, ct);
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+        {
+            return Json(new { count = 0 });
+        }
+
         TempData["Success"] = "تم تحديد جميع الإشعارات كمقروءة.";
         return RedirectToAction(nameof(Index));
     }

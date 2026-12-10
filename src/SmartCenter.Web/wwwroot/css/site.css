@@ -61,6 +61,98 @@ body {
   --bs-btn-hover-border-color: var(--sc-primary);
 }
 
+.text-primary {
+  color: var(--sc-primary) !important;
+}
+
+.bg-primary {
+  background-color: var(--sc-primary) !important;
+}
+
+.border-primary {
+  border-color: var(--sc-primary) !important;
+}
+
+.nav-pills .nav-link.active,
+.page-item.active .page-link {
+  background-color: var(--sc-primary);
+  border-color: var(--sc-primary);
+}
+
+a {
+  color: var(--sc-primary);
+}
+
+a:hover {
+  color: var(--sc-primary-hover);
+}
+
+/* ==========================================================================
+   Dynamic Role Color Palettes (matches portal icon colors)
+   ========================================================================== */
+
+[data-sc-role="Student"] {
+  --sc-primary: #1e3a5f;
+  --sc-primary-hover: #152b47;
+  --sc-primary-soft: #e6eef7;
+  --sc-primary-border: #bfd2e8;
+  --sc-primary-rgb: 30, 58, 95;
+  --sc-secondary: #2b5485;
+  --sc-secondary-hover: #1e3a5f;
+  --sc-secondary-soft: #e6eef7;
+  --sc-role-bg-1: #edf3fb;
+  --sc-role-bg-2: #d6e3f3;
+  --sc-focus-ring: 0 0 0 0.25rem rgba(30, 58, 95, 0.25);
+}
+
+[data-sc-role="Teacher"] {
+  --sc-primary: #15803d;
+  --sc-primary-hover: #166534;
+  --sc-primary-soft: #dcfce7;
+  --sc-primary-border: #86efac;
+  --sc-primary-rgb: 21, 128, 61;
+  --sc-secondary: #1e9e52;
+  --sc-secondary-hover: #15803d;
+  --sc-secondary-soft: #dcfce7;
+  --sc-role-bg-1: #eefaf2;
+  --sc-role-bg-2: #d3f3df;
+  --sc-focus-ring: 0 0 0 0.25rem rgba(21, 128, 61, 0.25);
+}
+
+[data-sc-role="Assistant"] {
+  --sc-primary: #ea580c;
+  --sc-primary-hover: #c2410c;
+  --sc-primary-soft: #ffedd5;
+  --sc-primary-border: #fdba74;
+  --sc-primary-rgb: 234, 88, 12;
+  --sc-secondary: #f97316;
+  --sc-secondary-hover: #ea580c;
+  --sc-secondary-soft: #ffedd5;
+  --sc-role-bg-1: #fff6ee;
+  --sc-role-bg-2: #ffe2c6;
+  --sc-focus-ring: 0 0 0 0.25rem rgba(234, 88, 12, 0.25);
+}
+
+[data-sc-role="Parent"] {
+  --sc-primary: #7e22ce;
+  --sc-primary-hover: #6b21a8;
+  --sc-primary-soft: #f3e8ff;
+  --sc-primary-border: #d8b4fe;
+  --sc-primary-rgb: 126, 34, 206;
+  --sc-secondary: #9333ea;
+  --sc-secondary-hover: #7e22ce;
+  --sc-secondary-soft: #f3e8ff;
+  --sc-role-bg-1: #f7f0ff;
+  --sc-role-bg-2: #e9d5ff;
+  --sc-focus-ring: 0 0 0 0.25rem rgba(126, 34, 206, 0.25);
+}
+
+[data-sc-role="Admin"] {
+  --sc-primary-rgb: 29, 78, 216;
+  --sc-role-bg-1: #f1f5f9;
+  --sc-role-bg-2: #e2e8f0;
+}
+
 .btn-secondary-accent {
   background-color: var(--sc-secondary);
   border-color: var(--sc-secondary);
@@ -112,7 +204,10 @@ body {
 .sc-app-shell {
   display: flex;
   min-height: 100vh;
-  background-color: var(--sc-bg);
+  background:
+    radial-gradient(circle at top right, var(--sc-role-bg-2, #e2e8f0) 0%, transparent 45%),
+    radial-gradient(circle at bottom left, var(--sc-role-bg-2, #e2e8f0) 0%, transparent 45%),
+    var(--sc-role-bg-1, var(--sc-bg));
 }
 
 .sc-sidebar {
@@ -212,13 +307,13 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.575rem 0.8rem;
-  border-radius: var(--sc-radius-sm);
+  padding: 0.625rem 0.85rem;
+  border-radius: 10px;
   color: var(--sc-text-secondary);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
-  transition: background-color var(--sc-transition), color var(--sc-transition);
+  transition: background-color var(--sc-transition), color var(--sc-transition), box-shadow var(--sc-transition), transform var(--sc-transition);
 }
 
 .sc-nav-link i {
@@ -229,13 +324,19 @@ body {
 }
 
 .sc-nav-link:hover {
-  background-color: var(--sc-surface-muted);
-  color: var(--sc-text);
+  background-color: var(--sc-primary-soft);
+  color: var(--sc-primary);
 }
 
 .sc-nav-link.active {
-  background-color: var(--sc-primary-soft);
-  color: var(--sc-primary);
+  background-color: var(--sc-primary);
+  color: var(--sc-text-inverse);
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(var(--sc-primary-rgb, 29, 78, 216), 0.28);
+}
+
+[dir="rtl"] .sc-nav-link.active {
+  box-shadow: 0 6px 16px rgba(var(--sc-primary-rgb, 29, 78, 216), 0.28);
 }
 
 .sc-nav-badge {
@@ -1112,6 +1213,285 @@ body {
   line-height: 1;
   color: var(--sc-primary);
   margin-bottom: 0.75rem;
+}
+
+/* ==========================================================================
+   12. Portal Selector Landing, Frosted Backdrop & Welcome Hero Banner
+   ========================================================================== */
+
+.sc-portal-stage {
+  position: relative;
+  min-height: calc(100vh - 125px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.25rem 1rem 2.75rem;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(167, 243, 208, 0.52) 0%, transparent 38%),
+    radial-gradient(circle at 88% 16%, rgba(147, 197, 253, 0.50) 0%, transparent 40%),
+    radial-gradient(circle at 20% 85%, rgba(216, 180, 254, 0.45) 0%, transparent 42%),
+    radial-gradient(circle at 85% 82%, rgba(254, 215, 170, 0.40) 0%, transparent 38%),
+    linear-gradient(135deg, #e0f2fe 0%, #f5f3ff 52%, #ecfdf5 100%);
+  overflow: hidden;
+}
+
+.sc-portal-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-opacity='0.24'%3E%3Cpath d='M26 42h34v28H26z'/%3E%3Cpath d='M43 42v28'/%3E%3Ccircle cx='160' cy='50' r='16'/%3E%3Cellipse cx='160' cy='50' rx='26' ry='9' transform='rotate(30 160 50)'/%3E%3Cellipse cx='160' cy='50' rx='26' ry='9' transform='rotate(-30 160 50)'/%3E%3Cpath d='M120 140l26-14 26 14-26 14-26-14z'/%3E%3Cpath d='M132 146v16c0 5 28 5 28 0v-16'/%3E%3Cpath d='M36 160l28-28 8 8-28 28-11 3 3-11z'/%3E%3Cpath d='M180 168h10v24h-10zM164 176h10v16h-10zM148 182h10v10h-10z'/%3E%3C/svg%3E");
+}
+
+.sc-portal-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 960px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.sc-portal-body {
+  padding: 2.25rem 2rem 2rem;
+}
+
+.sc-portal-emblem {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #1e3a5f, #2563eb);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  box-shadow: 0 10px 24px rgba(30, 58, 95, 0.22);
+  overflow: hidden;
+}
+
+.sc-portal-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sc-role-portal-card {
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.sc-role-portal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.14);
+}
+
+.sc-role-portal-top {
+  padding: 1.5rem 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 2.35rem;
+}
+
+.sc-role-portal-bottom {
+  padding: 1.1rem 0.9rem 1.25rem;
+  text-align: center;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.sc-role-portal-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.sc-role-portal-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sc-role-portal-actions a {
+  text-decoration: none;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.sc-role-portal-actions a:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.sc-role-student .sc-role-portal-top { background: #1e3a5f; }
+.sc-role-student .sc-role-portal-bottom { background: #29466c; color: #ffffff; }
+.sc-role-student .sc-role-portal-actions a,
+.sc-role-student .sc-role-portal-sep { color: #e2e8f0; }
+
+.sc-role-teacher .sc-role-portal-top { background: #15803d; }
+.sc-role-teacher .sc-role-portal-bottom { background: #cdebd7; color: #14532d; }
+.sc-role-teacher .sc-role-portal-actions a,
+.sc-role-teacher .sc-role-portal-sep { color: #14532d; }
+
+.sc-role-assistant .sc-role-portal-top { background: #ea580c; }
+.sc-role-assistant .sc-role-portal-bottom { background: #fed9b9; color: #7c2d12; }
+.sc-role-assistant .sc-role-portal-actions a,
+.sc-role-assistant .sc-role-portal-sep { color: #7c2d12; }
+
+.sc-role-parent .sc-role-portal-top { background: #7e22ce; }
+.sc-role-parent .sc-role-portal-bottom { background: #e9d5ff; color: #4c1d95; }
+.sc-role-parent .sc-role-portal-actions a,
+.sc-role-parent .sc-role-portal-sep { color: #4c1d95; }
+
+.sc-portal-footer-bar {
+  background: rgba(241, 245, 249, 0.85);
+  border-top: 1px solid rgba(203, 213, 225, 0.6);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.sc-portal-footer-bar a {
+  color: #475569;
+  text-decoration: none;
+}
+
+.sc-portal-footer-bar a:hover {
+  color: #1e3a5f;
+  text-decoration: underline;
+}
+
+/* Auth Shell with Role Backdrop */
+body[data-sc-role] .sc-auth-shell {
+  background:
+    radial-gradient(circle at top, var(--sc-role-bg-2, var(--sc-primary-soft)), transparent 55%),
+    var(--sc-role-bg-1, var(--sc-bg));
+}
+
+.sc-auth-role-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--sc-primary-soft);
+  border: 1px solid var(--sc-primary-border);
+  color: var(--sc-primary);
+  margin-bottom: 1.25rem;
+}
+
+.sc-auth-role-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--sc-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+/* Welcome Hero Banner (Image 2 circled section) */
+.sc-welcome-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 1.35rem 1.65rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #ffffff 0%, var(--sc-primary-soft) 100%);
+  border: 1px solid var(--sc-primary-border);
+  box-shadow: 0 12px 28px rgba(var(--sc-primary-rgb, 29, 78, 216), 0.10);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  overflow: hidden;
+}
+
+.sc-welcome-hero-art {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.sc-welcome-illustration {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--sc-primary-border);
+  box-shadow: 0 6px 16px rgba(var(--sc-primary-rgb, 29, 78, 216), 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0.35rem;
+}
+
+.sc-welcome-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+  font-weight: 800;
+  color: var(--sc-text);
+}
+
+.sc-welcome-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--sc-text-secondary);
+}
+
+.sc-role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--sc-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--sc-primary-soft);
+  color: var(--sc-primary);
+  border: 1px solid var(--sc-primary-border);
+}
+
+@media (max-width: 575.98px) {
+  .sc-portal-body {
+    padding: 1.5rem 1rem 1.25rem;
+  }
+
+  .sc-welcome-hero {
+    padding: 1.1rem 1rem;
+  }
 }
 
 /* ==========================================================================

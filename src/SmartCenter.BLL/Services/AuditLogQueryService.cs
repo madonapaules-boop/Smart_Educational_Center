@@ -37,17 +37,19 @@ public class AuditLogQueryService : IAuditLogQueryService
         var query = from log in _db.AuditLogs.AsNoTracking()
                     join u in _db.Users.AsNoTracking() on log.UserId equals u.Id into uj
                     from u in uj.DefaultIfEmpty()
-                    select new AuditLogDto(
+                    select new
+                    {
                         log.Id,
                         log.UserId,
-                        u != null ? u.Email : null,
+                        UserEmail = u != null ? u.Email : null,
                         log.Action,
                         log.EntityName,
                         log.EntityId,
                         log.OldValue,
                         log.NewValue,
                         log.Timestamp,
-                        log.IpAddress);
+                        log.IpAddress
+                    };
 
         if (!string.IsNullOrWhiteSpace(entityName))
         {
@@ -67,6 +69,17 @@ public class AuditLogQueryService : IAuditLogQueryService
             .OrderByDescending(x => x.Timestamp)
             .Skip((page - 1) * size)
             .Take(size)
+            .Select(x => new AuditLogDto(
+                x.Id,
+                x.UserId,
+                x.UserEmail,
+                x.Action,
+                x.EntityName,
+                x.EntityId,
+                x.OldValue,
+                x.NewValue,
+                x.Timestamp,
+                x.IpAddress))
             .ToListAsync(ct);
 
         return new PagedResult<AuditLogDto>

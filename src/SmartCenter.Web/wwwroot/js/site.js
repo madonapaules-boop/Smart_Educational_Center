@@ -12,6 +12,7 @@
   "use strict";
 
   const STORAGE_SIDEBAR_COLLAPSED = "sc_sidebar_collapsed";
+  const STORAGE_SIDEBAR_SCROLL = "sc_sidebar_scroll_top";
   const DESKTOP_BREAKPOINT = 992;
 
   function initSidebar() {
@@ -19,6 +20,29 @@
     const toggleBtn = document.querySelector("[data-sc-sidebar-toggle]");
     const backdrop = document.querySelector("[data-sc-sidebar-backdrop]");
     const closeBtns = document.querySelectorAll("[data-sc-sidebar-close]");
+    const navEl = document.querySelector(".sc-sidebar-nav");
+
+    if (navEl) {
+      const savedScroll = sessionStorage.getItem(STORAGE_SIDEBAR_SCROLL);
+      if (savedScroll !== null) {
+        navEl.scrollTop = parseInt(savedScroll, 10) || 0;
+      } else {
+        const activeLink = navEl.querySelector(".sc-nav-link.active");
+        if (activeLink) {
+          activeLink.scrollIntoView({ block: "nearest" });
+        }
+      }
+
+      navEl.addEventListener("scroll", function () {
+        sessionStorage.setItem(STORAGE_SIDEBAR_SCROLL, String(navEl.scrollTop));
+      }, { passive: true });
+
+      navEl.querySelectorAll(".sc-nav-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+          sessionStorage.setItem(STORAGE_SIDEBAR_SCROLL, String(navEl.scrollTop));
+        });
+      });
+    }
 
     if (!toggleBtn) return;
 
@@ -229,6 +253,110 @@
     const url = badge.getAttribute("data-sc-unread-url");
     if (!url) return;
 
+    const listEl = document.querySelector("[data-sc-notification-list]");
+    const markAllBtn = document.querySelector("[data-sc-mark-all-read]");
+
+    function getAntiForgeryToken() {
+      const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+      return tokenInput ? tokenInput.value : "";
+    }
+
+    function updateBadge(count) {
+      if (count > 0) {
+        badge.textContent = count > 99 ? "99+" : String(count);
+        badge.classList.remove("d-none");
+        if (markAllBtn) markAllBtn.classList.remove("d-none");
+      } else {
+        badge.textContent = "0";
+        badge.classList.add("d-none");
+        if (markAllBtn) markAllBtn.classList.add("d-none");
+      }
+    }
+
+    function renderEmpty() {
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      const empty = document.createElement("div");
+      empty.className = "px-2 py-3 text-center text-muted small";
+      empty.textContent = listEl.getAttribute("data-sc-empty-text") || "No unread notifications.";
+      listEl.appendChild(empty);
+    }
+
+    function renderItems(items) {
+      if (!listEl) return;
+      if (!Array.isArray(items) || items.length === 0) {
+        renderEmpty();
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach(function (item) {
+        const link = document.createElement("a");
+        link.href = item.linkUrl || "/Notifications";
+        link.className = "dropdown-item rounded px-2 py-2 border-bottom text-wrap";
+
+        const title = document.createElement("div");
+        title.className = "fw-semibold small";
+        title.textContent = item.title || "";
+
+        const msg = document.createElement("div");
+        msg.className = "small text-muted text-truncate";
+        msg.textContent = item.message || "";
+
+        const time = document.createElement("div");
+        time.className = "small text-muted sc-tabular mt-1";
+        time.style.fontSize = "0.75rem";
+        time.textContent = item.createdAt || "";
+
+        link.appendChild(title);
+        link.appendChild(msg);
+        link.appendChild(time);
+
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          const token = getAntiForgeryToken();
+          const dest = item.linkUrl || "/Notifications";
+          fetch("/Notifications/MarkRead?id=" + encodeURIComponent(item.id), {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "RequestVerificationToken": token
+            }
+          })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+              if (data && typeof data.count === "number") updateBadge(data.count);
+              window.location.href = dest;
+            })
+            .catch(function () {
+              window.location.href = dest;
+            });
+        });
+
+        listEl.appendChild(link);
+      });
+    }
+
+    if (markAllBtn) {
+      markAllBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        fetch("/Notifications/MarkAllRead", {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "RequestVerificationToken": getAntiForgeryToken()
+          }
+        })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            updateBadge(data && typeof data.count === "number" ? data.count : 0);
+            renderEmpty();
+          })
+          .catch(function () {});
+      });
+    }
+
     fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then(function (res) {
         if (!res.ok) return null;
@@ -236,12 +364,8 @@
       })
       .then(function (data) {
         if (!data || typeof data.count !== "number") return;
-        if (data.count > 0) {
-          badge.textContent = data.count > 99 ? "99+" : String(data.count);
-          badge.classList.remove("d-none");
-        } else {
-          badge.classList.add("d-none");
-        }
+        updateBadge(data.count);
+        renderItems(data.items || []);
       })
       .catch(function () {
         // Safe no-op in Phase 1 before T3.1 endpoint exists

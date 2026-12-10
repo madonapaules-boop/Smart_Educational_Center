@@ -15,6 +15,7 @@ public class LoginViewModel
 
     public bool RememberMe { get; set; }
     public string? ReturnUrl { get; set; }
+    public string? SelectedRole { get; set; }
 }
 
 public class ForgotPasswordViewModel
